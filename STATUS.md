@@ -2,7 +2,7 @@
 
 **Stap:** 1 Ontdekken (bezig) · daarna S0 Merk en design-richting
 **Build:** 0 · Laatste tag: –
-**Figma-bestand:** https://www.figma.com/design/B7nXLh6rZ6f2ZUnVx2aOFF/eddy-s-team-library
+**Figma-bestand:** https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled
 
 ## Volgende 3 acties
 1. Gertjan: setup-checklist uit PR "chore: setup v2" afwerken (account, project, Figma, eerste sessie op claude.ai/code).
