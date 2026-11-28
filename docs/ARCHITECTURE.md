@@ -27,9 +27,9 @@
 ├───────────┬───────────┬───────────┬───────────┬───────────┬───────────┬──────────────────┤
 │  ingest   │  metrics  │  planner  │   adapt   │  routes   │   goals   │   ai-gateway     │
 │ FIT, GPX, │ NP/TSS,   │ periodi-  │ dagelijkse│ GPX, klim-│ A/B/C,    │ model-aliassen,  │
-│ Intervals │ CTL/ATL,  │ sering,   │ regels,   │ detectie, │ demand    │ budget, cache,   │
-│ import    │ PD-curve, │ workout-  │ check-in, │ pacing-   │ profile,  │ logging, evals   │
-│           │ eFTP/CP   │ bibliotheek│ readiness│ model     │ taper     │                  │
+│ Strava,   │ CTL/ATL,  │ sering,   │ regels,   │ detectie, │ demand    │ budget, cache,   │
+│ Terra,    │ PD-curve, │ workout-  │ check-in, │ pacing-   │ profile,  │ logging, evals   │
+│ Intervals │ eFTP/CP   │ bibliotheek│ readiness│ model     │ taper     │                  │
 ├───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴──────────────────┤
 │ events (outbox-tabel) · jobs (achtergrondverwerking) · storage (FIT-bestanden)            │
 └──────────────────────────────── Postgres (+PostGIS) via Supabase ──────────────────────────┘
@@ -102,6 +102,7 @@
 - Supabase free/pro (Postgres, auth, storage)
 - frontend op een gratis tier (Vercel/Netlify/Cloudflare Pages)
 - backend op een kleine container (Fly.io/Railway/Render) of een goedkope VPS (bv. Hetzner)
+- Strava-ontwikkelaarsabonnement + Terra: prijs te checken vóór S2 (ADR-009); risico voor het doel hieronder
 
 **Doel: < €25 per maand in totaal.**
 
@@ -113,7 +114,7 @@
 | **FIT-upload** | Ritten, primaire bron | Parse met bv. `fitdecode`/`fitparse` (Python) |
 | **Intervals.icu API** | Historiek, wellness (HRV, rusthartslag), geplande workouts pushen | Ondersteunt een persoonlijke API-key en OAuth. Ideaal voor jou als eerste gebruiker. Gebruik ook als oracle om metrics te valideren. |
 | **Garmin via Terra** | Activiteiten (en later gezondheid) automatisch binnenhalen, vanaf S2 | Garmin-ritten komen binnen via de aggregator Terra (ADR-009). Garmin-data is **niet** Strava-afgeleid: mag naar AI/ML. Bij een dubbele rit (Garmin + Strava) is de Garmin-kopie canoniek. |
-| **Terra API** | Aggregator voor Garmin; na G3 ook Apple Health en WHOOP | Terra is verwerker van gezondheidsdata → DPA nodig vóór de beta. Nog te checken: prijzen, continuïteit van de Garmin-toegang, diepte van de Garmin-historiek. Apple Health vraagt een native/iOS-wrapper (ADR-001 herbekijken). |
+| **Terra API** | Aggregator voor Garmin; na G3 ook Apple Health en WHOOP | Terra is verwerker van gezondheidsdata → DPA nodig vóór de beta. Nog te checken: prijzen, continuïteit van de Garmin-toegang, diepte van de Garmin-historiek. Apple Health vraagt een native/iOS-wrapper (ADR-001, stack, nog open: herbekijken). |
 | **Garmin Connect Developer Program** (rechtstreeks) | Later: workouts en courses naar het toestel pushen | Business-aanvraag. De Training- en Courses-API zitten in de business-tiers. **Stand nov 2026:** nieuwe aanvragen liggen stil (wachtlijst); een persoonlijke key kan alleen ophalen, geen workouts pushen. Ten vroegste Build 3–4. |
 | **⚠ Garmin-data via Intervals.icu** | Ritten van een Garmin-toestel komen nu vaak via Intervals.icu binnen | Intervals.icu meldde op 9 okt 2026 dat Garmins voorwaarden wijzigden en dat Garmin-data via hun API waarschijnlijk binnenkort geblokkeerd wordt. **Gevolg: FIT-upload is de ruggengraat, niet de Intervals-koppeling.** Zie `docs/research/02_data_en_integraties.md`. |
 | **Strava API** (eigen app) | Activiteiten importeren, vanaf S2; **nooit voor AI/ML** | Standard-tier met ontwikkelaarsabonnement, max 10 atleten tot de Strava-review. De voorwaarden verbieden Strava-data direct of indirect te gebruiken voor AI/ML en ze aan anderen te tonen. Daarom de **herkomst-firewall** (§4, ADR-009): elke rij draagt `source` + `derived_from_strava`, de gateway weigert zulke data, ML-sets sluiten ze uit, alleen de eigenaar ziet ze. |
@@ -171,7 +172,7 @@ eddyquoi/
 ## 9. Datamodel (eerste versie, kern)
 - `athlete`: id, gewicht, ftp, lthr, max_hr, ambitieprofiel, beschikbaarheid (json)
 - `activity`: id, athlete_id, start, sport, duur, source (`strava`|`garmin_terra`|`fit`|`intervals`|…), derived_from_strava, fit_path, samenvatting (np, if, tss, …)
-- Elke afgeleide tabel (`power_curve_point`, `fitness_day`, …) draagt ook `derived_from_strava` (true zodra één input alleen van Strava komt; ADR-009).
+- Elke afgeleide tabel (`power_curve_point`, `fitness_day`, …) draagt ook `derived_from_strava` (true zodra minstens één input een Strava-rit is zonder Garmin- of FIT-tegenhanger na dedup; ADR-009).
 - `activity_stream`: activity_id, kolommen (tijd, watt, hr, cadans, snelheid, hoogte, lat/lon). Opslag als Parquet in storage, met de samenvatting in de DB.
 - `power_curve_point`: athlete_id, duur_s, watt, datum, activity_id
 - `fitness_day`: athlete_id, datum, ctl, atl, tsb, ramp

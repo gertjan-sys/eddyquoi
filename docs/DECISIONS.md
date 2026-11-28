@@ -12,9 +12,9 @@ Aanbeveling: B (beslist door Gertjan op 28/11/2026). Minder importfrictie, en de
 Beslissing:
 - **Strava** via een eigen Strava-API-app (Standard-tier, met Strava-ontwikkelaarsabonnement; max 10 atleten tot Strava de app heeft gereviewd).
 - **Garmin** via de Terra-API. **Intervals.icu** blijft optioneel.
-- **Apple Health en WHOOP** via Terra: pas na G3. Apple vraagt een native/iOS-wrapper → ADR-001 (stack) dan herbekijken.
+- **Apple Health en WHOOP** via Terra: pas na G3. Apple vraagt een native/iOS-wrapper → ADR-001 (stack, nog open) dan herbekijken.
 - **Harde voorwaarde: data-herkomst-firewall.** De Strava-API-voorwaarden verbieden Strava-data direct of indirect te gebruiken voor AI/ML. Daarom:
-  - a) Elke activiteit en elke afgeleide metric draagt `source` (`strava` | `garmin_terra` | `fit` | `intervals` | …) en `derived_from_strava: bool` (true zodra één input alleen van Strava komt). De vlag plant zich voort door `metrics` (bv. CTL van een dag met één Strava-rit = true).
+  - a) Elke activiteit en elke afgeleide metric draagt `source` (`strava` | `garmin_terra` | `fit` | `intervals` | …) en `derived_from_strava: bool` (true zodra minstens één input een Strava-rit is zonder Garmin- of FIT-tegenhanger na dedup). De vlag plant zich voort door `metrics` (bv. CTL van een dag met één Strava-rit = true).
   - b) `ai_gateway` weigert elke payload met data waarvoor `derived_from_strava=true` (exception + log), afgedwongen in code, niet op afspraak.
   - c) ML-trainingssets (bv. een later voorkeurmodel) sluiten rijen met `derived_from_strava=true` uit.
   - d) Dedup: dezelfde rit van Garmin en Strava (start ±2 min, afstand ±2%) → de Garmin-kopie is canoniek, de Strava-kopie valt weg.

@@ -36,7 +36,7 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 [Profiel & data]  →  [Doel]  →  [Doelprofiel & paceplan]  →  [Plan]  →  [Vandaag]  →  [Analyse]
   FTP/HR/gewicht     A/B/C       klimmen, HM, duur,          periodes,     check-in,     CTL/ATL/TSB,
   FIT-historiek      datum       moeilijkheid, pacing        ETM-budget,  adaptatie,    power curve,
-  Intervals-import   GPX/cyclo   → trainingsspecificiteit    pyramidal     workout-      pogingen,
+  Strava/Garmin      GPX/cyclo   → trainingsspecificiteit    pyramidal     workout-      pogingen,
                                                               taper         export        progressie
         ↑_____________________________ feedback-lus (elke rit past het model aan) ________________|
 ```
@@ -193,7 +193,7 @@ Elke slice werkt van scherm tot data en is apart te testen. Spec in `docs/specs/
 
 - **S0** Merk en design-richting: 3 stijlrichtingen als Next.js-pagina's met preview-URL's (Vandaag + Score/insights), keuze, de gekozen richting naar Figma voor G1, design system v0 met tokens in `docs/design-system.md` + kerncomponenten, woordenlijst definitief. Zie `eddy-merk` → `references/design.md` §4.
 - **S1** Profiel en FIT-upload → ritdetail met NP/IF/TSS
-- **S2** Strava + Garmin (Terra)-import + fitness-grafiek (CTL/ATL/TSB) + **trainingsbasis-score**; Intervals.icu optioneel. Met de herkomst-firewall (ADR-009): `source` + `derived_from_strava` op elke rij, dedup Garmin vóór Strava. Verplichte tests: de gateway weigert een payload met Strava-afgeleide data; dedup verkiest Garmin; de ML-export sluit Strava-afgeleide rijen uit.
+- **S2** Strava + Garmin (Terra)-import + fitness-grafiek (CTL/ATL/TSB) + **trainingsbasis-score**; Intervals.icu optioneel. Met de herkomst-firewall (ADR-009): `source` + `derived_from_strava` op elke rij, dedup Garmin vóór Strava. Te groot voor één slice: de S2-spec stelt een splitsing voor (bv. S2a import + firewall + dedup, S2b fitness-grafiek + trainingsbasis-score). Verplichte tests: de gateway weigert een payload met Strava-afgeleide data; dedup verkiest Garmin; de ML-export sluit Strava-afgeleide rijen uit.
 - **S3** Power curve + eFTP + zones + **prestatie-score** + **3 insight-kaarten**
 - **S4** GPX-doel → klimdetectie + doelprofiel + paceplan
 - **S5** **Budget-engine:** ambitieprofielen + haalbaarheidscheck + CTL-traject + budgetvensters (volume + samenstelling) + workoutbibliotheek
