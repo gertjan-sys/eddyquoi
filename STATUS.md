@@ -1,13 +1,14 @@
 # STATUS (bijgewerkt 2026-11-28)
 
-**Stap:** 1 Ontdekken (bezig) · daarna S0 Merk en design-richting
+**Stap:** S0 Merk en design-richting (bezig) · parallel: stap 1 Ontdekken afronden
+**Setup:** klaar (2026-11-28): Superpowers, frontend-design, Figma, `eddy-training` en `eddy-merk` laden in cloudsessies; de Figma-connector werkt.
 **Build:** 0 · Laatste tag: –
 **Figma-bestand:** https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled
 
 ## Volgende 3 acties
-1. Gertjan: setup-checklist uit PR "chore: setup v2" afwerken (account, project, Figma, eerste sessie op claude.ai/code).
+1. Gertjan: de 3 stijlrichtingen in Figma bekijken en via comments een richting (of mix) kiezen (G1). Daarna: ADR "Visuele richting" + design system v0.
 2. Stap 1 afronden in het Claude-project: nota 3 (AI-kosten), nota 4 (interviewgids + landingspagina), nota 5 (ETM: sessies of tijd); 5 gesprekken met renners plannen.
-3. S0 starten in Claude Code op het web: 3 stijlrichtingen in Figma.
+3. Optioneel: snelle test van de 3 richtingen met 5–10 renners (5-secondentest, first-click).
 
 ## Open vragen en beslissingen
 - ETM tellen in **sessies of in tijd**? Voorstel: sessies, met Z3-tijd ≤ ±10%/week als guardrail (`eddy-training`, kader §3). Deelvraag: welke Z3-tijd is veilig voor recreanten met 4–7 u/week?
