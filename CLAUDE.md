@@ -40,13 +40,16 @@ Eén slice = één sessie, van idee tot PR. Superpowers levert het vakmanschap; 
 2. **Design in Figma** (alleen bij slices met schermen; Figma-plugin):
    - Zet alle schermen en toestanden in het Figma-bestand uit `STATUS.md`, met frames `S<n>/<scherm>/<toestand>` en het design system van S0. Volg `eddy-merk` → `references/design.md` en zijn review-checklist.
    - Stuur Gertjan de link met 3 regels uitleg.
+   - **S0 werkt code-first:** 3 richtingen als Next.js-pagina's met preview-URL's, de gekozen richting gaat daarna naar Figma (`eddy-merk` → `references/design.md` §4, ADR-008).
 3. 🚦 **G1: Gertjans feedback in Figma.** Lees zijn comments, pas de frames aan, vat de wijzigingen samen. Herhaal tot hij **"design goed"** zegt. Zet dan bovenaan de spec `Design: APPROVED <datum>`. **Zonder die regel wordt er niet gebouwd.**
 4. **Plan** (Superpowers `writing-plans`): opslaan als `docs/plans/S<n>-<kort>.md`. Gertjan leest het plan niet; kies zelf de uitvoering: `subagent-driven-development` voor slices met meerdere taken, inline voor kleine slices.
-5. **Bouwen** op branch `slice/S<n>-<kort>` (nooit op `main`): test-first (Superpowers `test-driven-development`), `verification-before-completion` vóór elke "klaar". Domeinlogica altijd test-first. Lees UI uit Figma via de Figma MCP en gebruik de tokens.
+5. **Bouwen** op branch `slice/S<n>-<kort>` (nooit op `main`): test-first (Superpowers `test-driven-development`), `verification-before-completion` vóór elke "klaar". Domeinlogica altijd test-first. Lees UI uit Figma via de Figma MCP en gebruik de tokens uit `docs/design-system.md` (na S0 de enige bron voor tokens).
 6. **Review door een agent**, vóór de PR (Superpowers `requesting-code-review`, verse reviewer). De reviewer controleert:
    - elke AC uit de spec heeft een groene test → bewijstabel
    - de principes hierboven en de reviewchecks in `docs/ARCHITECTURE.md` §10bis (modulegrenzen, ai-gateway, rollback per migratie, geen secrets, kosten)
    - trainingsregels kloppen met `eddy-training`; UI en teksten met `eddy-merk` (gebouwd = ontworpen)
+   - bij UI: de **screenshot-lus** is gedaan (Playwright, 390 px, light + dark, beoordeeld tegen `eddy-merk` → `references/design.md` §5, minstens 1 verbeterronde); de reviewer maakt zelf nieuwe screenshots van de preview en vergelijkt
+   - bij UI, na goedkeuring van ADR-008: `/impeccable critique` + `polish` is gedaan vóór G1, en de reviewer draait `web-design-guidelines` op de gewijzigde UI-bestanden vóór G2 (bij een botsing wint `eddy-merk`)
    - Verwerk de bevindingen tot de reviewer groen geeft.
 7. **PR** (Superpowers `finishing-a-development-branch`): kies **altijd "Push and create a Pull Request"**. **Nooit zelf mergen.** Vul het PR-sjabloon in (bewijstabel, reviewer-oordeel, preview-URL, kosten).
 8. 🚦 **G2: Gertjan klikt op Merge.** Stuur hem: "klaar om te mergen", de PR-link, de preview-link en 3 regels samenvatting.
