@@ -136,7 +136,7 @@ Zo is de database van jou, schaalbaar per regio, en ontwijk je juridische risico
 | Grafieken | uPlot of ECharts (performant bij lange tijdreeksen) | Power-streams en de PD-curve |
 | Kaarten | MapLibre GL + gratis/goedkope tiles | Parcours en beklimmingen |
 | AI | LiteLLM in de `ai-gateway`-module | Wisselen van provider en model via config |
-| Tests | pytest (golden tests op fysiologie) + Playwright (later, E2E) | |
+| Tests | pytest (golden tests op fysiologie) + Playwright (screenshot-lus vanaf S0, E2E later) | |
 | CI | GitHub Actions: lint, tests en evals. Optioneel Claude Code GitHub Action voor PR-review. | |
 
 Alternatieven (bv. alles in TypeScript) kunnen. Leg de keuze vast in `DECISIONS.md` (ADR-001).
@@ -203,13 +203,13 @@ eddyquoi/
 | Tool | Rol | Wanneer | Kost (indicatief, check) |
 |---|---|---|---|
 | **GitHub** (+ app op je gsm) | Repo, PR's (Merge = G2), issues voor frictie/bugs/ideeën | Nu | Gratis |
-| **Claude Code op het web** (claude.ai/code) | De werkplaats: specs, Figma, plannen, code, PR's. Geen installatie nodig. | Nu | In je Claude-abonnement |
+| **Claude Code op het web** (claude.ai/code) | De werkplaats: specs, UI in code, Figma, plannen, PR's. Geen installatie nodig. | Nu | In je Claude-abonnement |
 | **Claude-project "Eddy AI"** | Denken, research, interviews, weekreview, retro (G3). `docs/` via de GitHub-koppeling ("Sync now"). | Nu | In je Claude-abonnement |
-| **Figma** | Designs per slice; jij geeft feedback via comments (G1) | Vanaf S0 | Gratis plan kan; betaalde seat geeft meer MCP-functies (check) |
+| **Figma** | Feedback via comments (G1) op de gekozen S0-richting en op de schermen per slice; tokens komen uit `docs/design-system.md` | Vanaf S0 (na de keuze) | Gratis plan kan; betaalde seat geeft meer MCP-functies (check) |
 | **Intervals.icu** | Jouw ritdata + referentie om onze metrics te valideren | Vanaf S1/S2 | Gratis |
 | **Wachtwoordbeheerder** | API-sleutels (Intervals, Supabase, LLM) | Nu | Gratis/klein |
 | **Supabase** | Postgres + PostGIS, auth, opslag van FIT-bestanden | Vanaf de eerste backend-slice | Gratis tier |
-| **Vercel** | Frontend + **preview-URL per PR** | Vanaf de eerste UI-slice | Gratis tier |
+| **Vercel** | Frontend + **preview-URL per PR** (ook voor de 3 S0-richtingen) | Vanaf S0 | Gratis tier |
 | **Backend-host** (Fly.io/Railway/Render of kleine VPS) | De FastAPI-backend | Vanaf de eerste backend-slice | ~€0–10/maand |
 | **LLM-provider (open-weights) + LiteLLM** | Pas vanaf S8 (ai-gateway) | S8 | Cents per maand in Build 1 |
 | **Ollama** (optioneel, lokaal) | Gratis lokaal testen met een klein model | Optioneel | Gratis |
