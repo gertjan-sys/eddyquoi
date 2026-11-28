@@ -2,6 +2,26 @@
 
 > **Formaat:** `## ADR-<nnn>: <titel> (<datum>) · Status: Voorgesteld | Aanvaard`, daarna: Context · Opties A/B/C · Aanbeveling + reden · Gevolgen (kosten/complexiteit/rebuildbaarheid) · Herzien wanneer.
 
+## ADR-008: Design: code-first richtingen + designreview-skills (28/11/2026) · Status: Voorgesteld
+Context: Gertjan is niet tevreden met de designkwaliteit van de S0-richtingen in Figma (ronde 1 en 2). Statische Figma-frames, door een agent getekend, missen echte letters, beweging, dark mode en het gevoel op een gsm. Er is ook geen vaste lus waarin de agent zijn eigen werk bekijkt vóór Gertjan het ziet.
+Opties:
+- A: Figma-first blijven, met een strengere review-checklist. Goedkoop, maar lost het "statisch en niet gevoeld"-probleem niet op.
+- B: code-first richtingen met preview-URL's, Figma alleen voor feedback op de gekozen richting, plus een screenshot-lus en designreview-skills.
+- C: richtingen zowel in Figma als in code. Dubbel werk en twee bronnen voor tokens.
+Aanbeveling: B. Je beoordeelt een richting op je gsm met echte letters en beweging, de agent ziet zijn eigen resultaat, en de tokens krijgen één bron.
+Beslissing (bij aanvaarding van B):
+- **S0 code-first:** de 3 stijlrichtingen worden Next.js-pagina's (Vandaag + Score/insights) gebouwd met `frontend-design`, elk met een preview-URL. Per richting een concreet tokenblok in `docs/design-system.md`.
+- **Figma voor feedback, niet voor verkennen:** de gekozen richting gaat via `figma-generate-design` naar Figma voor G1.
+- **Eén bron voor tokens:** na S0 is `docs/design-system.md` de enige bron; Tailwind-thema en Figma-variabelen worden daaruit afgeleid.
+- **Screenshot-lus:** bij elke UI eerst Playwright-screenshots (390 px, light + dark), zelf beoordelen tegen `eddy-merk` §5, minstens 1 verbeterronde vóór de link naar Gertjan.
+- **Designreview-skills** (na goedkeuring): `impeccable` (pbakaus, Apache 2.0) met `critique` + `polish` vóór G1; `web-design-guidelines` (vercel-labs) in de reviewer vóór G2. Als projectskill in `.claude/skills/`, vastgepinde versie, zonder de impeccable-hook. Bij een botsing wint `eddy-merk`.
+- Onderzoek: `docs/research/03_design_review_skills.md`.
+- **Moodboard:** `docs/design/moodboard/` met 8–12 referentiebeelden van Gertjan (geen concurrenten, geen merklogo's).
+Waarom geen AI-feature-ADR-regel: dit zijn bouwhulpmiddelen, geen LLM-calls in de app; kosten €0 extra in de app.
+Gevolgen: S0 brengt het `web/`-skelet (Next.js + Tailwind) en Vercel-previews naar voren (Vercel Hobby: €0); Gertjan moet Vercel één keer koppelen aan de repo. Wat er in S0 gebouwd wordt, is wegwerpcode voor de richtingen; de gekozen tokens blijven. De S0-spec moet hierop aangepast worden. `impeccable` leest `docs/PRODUCT.md` als zijn productcontext en zoekt een `DESIGN.md`: we laten hem geen `DESIGN.md` schrijven, zodat `docs/design-system.md` de enige bron blijft.
+Vervangt: de Figma-first aanpak voor S0 in `eddy-merk` → `references/design.md` §4 (vorige versie).
+Herzien wanneer: na G1 van S0 en bij de retro (G3) van Build 1.
+
 ## ADR-007: Vereenvoudigde opzet v2: eigen domeinkennis, extern vakmanschap (28/11/2026) · Status: Aanvaard
 Context: de opzet met orchestrator-skill, pm-agent, build-agent en 9 eigen skills was te zwaar voor één persoon die zijn eerste app bouwt. Superpowers (obra, MIT) levert een beproefd bouwproces: spec → plan → test-first bouwen → review → PR. Gertjan wil geen specs en geen PR's lezen; wel feedback geven in Figma en zelf op Merge klikken.
 Beslissing:
