@@ -1,5 +1,5 @@
 # S<n>: <naam>
-Design: n.v.t. (geen scherm) | WACHT OP FEEDBACK <figma-link> | APPROVED <datum> (G1)
+Design: n.v.t. (geen scherm) | WACHT OP FEEDBACK <figma-link of preview-URL> | APPROVED <datum> (G1)
 Doel (1 zin, waarde voor de drukke renner):
 Modules: ingest | metrics | planner | adapt | routes | goals | ai_gateway | api | web
 

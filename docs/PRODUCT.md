@@ -191,7 +191,7 @@ Elke slice werkt van scherm tot data en is apart te testen. Spec in `docs/specs/
 
 **Prioriteren:** waarde voor de doelgroep × leerwaarde voor de rebuild ÷ inspanning; leg de keuze uit in 3 regels. **Grootte:** een slice is ≤ ±1 week avondwerk (max één nieuw scherm of één rekenmodule). Regels uit de spec werk je uit tot state machines en edge cases.
 
-- **S0** Merk en design-richting: 3 stijlrichtingen in Figma, keuze, design system v0 (tokens + kerncomponenten), woordenlijst definitief. Zie `eddy-merk` → `references/design.md` §4.
+- **S0** Merk en design-richting: 3 stijlrichtingen als Next.js-pagina's met preview-URL's (Vandaag + Score/insights), keuze, de gekozen richting naar Figma voor G1, design system v0 met tokens in `docs/design-system.md` + kerncomponenten, woordenlijst definitief. Zie `eddy-merk` → `references/design.md` §4.
 - **S1** Profiel en FIT-upload → ritdetail met NP/IF/TSS
 - **S2** Intervals.icu-import + fitness-grafiek (CTL/ATL/TSB) + **trainingsbasis-score**
 - **S3** Power curve + eFTP + zones + **prestatie-score** + **3 insight-kaarten**
