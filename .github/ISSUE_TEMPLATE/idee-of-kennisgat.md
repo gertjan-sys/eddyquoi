@@ -1,10 +1,10 @@
 ---
-name: Idee of kennisgat
-about: Een productidee (naar de backlog) of een vraag waar een skill het antwoord op mist (naar een research-ronde)
+name: Idee of vraag
+about: Een productidee (naar de backlog) of een open vraag (bv. over een trainingsregel)
 title: "[idee] "
 labels: idee
 ---
 
-**Type:** idee / kennisgat
+**Type:** idee / open vraag
 **Beschrijving:**
-**Welke skill (bij kennisgat):** eddy-product / -fysiologie / -ux / -marketer / -qa / -architectuur / -dev
+**Raakt (indien bekend):** training / merk & design / techniek / business

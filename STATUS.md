@@ -1,11 +1,22 @@
 # STATUS (bijgewerkt 2026-11-28)
-Stap: 0 Setup (bezig) → 1 Ontdekken (parallel gestart in het Claude-project)
-Build: 0 · Laatste tag: –
-Slices: S1–S8 DRAFT (zie docs/GATES.md)
-Gates: G1-0 open · G1 – · G2 – · G3 –
-Team: orchestrator (hoofdsessie) + pm-agent + build-agent
-Open beslissingen: ETM tellen in sessies of tijd (kennisgat) · stack bevestigen (ADR-001) · adaptatiemodus voorstel vs automatisch
-Volgende 3 acties: 1) Setup op de andere pc: tools installeren + repo clonen (starterkit v5 staat al in de repo) 2) Stap 1 afronden: nota 3–5 (nota 1 concurrentie en 2 data/integraties zijn klaar in het Claude-project) 3) Doelgroepgesprekken inplannen
-Kosten (maand, geschat): infra €0 · AI €0 · budget €25
-Open kennisgaten: 1 · Research-ronde: handmatig tot Build 1
-Risico's: scope creep richting ecosysteem; te grote slices
+
+**Stap:** 1 Ontdekken (bezig) · daarna S0 Merk en design-richting
+**Build:** 0 · Laatste tag: –
+**Figma-bestand:** <link invullen zodra "Eddy" bestaat>
+
+## Volgende 3 acties
+1. Gertjan: setup-checklist uit PR "chore: setup v2" afwerken (account, project, Figma, eerste sessie op claude.ai/code).
+2. Stap 1 afronden in het Claude-project: nota 3 (AI-kosten), nota 4 (interviewgids + landingspagina), nota 5 (ETM: sessies of tijd); 5 gesprekken met renners plannen.
+3. S0 starten in Claude Code op het web: 3 stijlrichtingen in Figma.
+
+## Open vragen en beslissingen
+- ETM tellen in **sessies of in tijd**? Voorstel: sessies, met Z3-tijd ≤ ±10%/week als guardrail (`eddy-training`, kader §3). Deelvraag: welke Z3-tijd is veilig voor recreanten met 4–7 u/week?
+- **Stack bevestigen** (ADR-001): Python/FastAPI + Supabase + Next.js, of alles in TypeScript.
+- **Adaptatie:** voorstel aan de gebruiker of automatisch toepassen?
+- **AI-coach:** Build 2 (ADR-005) of Build 3 (roadmap in PRODUCT.md §10)?
+- **Garmin-data via Intervals.icu** wordt mogelijk geblokkeerd → FIT-upload is de ruggengraat (ARCHITECTURE.md §6).
+- **Merkcheck "Eddy"** vóór publiek gebruik.
+- Open productvragen: zie `docs/PRODUCT.md` §8.
+
+## Kosten (maand, geschat)
+Infra €0 · AI €0 · budget €25

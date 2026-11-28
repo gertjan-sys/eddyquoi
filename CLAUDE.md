@@ -1,87 +1,74 @@
 # CLAUDE.md: Eddy AI
 
 ## Project
-Eddy AI is een AI-first, goedkoop en modulair ecosysteem voor wielertoeristen: adaptieve training (zoals JOIN) plus diepe prestatie-analyse (zoals Intervals.icu). De productowner is een ervaren PM die nieuw is in code. Leg technische keuzes kort en helder uit, en stel bij keuzes altijd opties met een aanbeveling voor.
+Eddy is een AI-first, goedkope en modulaire trainingsapp voor wielertoeristen: adaptieve training (zoals JOIN) plus diepe prestatie-analyse (zoals Intervals.icu), in één journey: doel → paceplan → trainingsbudget (ETM) → dagelijks keuzemenu → analyse → plan past zich aan.
 
-Lees bij twijfel:
-- `docs/product/` (visie, slices, scenario's)
-- `docs/architecture/` (architectuur, kosten)
-- `docs/product/FYSIOLOGIE_KADER.md`
-- `STATUS.md`
-- `DECISIONS.md`
+**Doelgroep:** de drukke, gedreven renner. Midweek hometrainer (45–75 min) en/of woon-werk, in het weekend één lange rit (≤ 70 km). Keuze, niet streng, wel proactief planadvies.
 
-## Werkwijze (verplicht)
-- **Plan mode eerst** voor elke slice of elke wijziging aan meerdere bestanden. Wacht op akkoord.
-- **Gate 1:**
-  - Implementeer een slice alleen als `docs/GATES.md` voor die slice `G1 APPROVED` toont.
-  - Is dat niet zo: stop en meld wat ontbreekt.
-  - Een override kan alleen met een expliciete instructie en een notitie in `DECISIONS.md`.
-- **Branches:** `slice/S<n>-<kort>`, `fix/<kort>`, `chore/<kort>`. Nooit direct op `main` committen.
-- **Commits:** Conventional Commits (`feat:`, `fix:`, `test:`, `chore:`, `docs:`), in het Engels.
-- **Afsluiten:** werk `STATUS.md` bij na elke slice. Bij een architectuurkeuze komt er een ADR in `DECISIONS.md`.
+**Productowner:** Gertjan, ervaren PM, nieuw in code. Praat Nederlands met hem. Leg technische keuzes kort uit en geef bij elke keuze opties met een aanbeveling. Code, commits en identifiers in het Engels.
 
-## Architectuurregels
-- **Modulaire monoliet.** Modules in `backend/eddy/`: `ingest`, `metrics`, `planner`, `adapt`, `routes`, `goals`, `ai_gateway`, `events`, `api`.
-  - Modules importeren alleen elkaars publieke interface (`<module>/api.py`). Nooit interne bestanden van een andere module.
-  - Cross-module effecten lopen via events (outbox-tabel `event`).
-- **Pure domeinkern:** `metrics`, `planner`, `adapt` en `routes` hebben geen DB- of netwerkcode. Het zijn pure functies met getypeerde input en output (pydantic/dataclasses).
-- **Config boven code:**
-  - Fysiologische drempels, ETM-verdeling, budgetvensters en ambitieprofielen staan in `planner/config.yaml` / `adapt/config.yaml`.
-  - Modelaliassen staan in `ai_gateway/config.yaml`.
+## Waar staat wat
+| Wat | Waar |
+|---|---|
+| Visie, MVP, slices S0–S8, roadmap, backlog, businesscase | `docs/PRODUCT.md` |
+| Architectuur, modules, AI-strategie, kosten, stack, tools | `docs/ARCHITECTURE.md` |
+| Beslissingen (ADR's) en rebuild-lessen | `docs/DECISIONS.md` |
+| Research uit stap 1 | `docs/research/` |
+| Trainingsregels (ETM, budget, scores, scenario's) | skill `eddy-training` |
+| Doelgroep, toon, woordenlijst, design system, doelgroep-check | skill `eddy-merk` |
+| Waar we nu staan, open vragen | `STATUS.md` |
 
-## AI-regels (escalatieladder)
-- Niveau 0 deterministisch → 1 klassieke ML → 2 klein LLM → 3 groot LLM (alleen offline of batch).
-- **Elke LLM-call gaat via `ai_gateway`.** Nooit een provider-SDK direct in een andere module aanroepen.
-- **Het LLM rekent nooit.** Getallen komen uit engine-functies. LLM-voorstellen die het plan wijzigen, gaan langs `adapt.guardrails`.
-- **Elke nieuwe AI-feature heeft nodig:**
-  - een ADR-regel ("waarom niet niveau 0/1")
-  - een evalset in `evals/<feature>/`
-  - een sjabloon-fallback
-- **Budget:** respecteer `ai_gateway/config.yaml` (`budgets`). Wordt het budget overschreden, val dan terug op het sjabloon.
+## Niet-onderhandelbare principes
+- **Deterministisch eerst.** Escalatieladder: 0 regel/formule → 1 klassieke ML → 2 klein LLM → 3 groot LLM (alleen offline/batch). Het LLM rekent nooit: getallen komen uit engine-functies; LLM-voorstellen die het plan wijzigen gaan langs `adapt.guardrails`.
+- **Eén ai-gateway.** Elke LLM-call loopt via `ai_gateway` (aliassen, budgetten, logging, caching, sjabloon-fallback). Nooit een provider-SDK in een andere module. Elke AI-feature heeft een ADR-regel ("waarom niet niveau 0/1"), een evalset in `evals/<feature>/` en een fallback. Budget overschreden → sjabloon.
+- **Modulaire monoliet.** Modules in `backend/eddy/`: `ingest`, `metrics`, `planner`, `adapt`, `routes`, `goals`, `ai_gateway`, `events`, `api`. Modules importeren alleen elkaars `<module>/api.py`; cross-module effecten via events (outbox-tabel `event`). `metrics`, `planner`, `adapt`, `routes` zijn pure functies met getypeerde input en output (pydantic/dataclasses), zonder DB- of netwerkcode.
+- **Config boven code.** Drempels, ETM-verdeling, budgetvensters en ambitieprofielen in `planner/config.yaml` / `adapt/config.yaml`; modelaliassen in `ai_gateway/config.yaml`.
+- **Goedkoop by design.** Kostendoel per actieve gebruiker per maand bewaken; geen nieuwe infrastructuur of dependency zonder één regel uitleg in de PR.
+- **Data en veiligheid.** Secrets alleen in `.env` (zie `.env.example`), nooit in code, logs of PR's. Geen Strava-API-data. Bronnen: FIT-upload (ruggengraat), Intervals.icu-API, later Garmin. OSM-afgeleide data krijgt een ODbL-bronvermelding. Gebruikersdata standaard alleen zichtbaar voor de eigenaar (Supabase RLS).
+- **Build-to-rebuild.** Snel iets werkends, dan leren en bewust herbouwen. Elke build krijgt een git-tag (`build-N`).
 
-## Data en veiligheid
-- Secrets staan alleen in `.env` (staat in `.gitignore`). Gebruik `.env.example` voor documentatie.
-- **Geen Strava-API-data voor AI-features.** De bronnen zijn FIT-upload, de Intervals.icu-API en (later) Garmin.
-- OSM-afgeleide data krijgt een ODbL-bronvermelding.
-- Gebruikersdata is standaard alleen zichtbaar voor de eigenaar (Supabase RLS).
+## Werkwijze per slice
+Eén slice = één sessie, van idee tot PR. Superpowers levert het vakmanschap; **deze afspraken gaan voor op de Superpowers-skills.**
 
-## Stack en commando's
-> Werk deze sectie bij zodra het skelet bestaat (fase 5).
-- Backend: Python 3.12, FastAPI, pytest
-  - `cd backend && pytest`
-  - `ruff check .`
-- Frontend: Next.js + Tailwind
-  - `cd web && npm run dev`
-  - `npm run lint`
-  - `npm test`
-- Evals: `python -m eddy.ai_gateway.evals <feature>`
+1. **Spec** (Superpowers `brainstorming`):
+   - Lees eerst `docs/PRODUCT.md` §9, de relevante docs en de Eddy-skills.
+   - Stel Gertjan **alleen vragen waarvan het antwoord verandert wat er gebouwd wordt** (max 3 per slice). Al de rest beslis je zelf en noteer je in de spec als **Aanname**.
+   - Schrijf de spec naar `docs/specs/S<n>-<kort>.md` volgens `docs/specs/_TEMPLATE.md`, laat hem door een reviewer nalezen en commit hem.
+   - **Gertjan keurt specs niet goed.** De spec-goedkeuring van brainstorming wordt vervangen door stap 2–3 (UI-slices) of vervalt (slices zonder scherm). Hij mag wel altijd opmerkingen geven.
+2. **Design in Figma** (alleen bij slices met schermen; Figma-plugin):
+   - Zet alle schermen en toestanden in het Figma-bestand uit `STATUS.md`, met frames `S<n>/<scherm>/<toestand>` en het design system van S0. Volg `eddy-merk` → `references/design.md` en zijn review-checklist.
+   - Stuur Gertjan de link met 3 regels uitleg.
+3. 🚦 **G1: Gertjans feedback in Figma.** Lees zijn comments, pas de frames aan, vat de wijzigingen samen. Herhaal tot hij **"design goed"** zegt. Zet dan bovenaan de spec `Design: APPROVED <datum>`. **Zonder die regel wordt er niet gebouwd.**
+4. **Plan** (Superpowers `writing-plans`): opslaan als `docs/plans/S<n>-<kort>.md`. Gertjan leest het plan niet; kies zelf de uitvoering: `subagent-driven-development` voor slices met meerdere taken, inline voor kleine slices.
+5. **Bouwen** op branch `slice/S<n>-<kort>` (nooit op `main`): test-first (Superpowers `test-driven-development`), `verification-before-completion` vóór elke "klaar". Domeinlogica altijd test-first. Lees UI uit Figma via de Figma MCP en gebruik de tokens.
+6. **Review door een agent**, vóór de PR (Superpowers `requesting-code-review`, verse reviewer). De reviewer controleert:
+   - elke AC uit de spec heeft een groene test → bewijstabel
+   - de principes hierboven en de reviewchecks in `docs/ARCHITECTURE.md` §10bis (modulegrenzen, ai-gateway, rollback per migratie, geen secrets, kosten)
+   - trainingsregels kloppen met `eddy-training`; UI en teksten met `eddy-merk` (gebouwd = ontworpen)
+   - Verwerk de bevindingen tot de reviewer groen geeft.
+7. **PR** (Superpowers `finishing-a-development-branch`): kies **altijd "Push and create a Pull Request"**. **Nooit zelf mergen.** Vul het PR-sjabloon in (bewijstabel, reviewer-oordeel, preview-URL, kosten).
+8. 🚦 **G2: Gertjan klikt op Merge.** Stuur hem: "klaar om te mergen", de PR-link, de preview-link en 3 regels samenvatting.
+9. **Afsluiten:** werk `STATUS.md` bij (wat gemerged is, de volgende slice, open vragen). Een architectuurkeuze → ADR in `docs/DECISIONS.md`.
+
+**Slices klein houden:** max één nieuw scherm of één rekenmodule per slice. Is het groter, stel dan een splitsing voor.
+
+🚦 **G3: retro na een build** (in het Claude-project): de top-5 frictiepunten clusteren met hun oorzaak (product / fysiologie / UX / techniek), per module behouden/refactoren/herbouwen, scope van de volgende build. Lessen → sectie "Lessen" hieronder; beslissingen → `docs/DECISIONS.md`; tag `build-N`.
+
+## Commits en branches
+- Branches: `slice/S<n>-<kort>`, `fix/<kort>`, `chore/<kort>`. Nooit direct op `main`.
+- Conventional Commits in het Engels: `feat:`, `fix:`, `test:`, `chore:`, `docs:`.
 
 ## Testen
 - Golden tests in `backend/tests/golden/`: echte FIT-bestanden met de verwachte NP/TSS/piekwaarden (bron: Intervals.icu, max 2% afwijking).
-- Fysiologie-scenario's uit `docs/product/scenarios.md` zijn tests voor `planner` en `adapt`.
-- Domeinlogica schrijf je test-first.
+- Elk scenario uit `eddy-training` → `references/scenarios.md` is een test voor `planner`/`adapt`.
+- Elke opgeloste bug krijgt een regressietest.
 
-## Team: orchestrator + 2 agents
-- **Deze hoofdsessie is de orchestrator.** Volg de skill `eddy-orchestrator`:
-  - begin met de kopregel
-  - lees `STATUS.md` + `docs/GATES.md`
-  - delegeer met de briefing-template
-  - gates en beslissingen gebeuren hier, met de gebruiker
-- **Subagents** (nesten staat uit in `.claude/settings.json`). Ze kunnen de gebruiker niets vragen en rapporteren terug.
-  - `pm-agent` (wat en waarom): voorgeladen `eddy-product` en `eddy-qa`; op aanvraag `eddy-fysiologie`, `eddy-ux`, `eddy-marketer`
-  - `build-agent` (hoe en of het werkt): voorgeladen `eddy-dev` en `eddy-qa`; op aanvraag `eddy-architectuur`
-  - Beide gebruiken `eddy-skillverbetering` voor research naar hun eigen skills (alleen naar `proposals/`).
-- **Proces:**
-  - 0 Setup → 1 Ontdekken → 2 Specificeren (G1) → 3 Bouwen (eerst PLAN, dan BOUW; G2) → 4 Leren (G3)
-  - Zie `docs/STAPPENPLAN_EN_GATES.md` en `docs/TOOLS_EN_WERKRITME.md`.
-- **Gates:** `docs/GATES.md` is de bron van waarheid. **Alleen de gebruiker** zet APPROVED, en de orchestrator noteert het.
-- **Kennisgaten** gaan naar `docs/kennisgaten.md`. Research-rondes via `proposals/` + één PR.
-- **Productkern:**
-  - trainingsbudget (7/28 d, volume + samenstelling) + dagelijks keuzemenu
-  - weekplan-moment + max 2–3 nudges per week
-  - de ETM
-  - ambitieprofielen
-  - de relatieve conditiescore (prestatie + trainingsbasis)
-  - 3 insight-kaarten
-  - AI-coach = Build 2
-- **Doelgroep:** de drukke renner (midweek hometrainer/woon-werk, 1 lange rit ≤ 70 km). Keuze, niet streng, proactief planadvies. UI-copy volgt `docs/product/PROPOSITIE_EN_BOODSCHAP.md`.
+## Stack en commando's
+> Werk deze sectie bij zodra het skelet bestaat.
+- Backend: Python 3.12, FastAPI, pytest, ruff (`cd backend && pytest`, `ruff check .`)
+- Frontend: Next.js + Tailwind, PWA (`cd web && npm run dev`, `npm run lint`, `npm test`)
+- Database: Postgres (Supabase) + PostGIS · Previews: Vercel
+- Evals: `python -m eddy.ai_gateway.evals <feature>`
+
+## Lessen
+- (wordt aangevuld na elke retro)
