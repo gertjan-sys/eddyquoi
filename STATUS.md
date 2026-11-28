@@ -6,7 +6,7 @@
 **Figma-bestand:** https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled
 
 ## Volgende 3 acties
-1. Gertjan: de 3 stijlrichtingen in Figma bekijken en via comments een richting (of mix) kiezen (G1). Daarna: ADR "Visuele richting" + design system v0.
+1. Gertjan: de 3 stijlrichtingen van **ronde 2** (pagina "S0 · ronde 2", spec `docs/specs/S0-merk.md`) bekijken en via Figma-comments een richting (of mix) kiezen (G1). Daarna: ADR "Visuele richting" + design system v0. Ronde 1 blijft als referentie staan.
 2. Stap 1 afronden in het Claude-project: nota 3 (AI-kosten), nota 4 (interviewgids + landingspagina), nota 5 (ETM: sessies of tijd); 5 gesprekken met renners plannen.
 3. Optioneel: snelle test van de 3 richtingen met 5–10 renners (5-secondentest, first-click).
 
