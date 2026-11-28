@@ -17,6 +17,7 @@ Eddy is een AI-first, goedkope en modulaire trainingsapp voor wielertoeristen: a
 | Trainingsregels (ETM, budget, scores, scenario's) | skill `eddy-training` |
 | Doelgroep, toon, woordenlijst, design system, doelgroep-check | skill `eddy-merk` |
 | Waar we nu staan, open vragen | `STATUS.md` |
+| Live sturing per slice, designaccenten, parkeerplaats | `docs/STEERING.md` |
 
 ## Niet-onderhandelbare principes
 - **Deterministisch eerst.** Escalatieladder: 0 regel/formule → 1 klassieke ML → 2 klein LLM → 3 groot LLM (alleen offline/batch). Het LLM rekent nooit: getallen komen uit engine-functies; LLM-voorstellen die het plan wijzigen gaan langs `adapt.guardrails`.
@@ -33,6 +34,7 @@ Eén slice = één sessie, van idee tot PR. Superpowers levert het vakmanschap; 
 **Plugins:** Superpowers, frontend-design en Figma staan aan in Gertjans claude.ai-account; zo laden ze in cloudsessies (claude.ai/code). `.claude/settings.json` zet dezelfde plugins aan voor wie lokaal werkt (CLI/desktop). Ontbreekt een plugin in een sessie, meld dat dan meteen aan Gertjan in plaats van zonder te werken.
 
 1. **Spec** (Superpowers `brainstorming`):
+   - Lees `docs/STEERING.md` vóór je een slice plant: actieve sturing gaat voor op defaults, maar nooit op een aanvaarde ADR. Meld conflicten in plaats van ze stil op te lossen.
    - Lees eerst `docs/PRODUCT.md` §9, de relevante docs en de Eddy-skills.
    - Stel Gertjan **alleen vragen waarvan het antwoord verandert wat er gebouwd wordt** (max 3 per slice). Al de rest beslis je zelf en noteer je in de spec als **Aanname**.
    - Schrijf de spec naar `docs/specs/S<n>-<kort>.md` volgens `docs/specs/_TEMPLATE.md`, laat hem door een reviewer nalezen en commit hem.
