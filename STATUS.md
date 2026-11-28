@@ -5,6 +5,7 @@
 **Build:** 0 · Laatste tag: –
 **Werkwijze S0:** code-first (ADR-008). De richtingen worden Next.js-pagina's met preview-URL's; Figma alleen voor feedback op de gekozen richting (G1).
 **Figma-bestand:** https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled (ronde 1 en 2 staan er als geschiedenis)
+**Design-benchmark:** `docs/research/06_design_benchmark.md` · Figma-pagina [00 Benchmark](https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled?node-id=13-248) (alleen interne referentie)
 **Spec:** `docs/specs/S0-merk.md`
 
 ## Volgende 3 acties
