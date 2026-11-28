@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { parseDirections, contrast, PAIRS } from "../scripts/tokens-lib.mjs";
+import { parseDirections, contrast, PAIRS, UI_PAIRS } from "../scripts/tokens-lib.mjs";
 
 const dirs = parseDirections();
 
@@ -17,6 +17,15 @@ for (const d of Object.values(dirs)) {
         assert.match(d.color[mode][fg] ?? "", /^#[0-9A-F]{6}$/i, `${mode} ${fg} missing`);
         const r = contrast(d.color[mode][fg], d.color[mode][bg]);
         assert.ok(r >= 4.5, `${d.key} ${mode} ${label}: ${r.toFixed(2)}`);
+      }
+    }
+  });
+
+  test(`${d.key}: band edge and motif fill ≥ 3:1 against the track (AC5, shapes)`, () => {
+    for (const mode of ["light", "dark"]) {
+      for (const [fg, bg, label] of UI_PAIRS) {
+        const r = contrast(d.color[mode][fg], d.color[mode][bg]);
+        assert.ok(r >= 3, `${d.key} ${mode} ${label}: ${r.toFixed(2)}`);
       }
     }
   });

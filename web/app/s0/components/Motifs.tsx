@@ -26,6 +26,7 @@ export function PathMotif({ budget, done, projected }: MotifProps) {
 
   return (
     <svg viewBox="0 0 320 78" className="w-full" role="img" aria-label={`Je weekweg: ${done} van ${budget} trainingspunten. Tussen de bermen is binnen de band.`}>
+      <path d={d} pathLength={130} fill="none" stroke="var(--t-color-text-muted)" strokeWidth={38} strokeDasharray={`0 ${BAND.low * 100} ${(BAND.high - BAND.low) * 100} 300`} />
       <path d={d} pathLength={130} fill="none" stroke="var(--t-color-signature-soft)" strokeWidth={34} strokeDasharray={`0 ${BAND.low * 100} ${(BAND.high - BAND.low) * 100} 300`} />
       <path ref={ref} d={d} pathLength={130} fill="none" stroke="var(--t-color-track)" strokeWidth={14} strokeLinecap="round" />
       <path d={d} pathLength={130} fill="none" stroke="var(--t-color-signature)" strokeOpacity={0.4} strokeWidth={14} strokeLinecap="round" strokeDasharray={`${projP} 300`} className="motion-signature" data-testid="motif-projected" />
@@ -94,10 +95,10 @@ export function SignMeter({ budget, done, projected }: MotifProps) {
   return (
     <svg viewBox={`0 0 ${W} 58`} className="w-full" role="img" aria-label={`Weekmeter: ${done} van ${budget} trainingspunten. De gemarkeerde zone is binnen de band.`}>
       <rect x={10} y={22} width={W - 20} height={16} fill="var(--t-color-track)" />
-      <rect x={x(budget * BAND.low)} y={22} width={x(budget * BAND.high) - x(budget * BAND.low)} height={16} fill="var(--t-color-signature-soft)" />
+      <rect x={x(budget * BAND.low)} y={20} width={x(budget * BAND.high) - x(budget * BAND.low)} height={20} fill="var(--t-color-signature-soft)" stroke="var(--t-color-text-muted)" strokeWidth={2} />
       <rect x={10} y={22} width={x(done) - 10} height={16} fill="var(--t-color-text)" />
       {ticks.map((t) => (
-        <line key={t} x1={10 + (t / 130) * (W - 20)} x2={10 + (t / 130) * (W - 20)} y1={t % 50 === 0 ? 40 : 40} y2={t % 50 === 0 ? 50 : 45} stroke="var(--t-color-text)" strokeWidth={t === 100 ? 3 : 1.5} />
+        <line key={t} x1={10 + (t / 130) * (W - 20)} x2={10 + (t / 130) * (W - 20)} y1={40} y2={t % 50 === 0 ? 50 : 45} stroke="var(--t-color-text)" strokeWidth={t === 100 ? 3 : 1.5} />
       ))}
       <g className="motion-signature" style={{ transform: `translateX(${x(projected)}px)` }} data-testid="motif-projected">
         <path d="M-8 4 H8 L0 18 Z" fill="var(--t-color-signature)" />

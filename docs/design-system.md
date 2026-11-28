@@ -75,7 +75,7 @@ De contrasttabel per richting wordt berekend uit deze tabellen: `cd web && npm r
 Signatuurmotief: de weekweg met bermen (de band) · Microinteractie: de weg kleurt verder in, 250 ms · Preview: `/s0/a/vandaag` (volledige URL in de PR)
 **Benchmarkpatronen** (`docs/research/06_design_benchmark.md`): #1 getal + statuswoord + zin, #2 de band als weg met bermen, #3 rust als gewone optie, #4 emoji + woord + kleur, #6 tabulaire cijfers, #10 de weg kleurt in.
 **Logotest:** een kronkelende weg met twee bermen in bermgroen; zonder logo herkenbaar, maar het minst uitgesproken van de drie.
-**Signatuurmoment per scherm:** Vandaag: de weekweg · Drukke week: dezelfde weg, de bermen schuiven mee · Score: een pad dat stijgt onder je prestatie.
+**Signatuurmoment per scherm:** Vandaag: de weekweg · Drukke week: dezelfde weg, de bermen schuiven mee met het lagere budget · Score: een pad door de band, één punt per week.
 
 **Kleur**
 | Token | Light | Dark | Gebruik |
@@ -135,7 +135,7 @@ Signatuurmotief: de weekweg met bermen (de band) · Microinteractie: de weg kleu
 Signatuurmotief: de bidon = Eddy; de streepjes op de bidon zijn de band · Microinteractie: het water klotst omhoog naar het nieuwe peil, 280 ms · Preview: `/s0/b/vandaag` (volledige URL in de PR)
 **Benchmarkpatronen** (`docs/research/06_design_benchmark.md`): #1 getal + statuswoord + zin, #2 de band als streepjes op de bidon, #3 rust als gewone optie, #4 emoji + woord + kleur, #6 tabulaire cijfers, #10 de bidon vult zich.
 **Logotest:** de bidon met twee ogen en een glimlach, gevuld met petrol; niemand in de benchmark gebruikt een fietsvoorwerp als figuur. Max 1 figuurmoment per scherm.
-**Signatuurmoment per scherm:** Vandaag: de bidon die zich vult · Drukke week: een kleinere bidon, al bijna vol · Score: geen bidon, wel 8 mini-bidons als weekglyph.
+**Signatuurmoment per scherm:** Vandaag: de bidon die zich vult · Drukke week: dezelfde bidon, de streepjes zakken mee met het lagere budget en je zit er al tussen · Score: geen grote bidon, wel 8 mini-bidons als weekglyph.
 
 **Kleur**
 | Token | Light | Dark | Gebruik |
@@ -195,7 +195,7 @@ Signatuurmotief: de bidon = Eddy; de streepjes op de bidon zijn de band · Micro
 Signatuurmotief: km-bordjes met een hellingsband + het weekbord met een meter · Microinteractie: het bordje klikt vast en de meter tikt door, 180 ms · Preview: `/s0/c/vandaag` (volledige URL in de PR)
 **Benchmarkpatronen** (`docs/research/06_design_benchmark.md`): #1 getal + statuswoord + zin, #2 de band als zone op de meter van het weekbord, #3 rust als gewone optie, #4 emoji + woord + kleur, #6 cijfers als wegbelettering, #7 een bordje per week, #10 het bordje klikt vast.
 **Logotest:** een rechthoekig wegbord met een gekleurde hellingsband en smalle, zware cijfers; de taal van bewegwijzering gebruikt niemand in de benchmark. Het meest uitgesproken van de drie.
-**Signatuurmoment per scherm:** Vandaag: het weekbord met meter · Drukke week: het bord krijgt een kortere afstand · Score: een rij km-bordjes, één per week.
+**Signatuurmoment per scherm:** Vandaag: het weekbord met meter · Drukke week: het bord zegt "drukke week" en de meterzone schuift mee met het lagere budget · Score: een rij km-bordjes, één per week.
 
 **Kleur**
 | Token | Light | Dark | Gebruik |

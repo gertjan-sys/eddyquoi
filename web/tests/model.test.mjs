@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bandStatus, weekFor, BUSY_FACTOR, BAND } from "../app/s0/model.ts";
+import { bandStatus, weekFor, BUSY_FACTOR, BAND, SCORE } from "../app/s0/model.ts";
 
 test("band is 80–120% of the week budget", () => {
   assert.deepEqual(BAND, { low: 0.8, high: 1.2 });
@@ -30,6 +30,14 @@ test("busy week: budget drops 20% to ~240, two options, 210 is already inside th
   assert.equal(w.options.length, 2);
   assert.equal(w.options.at(-1).id, "rust");
   assert.equal(bandStatus(w.done, w.budget).key, "inside");
+});
+
+test("score sample: 6 of 8 weeks inside the band, week 4 (busy) and week 8 (running) below", () => {
+  const inside = SCORE.weeks.map((r) => r >= BAND.low && r <= BAND.high);
+  assert.equal(inside.filter(Boolean).length, 6);
+  assert.equal(inside[3], false);
+  assert.equal(inside[7], false);
+  assert.equal(SCORE.weeks[7], 210 / 300);
 });
 
 test("copy never uses guilt words", () => {

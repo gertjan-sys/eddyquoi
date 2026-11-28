@@ -16,6 +16,18 @@ export function Vandaag({ dir, week }: { dir: DirKey; week: Week }) {
   const status = bandStatus(projected, week.budget);
   const base = `/s0/${dir}/vandaag`;
 
+  // Radio group keyboard pattern: arrows move and select, Home/End jump; only the checked card is a tab stop.
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const ids = week.options.map((o) => o.id);
+    const i = ids.indexOf(selected.id);
+    const next = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const id = ids[(next + ids.length) % ids.length];
+    setSelectedId(id);
+    e.currentTarget.querySelector<HTMLButtonElement>(`[data-option="${id}"]`)?.focus();
+  };
+
   return (
     <div className="flex flex-col gap-4 pt-1">
       <header className="flex flex-col gap-1">
@@ -23,7 +35,7 @@ export function Vandaag({ dir, week }: { dir: DirKey; week: Week }) {
         <h1 className="font-display text-title text-ink">{week.busy ? "Drukke week? Dan is dit al genoeg." : "Wat past vandaag?"}</h1>
         {week.busy ? (
           <div className="flex flex-wrap items-center gap-3 text-label">
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-sig-soft px-3 text-ink">
+            <span className="inline-flex items-center gap-2 rounded-pill bg-sig-soft px-3 py-1 text-ink">
               <span aria-hidden>☕</span> Drukke week
             </span>
             <Link href={base} className="inline-flex min-h-11 items-center text-sig underline underline-offset-4">
@@ -43,7 +55,7 @@ export function Vandaag({ dir, week }: { dir: DirKey; week: Week }) {
         <h2 id="keuze" className="text-label text-muted">
           {week.busy ? "Twee opties voor vandaag" : "Drie opties voor vandaag"}
         </h2>
-        <div role="radiogroup" aria-labelledby="keuze" className="flex flex-col gap-3">
+        <div role="radiogroup" aria-labelledby="keuze" className="flex flex-col gap-3" onKeyDown={onKeyDown}>
           {week.options.map((o) => (
             <OptionCard key={o.id} dir={dir} option={o} selected={o.id === selected.id} onSelect={() => setSelectedId(o.id)} />
           ))}
@@ -139,7 +151,7 @@ function WeekCard({ dir, week, projected, selected, status }: { dir: DirKey; wee
 }
 
 function OptionCard({ dir, option, selected, onSelect }: { dir: DirKey; option: Option; selected: boolean; onSelect: () => void }) {
-  const label = `${option.title}, ${option.kind.toLowerCase()}, ${option.minutes ? `${option.minutes} minuten` : "geen training"}. ${option.effect}`;
+  const label = `${option.title}, ${option.kind.toLowerCase()}, ${option.zoneLabel}, ${option.minutes ? `${option.minutes} minuten` : "geen training"}. ${option.effect}`;
   const shape =
     dir === "a"
       ? `rounded-md shadow-card border-2 ${selected ? "border-sig bg-sig-soft" : "border-transparent bg-surface"}`
@@ -147,7 +159,7 @@ function OptionCard({ dir, option, selected, onSelect }: { dir: DirKey; option: 
         ? `rounded-lg border-2 ${selected ? "border-sig bg-sig-soft" : "border-line bg-surface"}`
         : `rounded-sm border-2 border-ink ${selected ? "bg-sig-soft" : "bg-surface"}`;
   return (
-    <button type="button" role="radio" aria-checked={selected} aria-label={label} onClick={onSelect} className={`motion-tap press flex w-full items-stretch gap-3 overflow-hidden text-left ${shape}`}>
+    <button type="button" role="radio" aria-checked={selected} aria-label={label} tabIndex={selected ? 0 : -1} data-option={option.id} onClick={onSelect} className={`motion-tap press flex w-full items-stretch gap-3 overflow-hidden text-left ${shape}`}>
       {dir === "c" && <span aria-hidden className={`w-3 shrink-0 ${ZONE_BG[option.zone]}`} />}
       <span className={`flex flex-1 items-start gap-3 py-3 ${dir === "c" ? "pr-3" : "px-3"}`}>
         {dir !== "c" && (
@@ -163,7 +175,7 @@ function OptionCard({ dir, option, selected, onSelect }: { dir: DirKey; option: 
           </span>
           <span className="flex items-baseline justify-between gap-2">
             <span className={`text-ink ${dir === "c" ? "font-display text-title" : "text-body font-bold"}`}>{option.title}</span>
-            <span className="tnum shrink-0 text-label text-ink">{option.minutes ? `${option.minutes} min` : "–"}</span>
+            <span className="tnum shrink-0 text-label text-ink">{option.minutes ? `${option.minutes} min` : "rust"}</span>
           </span>
           {option.note && <span className="text-caption text-muted">{option.note}</span>}
         </span>

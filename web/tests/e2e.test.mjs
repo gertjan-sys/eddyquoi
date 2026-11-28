@@ -53,6 +53,15 @@ for (const dir of ["a", "b", "c"]) {
     const hero = await p.getByTestId("hero").evaluate((e) => ({ size: parseFloat(getComputedStyle(e).fontSize), num: getComputedStyle(e).fontVariantNumeric }));
     assert.ok(hero.size >= 34, `hero ${hero.size}`);
     assert.match(hero.num, /tabular-nums/);
+    assert.match(labels[0], /Z3 pittig/);
+    // Keyboard: one tab stop, arrows move the choice.
+    assert.deepEqual(await radios.evaluateAll((els) => els.map((e) => e.tabIndex)), [0, -1, -1]);
+    await radios.nth(0).focus();
+    await p.keyboard.press("ArrowDown");
+    assert.equal(await radios.nth(1).getAttribute("aria-checked"), "true");
+    assert.equal(await p.evaluate(() => document.activeElement?.getAttribute("data-option")), "duurrit");
+    await p.keyboard.press("Home");
+    assert.equal(await radios.nth(0).getAttribute("aria-checked"), "true");
     // Choosing rest changes the button and the status: 2 taps to the core action.
     await radios.nth(2).click();
     assert.equal(await p.getByTestId("primary").innerText(), "Kies rustdag");

@@ -108,10 +108,10 @@ export const SCORE = {
   performance: { value: 72, change: "+6% in 8 weken", label: "Prestatie" },
   base: { value: 58, change: "+4 in 8 weken", label: "Trainingsbasis" },
   // Share of the week budget per week, last 8 weeks (week 4 was a busy week; week 8 is still running).
-  weeks: [0.86, 0.95, 1.04, 0.82, 0.92, 1.0, 1.08, 0.7],
+  weeks: [0.86, 0.95, 1.04, 0.74, 0.92, 1.0, 1.08, 0.7],
   insights: [
-    { title: "Klimmen gaat beter", body: "+6% in 8 weken op 20 minuten. Je klimblokken werken." },
-    { title: "Woon-werk telt mee", body: "38% van je trainingspunten kwam van je ritten naar het werk." },
-    { title: "Fris voor zondag", body: "Je frisheid is goed. De laatste 2 klimmen kan je op tempo rijden." },
+    { title: "Klimmen gaat beter", body: "+6% in 8 weken op 20 minuten. Je klimblokken werken.", why: "Je beste 20 minuten ging van 231 naar 245 watt. 5 van je 6 klimblokken reed je volledig." },
+    { title: "Woon-werk telt mee", body: "38% van je trainingspunten kwam van je ritten naar het werk.", why: "Je reed 9 keer naar het werk, samen 114 van je 300 trainingspunten deze maand." },
+    { title: "Fris voor zondag", body: "Je frisheid is goed. De laatste 2 klimmen kan je op tempo rijden.", why: "Na 2 rustigere dagen ben je frisser dan je weekgemiddelde. Zondag is je lange rit." },
   ],
 } as const;

@@ -72,8 +72,9 @@ function BottomNav({ dir, active }: { dir: DirKey; active: "vandaag" | "analyse"
                   {inner}
                 </Link>
               ) : (
-                <span aria-disabled className="block">
+                <span className="block">
                   {inner}
+                  <span className="sr-only">(binnenkort)</span>
                 </span>
               )}
             </li>

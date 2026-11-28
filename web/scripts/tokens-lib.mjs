@@ -75,3 +75,10 @@ export const PAIRS = [
   ["warning", "surface", "let op op kaart"],
   ["danger", "surface", "fout op kaart"],
 ];
+
+// Graphic shapes (WCAG 1.4.11, ≥ 3:1): the band edge and the fill of the motif must stand out from the track.
+export const UI_PAIRS = [
+  ["text-muted", "track", "bandrand op lege baan"],
+  ["text-muted", "signature-soft", "bandrand op bandvlak"],
+  ["signature", "track", "gevuld deel op lege baan"],
+];
