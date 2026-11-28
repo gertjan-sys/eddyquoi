@@ -57,7 +57,7 @@ Elke animatie duurt ≤ 300 ms (feestmomenten uitgezonderd), is altijd uit te sc
 - gamification die schuldgevoel geeft
 
 ## 3. Design system (UI-fundament)
-- **Tokens** (Figma-variabelen → later Tailwind):
+- **Tokens** (bron: `docs/design-system.md` → Tailwind-thema + Figma-variabelen):
   - kleur (basis, signatuur, intensiteitsschaal, semantisch: succes/let op/fout)
   - typografie-schaal
   - spacing (raster van 4/8)
@@ -77,18 +77,30 @@ Elke animatie duurt ≤ 300 ms (feestmomenten uitgezonderd), is altijd uit te sc
 
 ## 4. Werkwijze in Figma
 
-### S0: de design-richting (eenmalig, vóór S1)
-1. **3 verschillende stijlrichtingen** in Figma, elk met:
-   - een moodboard
-   - kleur en typografie
-   - 1 signatuurmotief
-   - 2 voorbeeldschermen: **Vandaag (keuzemenu)** en **Score + insights**
-2. Optioneel een **snelle test met de doelgroep** (5–10 renners):
+### S0: de design-richting (eenmalig, vóór S1): code-first
+Waarom code-first: een richting beoordeel je pas echt op je gsm, met echte letters, echte beweging en dark mode. Figma blijft de plek voor Gertjans feedback (G1), niet voor het verkennen. Zie ADR-008.
+
+1. **3 verschillende stijlrichtingen als Next.js-pagina's**, gebouwd met de plugin `frontend-design`. Per richting:
+   - 2 pagina's: **Vandaag (keuzemenu)** en **Score + insights**, met dezelfde voorbeelddata voor alle richtingen
+   - 1 signatuurmotief en 1 microinteractie (≤ 300 ms, met "minder beweging")
+   - light én dark mode, op 390 px breed ontworpen
+   - een eigen **preview-URL** (Vercel), zodat Gertjan ze naast elkaar op zijn gsm opent
+2. **Per richting een concreet tokenblok** in `docs/design-system.md`:
+   - kleur in hex: basis (light + dark), signatuur, Z1–Z3, succes/let op/fout, met de contrastparen
+   - fontnamen met licentie (bv. SIL OFL), display + tekst
+   - typeschaal (stap, px/rem, regelhoogte, gewicht, tabulaire cijfers)
+   - radius, spacing (raster 4/8), schaduw/elevatie
+   - motion: duur en easing per type beweging
+   De pagina's gebruiken **alleen** deze tokens (CSS-variabelen / Tailwind-thema), geen losse waarden.
+3. **Screenshot-lus** (zie §5) per richting, met minstens 1 verbeterronde vóór de links naar Gertjan gaan.
+4. Optioneel een **snelle test met de doelgroep** (5–10 renners) op de preview-URL's:
    - een **5-secondentest**: wat onthoud je?
    - een **first-click-test**: waar tik je om je training te kiezen?
    - de vraag: welke past bij Eddy?
-3. **Gertjan kiest** een richting (of een mix) via Figma-comments → ADR "Visuele richting" in `docs/DECISIONS.md`.
-4. Bouw het **design system v0** in Figma (tokens + kerncomponenten), **inclusief dark mode en trainer-modus**, vóór S1. De gekozen richting moet de **logotest** halen. Vul deze referentie aan met de gekozen kleuren en letters.
+5. **Gertjan kiest** een richting (of een mix) op basis van de preview-URL's → ADR "Visuele richting" in `docs/DECISIONS.md`.
+6. **De gekozen richting gaat naar Figma** via de Figma-skill `figma-generate-design` (frames `S0/<richting>/<scherm>/<toestand>`, met de tokens als Figma-variabelen). Daar geeft Gertjan zijn feedback in comments: **G1** tot "design goed".
+7. Werk het **design system v0** af (tokens + kerncomponenten), **inclusief dark mode en trainer-modus**, vóór S1. De gekozen richting moet de **logotest** halen.
+8. **Na S0 is `docs/design-system.md` de enige bron voor tokens.** Figma-variabelen en het Tailwind-thema worden daaruit afgeleid; een wijziging begint altijd in dat bestand. De niet-gekozen tokenblokken verhuizen naar een archiefsectie onderaan.
 
 ### Per slice met schermen
 1. De flow (stappen + beslispunten).
@@ -97,9 +109,9 @@ Elke animatie duurt ≤ 300 ms (feestmomenten uitgezonderd), is altijd uit te sc
 4. **UI in Figma:** met de componenten uit het design system. Frames `S<n>/<scherm>/<state>`, met dark mode waar relevant. Benoem per scherm het **signatuurmoment**.
 5. Teksten volgens de toon en de woordenlijst (`propositie.md` §5).
 6. Zet de Figma-link in de spec en stuur hem naar Gertjan. Hij geeft feedback via **Figma-comments**; verwerk ze en vat de wijzigingen samen. Pas na "design goed" wordt er gebouwd.
-7. Bij het bouwen lees je de frames via de Figma MCP (layout, variabelen, componenten). Gebruik de tokens, niet "op het oog".
+7. Bij het bouwen lees je de frames via de Figma MCP (layout, variabelen, componenten). Gebruik de tokens uit `docs/design-system.md`, niet "op het oog".
 
-## 5. Review-checklist (vóór je de Figma-link stuurt, en bij de PR-review)
+## 5. Review-checklist (vóór je een Figma-link of preview-URL stuurt, en bij de PR-review)
 - [ ] **Duidelijk:** de kernactie is binnen 3 s duidelijk, en er is één primaire knop per scherm.
 - [ ] **Snel:** de kernactie bereik je in ≤ 2 tikken met één duim.
 - [ ] **Toegankelijk:** contrast AA, tapdoelen ≥ 44 pt, dynamische tekst werkt, betekenis zit niet alleen in kleur, "minder beweging" wordt gerespecteerd.
@@ -108,6 +120,11 @@ Elke animatie duurt ≤ 300 ms (feestmomenten uitgezonderd), is altijd uit te sc
 - [ ] **Onderscheidend:** de *logotest*: herken je Eddy zonder logo? Is er één signatuurmoment, niet meer?
 - [ ] **Teksten:** volgen de toon en de woordenlijst.
 - [ ] **Gebouwd = ontworpen:** de preview-URL is vergeleken met Figma (layout, toestanden, teksten, beweging).
+- [ ] **Screenshot-lus gedaan:** Playwright-screenshots van elk scherm en elke toestand op **390 px breed**, in **light én dark** mode. Beoordeel ze zelf tegen deze checklist, noteer wat beter moet, pas aan en maak nieuwe screenshots. **Minstens 1 verbeterronde** vóór de link naar Gertjan gaat. Zet de screenshots van de laatste ronde bij de PR of de Figma-link.
+- [ ] **Designreview-skills** (pas na goedkeuring van ADR-008):
+  - vóór G1: `/impeccable critique` op elk scherm, bevindingen verwerken, daarna `/impeccable polish`
+  - vóór G2: de reviewer draait `web-design-guidelines` op de gewijzigde UI-bestanden
+  - Bij een botsing wint deze referentie (`eddy-merk`): bv. emoji in het keuzemenu blijven, en teksten volgen onze woordenlijst (Nederlands, geen Title Case).
 
 ## 6. Bronnen
 - Erkende UX-onderzoeksbronnen (bv. Nielsen Norman Group, Baymard), Apple HIG, Material Design, WCAG, de officiële Figma-documentatie.
