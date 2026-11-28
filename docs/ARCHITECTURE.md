@@ -116,7 +116,7 @@
 | **Strava** | **Niet voor AI-features** | De API-voorwaarden verbieden gebruik van Strava-data in AI/ML-toepassingen en tonen aan anderen. Hoogstens later een "login met Strava" zonder data-AI. |
 | **OpenStreetMap + open DEM** (bv. Copernicus/SRTM) | Wegennet en hoogte voor klimdetectie | Let op de ODbL-licentie (bronvermelding, share-alike voor afgeleide databases): ADR nodig. |
 | **Cyclo-kalenders** | Evenementen | Alleen bronnen waar de voorwaarden het toelaten. Respecteer robots.txt. Bewaar de bron-URL. Liefst partnerships of handmatige curatie in het begin. |
-| **Figma (MCP)** | Designs maken (write to canvas) en lezen in Claude Code | Via de Figma-plugin (`figma@claude-plugins-official`) in `.claude/settings.json`. Write to canvas is bèta: nu gratis, later betalend per gebruik. |
+| **Figma (MCP)** | Designs maken (write to canvas) en lezen in Claude Code | Via de Figma-plugin in het claude.ai-account (laadt in cloudsessies; MCP-verkeer loopt via Anthropic, geen netwerk-allowlist nodig). Lokaal via `.claude/settings.json`. Write to canvas is bèta: nu gratis, later betalend per gebruik. |
 
 **Klim-database zonder scrapen (aanbevolen route):**
 1. Neem een regio-extract van het OSM-wegennet en een hoogtemodel.
@@ -162,7 +162,7 @@ eddyquoi/
 ├── evals/                     # evalsets per LLM-feature (vanaf de eerste LLM-feature)
 └── .claude/
     ├── skills/                # eddy-training, eddy-merk
-    └── settings.json          # plugins (Superpowers, frontend-design, Figma) + permissies
+    └── settings.json          # permissies + plugins voor lokaal gebruik (in de cloud: via het claude.ai-account)
 ```
 
 ## 9. Datamodel (eerste versie, kern)
