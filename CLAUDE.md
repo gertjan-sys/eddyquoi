@@ -35,7 +35,7 @@ Eén slice = één sessie, van idee tot PR. Superpowers levert het vakmanschap; 
 
 1. **Spec** (Superpowers `brainstorming`):
    - Lees `docs/STEERING.md` vóór je een slice plant: actieve sturing gaat voor op defaults, maar nooit op een aanvaarde ADR. Meld conflicten in plaats van ze stil op te lossen.
-   - Lees eerst `docs/PRODUCT.md` §9, de relevante docs en de Eddy-skills.
+   - Lees daarna `docs/PRODUCT.md` §9, de relevante docs en de Eddy-skills.
    - Stel Gertjan **alleen vragen waarvan het antwoord verandert wat er gebouwd wordt** (max 3 per slice). Al de rest beslis je zelf en noteer je in de spec als **Aanname**.
    - Schrijf de spec naar `docs/specs/S<n>-<kort>.md` volgens `docs/specs/_TEMPLATE.md`, laat hem door een reviewer nalezen en commit hem.
    - **Gertjan keurt specs niet goed.** De spec-goedkeuring van brainstorming wordt vervangen door stap 2–3 (UI-slices) of vervalt (slices zonder scherm). Hij mag wel altijd opmerkingen geven.
