@@ -9,7 +9,7 @@
 **Spec:** `docs/specs/S0-merk.md`
 
 ## Volgende 3 acties
-1. Gertjan: in Vercel het project `eddyquoi` → Settings → Build and Deployment → **Root Directory = `web`** (eenmalig), daarna de 3 richtingen op je gsm openen via de preview van PR #10 (`/s0`).
+1. Gertjan: de 3 richtingen op je gsm openen via de preview van PR #10 (`/s0`). Vercel staat sinds 2026-11-28 op Root Directory `web` en framework Next.js.
 2. Gertjan: een richting (of mix) kiezen op de preview-URL's. Daarna: ADR "Visuele richting" → gekozen richting naar Figma (G1) → design system v0 (incl. dark + trainer-modus).
 3. Stap 1 afronden in het Claude-project: nota 3 (AI-kosten), nota 4 (interviewgids + landingspagina), nota 5 (ETM: sessies of tijd); 5 gesprekken met renners plannen. Optioneel: de preview-URL's testen met 5–10 renners (5-secondentest, first-click).
 
