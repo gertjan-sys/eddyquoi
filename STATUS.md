@@ -18,6 +18,7 @@
 - **Adaptatie:** voorstel aan de gebruiker of automatisch toepassen?
 - **AI-coach:** Build 2 (ADR-005) of Build 3 (roadmap in PRODUCT.md §10)?
 - **Garmin-data via Intervals.icu** wordt mogelijk geblokkeerd → FIT-upload is de ruggengraat (ARCHITECTURE.md §6).
+- **Strava + Garmin via Terra** (ADR-009), vóór S2: Strava-ontwikkelaarsabonnement nemen · Terra-account + prijscheck · inschrijven op de wachtlijst van het Garmin Developer Program · DPA met Terra vóór de beta.
 - **Merkcheck "Eddy"** vóór publiek gebruik.
 - Open productvragen: zie `docs/PRODUCT.md` §8.
 

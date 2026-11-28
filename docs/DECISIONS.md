@@ -2,7 +2,31 @@
 
 > **Formaat:** `## ADR-<nnn>: <titel> (<datum>) · Status: Voorgesteld | Aanvaard`, daarna: Context · Opties A/B/C · Aanbeveling + reden · Gevolgen (kosten/complexiteit/rebuildbaarheid) · Herzien wanneer.
 
-## ADR-008: Design: code-first richtingen + designreview-skills (28/11/2026) · Status: Voorgesteld
+## ADR-009: Strava-API + Terra, met een data-herkomst-firewall (28/11/2026) · Status: Aanvaard
+Context: renners willen hun ritten niet handmatig uploaden; Strava en Garmin zijn waar hun data zit. Garmin-data via Intervals.icu wordt waarschijnlijk geblokkeerd en het Garmin Developer Program neemt geen nieuwe aanvragen aan (`docs/research/02_data_en_integraties.md`). De Strava-API-voorwaarden verbieden Strava-data "direct of indirect" te gebruiken voor AI/ML, terwijl Eddy AI-first is.
+Opties:
+- A: geen Strava, Garmin pas wanneer het Developer Program weer opent (de vorige lijn). Veilig, maar meer frictie bij de import.
+- B: Strava via een eigen API-app + Garmin via de aggregator Terra, met een harde firewall die Strava-data weghoudt van elke AI/ML.
+- C: alles via Terra, ook Strava. Eén koppeling, maar dezelfde Strava-voorwaarden blijven gelden en we zijn verder van de bron.
+Aanbeveling: B (beslist door Gertjan op 28/11/2026). Minder importfrictie, en de AI-beperking wordt in code afgedwongen in plaats van op afspraak.
+Beslissing:
+- **Strava** via een eigen Strava-API-app (Standard-tier, met Strava-ontwikkelaarsabonnement; max 10 atleten tot Strava de app heeft gereviewd).
+- **Garmin** via de Terra-API. **Intervals.icu** blijft optioneel.
+- **Apple Health en WHOOP** via Terra: pas na G3. Apple vraagt een native/iOS-wrapper → ADR-001 (stack, nog open) dan herbekijken.
+- **Harde voorwaarde: data-herkomst-firewall.** De Strava-API-voorwaarden verbieden Strava-data direct of indirect te gebruiken voor AI/ML. Daarom:
+  - a) Elke activiteit en elke afgeleide metric draagt `source` (`strava` | `garmin_terra` | `fit` | `intervals` | …) en `derived_from_strava: bool` (true zodra minstens één input een Strava-rit is zonder Garmin- of FIT-tegenhanger na dedup). De vlag plant zich voort door `metrics` (bv. CTL van een dag met één Strava-rit = true).
+  - b) `ai_gateway` weigert elke payload met data waarvoor `derived_from_strava=true` (exception + log), afgedwongen in code, niet op afspraak.
+  - c) ML-trainingssets (bv. een later voorkeurmodel) sluiten rijen met `derived_from_strava=true` uit.
+  - d) Dedup: dezelfde rit van Garmin en Strava (start ±2 min, afstand ±2%) → de Garmin-kopie is canoniek, de Strava-kopie valt weg.
+  - e) Gebruikers met alleen Strava-data krijgen de sjabloonuitleg (niveau 0) in plaats van de LLM-feature "leg uit".
+  - f) Strava-data is alleen zichtbaar voor de atleet die er eigenaar van is (Supabase RLS; geen deling, geen ranglijsten).
+- **Verplichte tests in de S2-spec** (nu nog geen code): de gateway weigert een payload met Strava-afgeleide data; dedup verkiest Garmin; de ML-export sluit Strava-afgeleide rijen uit.
+Waarom geen AI-feature-ADR-regel: deze ADR voegt geen LLM-call toe; hij beperkt welke data de bestaande gateway mag krijgen.
+Gevolgen: Terra is verwerker van gezondheidsdata → een verwerkersovereenkomst (DPA) is nodig vóór de beta. Te checken: de Terra-prijzen, de continuïteit van Garmin-toegang via Terra en hoe ver de Garmin-historiek teruggaat. Kosten: Strava-ontwikkelaarsabonnement + Terra-abonnement (nog te bevestigen, vóór S2 in de kostentabel). Extra complexiteit: de herkomstvlag in het datamodel en in `metrics`, en een guard in `ai_gateway`. Dit is geen juridisch advies; de Strava API Agreement opnieuw nalezen vóór de beta.
+Vervangt deels: het principe "Geen Strava-API-data" in `CLAUDE.md` en conclusie 3 van `docs/research/02_data_en_integraties.md` ("geen Strava, geen Garmin-API in Build 1").
+Herzien wanneer: vóór de beta (Strava-voorwaarden, DPA met Terra) en bij de retro (G3) van Build 1.
+
+## ADR-008: Design: code-first richtingen + designreview-skills (28/11/2026) · Status: Aanvaard (code-first S0, screenshot-lus, één tokenbron, moodboard) · Voorgesteld (designreview-skills)
 Context: Gertjan is niet tevreden met de designkwaliteit van de S0-richtingen in Figma (ronde 1 en 2). Statische Figma-frames, door een agent getekend, missen echte letters, beweging, dark mode en het gevoel op een gsm. Er is ook geen vaste lus waarin de agent zijn eigen werk bekijkt vóór Gertjan het ziet.
 Opties:
 - A: Figma-first blijven, met een strengere review-checklist. Goedkoop, maar lost het "statisch en niet gevoeld"-probleem niet op.
@@ -18,7 +42,7 @@ Beslissing (bij aanvaarding van B):
 - Onderzoek: `docs/research/03_design_review_skills.md`.
 - **Moodboard:** `docs/design/moodboard/` met 8–12 referentiebeelden van Gertjan (geen concurrenten, geen merklogo's).
 Waarom geen AI-feature-ADR-regel: dit zijn bouwhulpmiddelen, geen LLM-calls in de app; kosten €0 extra in de app.
-Gevolgen: S0 brengt het `web/`-skelet (Next.js + Tailwind) en Vercel-previews naar voren (Vercel Hobby: €0); Gertjan moet Vercel één keer koppelen aan de repo. Wat er in S0 gebouwd wordt, is wegwerpcode voor de richtingen; de gekozen tokens blijven. De S0-spec moet hierop aangepast worden. `impeccable` leest `docs/PRODUCT.md` als zijn productcontext en zoekt een `DESIGN.md`: we laten hem geen `DESIGN.md` schrijven, zodat `docs/design-system.md` de enige bron blijft.
+Gevolgen: S0 brengt het `web/`-skelet (Next.js + Tailwind) en Vercel-previews naar voren (Vercel Hobby: €0); Gertjan moet Vercel één keer koppelen aan de repo. Wat er in S0 gebouwd wordt, is wegwerpcode voor de richtingen; de gekozen tokens blijven. De oudere Figma-first teksten (PRODUCT.md §9, ARCHITECTURE.md §11, de S0-spec) zijn overschreven, niet bewaard naast de nieuwe aanpak. `impeccable` leest `docs/PRODUCT.md` als zijn productcontext en zoekt een `DESIGN.md`: we laten hem geen `DESIGN.md` schrijven, zodat `docs/design-system.md` de enige bron blijft.
 Vervangt: de Figma-first aanpak voor S0 in `eddy-merk` → `references/design.md` §4 (vorige versie).
 Herzien wanneer: na G1 van S0 en bij de retro (G3) van Build 1.
 

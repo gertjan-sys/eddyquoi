@@ -75,7 +75,7 @@ Elke animatie duurt ≤ 300 ms (feestmomenten uitgezonderd), is altijd uit te sc
   - kleurenblind-veilig
   - de tik-interactie toont de exacte waarde
 
-## 4. Werkwijze in Figma
+## 4. Werkwijze: eerst in code, feedback in Figma
 
 ### S0: de design-richting (eenmalig, vóór S1): code-first
 Waarom code-first: een richting beoordeel je pas echt op je gsm, met echte letters, echte beweging en dark mode. Figma blijft de plek voor Gertjans feedback (G1), niet voor het verkennen. Zie ADR-008.
