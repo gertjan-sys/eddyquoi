@@ -27,9 +27,9 @@
 ├───────────┬───────────┬───────────┬───────────┬───────────┬───────────┬──────────────────┤
 │  ingest   │  metrics  │  planner  │   adapt   │  routes   │   goals   │   ai-gateway     │
 │ FIT, GPX, │ NP/TSS,   │ periodi-  │ dagelijkse│ GPX, klim-│ A/B/C,    │ model-aliassen,  │
-│ Intervals │ CTL/ATL,  │ sering,   │ regels,   │ detectie, │ demand    │ budget, cache,   │
-│ import    │ PD-curve, │ workout-  │ check-in, │ pacing-   │ profile,  │ logging, evals   │
-│           │ eFTP/CP   │ bibliotheek│ readiness│ model     │ taper     │                  │
+│ Strava,   │ CTL/ATL,  │ sering,   │ regels,   │ detectie, │ demand    │ budget, cache,   │
+│ Terra,    │ PD-curve, │ workout-  │ check-in, │ pacing-   │ profile,  │ logging, evals   │
+│ Intervals │ eFTP/CP   │ bibliotheek│ readiness│ model     │ taper     │                  │
 ├───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴──────────────────┤
 │ events (outbox-tabel) · jobs (achtergrondverwerking) · storage (FIT-bestanden)            │
 └──────────────────────────────── Postgres (+PostGIS) via Supabase ──────────────────────────┘
@@ -82,6 +82,7 @@
 - Per call wordt gelogd: de alias, het model, de tokens in/uit, de kost, de latency, de cache-hit en de feature. De system map toont dit als dashboard.
 - **Budgetbewaking:** wordt het budget overschreden, dan valt de app terug op een sjabloon of niveau 0/1. Het product mag nooit breken door AI-kosten.
 - **Response-cache** (hash van prompt en context).
+- **Strava-firewall (ADR-009), afgedwongen in code:** elke payload naar de gateway gaat eerst door een guard. Bevat ze data met `derived_from_strava=true`, dan weigert de gateway (exception + log, zonder de data zelf te loggen) en valt de feature terug op het sjabloon (niveau 0). Een gebruiker met alleen Strava-data krijgt zo altijd de sjabloonuitleg. Dezelfde regel geldt voor elke ML-trainingsset: rijen met `derived_from_strava=true` gaan er niet in.
 - **Evalset per feature** (`evals/<feature>/*.jsonl`, 20–50 voorbeelden): een modelupgrade gaat alleen door als de score ≥ de huidige is en de kost ≤ een afgesproken plafond.
 
 **Over welk model:** modelnamen verouderen snel. Kies op het moment van bouwen een klein instruct-model uit een actuele open-weights familie (Qwen, Llama, Mistral, Gemma of iets nieuws) en laat de evalset beslissen. Leg de keuze vast als ADR.
@@ -101,6 +102,7 @@
 - Supabase free/pro (Postgres, auth, storage)
 - frontend op een gratis tier (Vercel/Netlify/Cloudflare Pages)
 - backend op een kleine container (Fly.io/Railway/Render) of een goedkope VPS (bv. Hetzner)
+- Strava-ontwikkelaarsabonnement + Terra: prijs te checken vóór S2 (ADR-009); risico voor het doel hieronder
 
 **Doel: < €25 per maand in totaal.**
 
@@ -111,9 +113,11 @@
 |---|---|---|
 | **FIT-upload** | Ritten, primaire bron | Parse met bv. `fitdecode`/`fitparse` (Python) |
 | **Intervals.icu API** | Historiek, wellness (HRV, rusthartslag), geplande workouts pushen | Ondersteunt een persoonlijke API-key en OAuth. Ideaal voor jou als eerste gebruiker. Gebruik ook als oracle om metrics te valideren. |
-| **Garmin Connect Developer Program** | Later: activiteiten automatisch binnenhalen, workouts en courses naar het toestel pushen | Business-aanvraag. De Training- en Courses-API zitten in de business-tiers. **Stand nov 2026:** nieuwe aanvragen liggen stil; een persoonlijke key kan alleen ophalen, geen workouts pushen. Ten vroegste Build 3–4. |
+| **Garmin via Terra** | Activiteiten (en later gezondheid) automatisch binnenhalen, vanaf S2 | Garmin-ritten komen binnen via de aggregator Terra (ADR-009). Garmin-data is **niet** Strava-afgeleid: mag naar AI/ML. Bij een dubbele rit (Garmin + Strava) is de Garmin-kopie canoniek. |
+| **Terra API** | Aggregator voor Garmin; na G3 ook Apple Health en WHOOP | Terra is verwerker van gezondheidsdata → DPA nodig vóór de beta. Nog te checken: prijzen, continuïteit van de Garmin-toegang, diepte van de Garmin-historiek. Apple Health vraagt een native/iOS-wrapper (ADR-001, stack, nog open: herbekijken). |
+| **Garmin Connect Developer Program** (rechtstreeks) | Later: workouts en courses naar het toestel pushen | Business-aanvraag. De Training- en Courses-API zitten in de business-tiers. **Stand nov 2026:** nieuwe aanvragen liggen stil (wachtlijst); een persoonlijke key kan alleen ophalen, geen workouts pushen. Ten vroegste Build 3–4. |
 | **⚠ Garmin-data via Intervals.icu** | Ritten van een Garmin-toestel komen nu vaak via Intervals.icu binnen | Intervals.icu meldde op 9 okt 2026 dat Garmins voorwaarden wijzigden en dat Garmin-data via hun API waarschijnlijk binnenkort geblokkeerd wordt. **Gevolg: FIT-upload is de ruggengraat, niet de Intervals-koppeling.** Zie `docs/research/02_data_en_integraties.md`. |
-| **Strava** | **Niet voor AI-features** | De API-voorwaarden verbieden gebruik van Strava-data in AI/ML-toepassingen en tonen aan anderen. Hoogstens later een "login met Strava" zonder data-AI. |
+| **Strava API** (eigen app) | Activiteiten importeren, vanaf S2; **nooit voor AI/ML** | Standard-tier met ontwikkelaarsabonnement, max 10 atleten tot de Strava-review. De voorwaarden verbieden Strava-data direct of indirect te gebruiken voor AI/ML en ze aan anderen te tonen. Daarom de **herkomst-firewall** (§4, ADR-009): elke rij draagt `source` + `derived_from_strava`, de gateway weigert zulke data, ML-sets sluiten ze uit, alleen de eigenaar ziet ze. |
 | **OpenStreetMap + open DEM** (bv. Copernicus/SRTM) | Wegennet en hoogte voor klimdetectie | Let op de ODbL-licentie (bronvermelding, share-alike voor afgeleide databases): ADR nodig. |
 | **Cyclo-kalenders** | Evenementen | Alleen bronnen waar de voorwaarden het toelaten. Respecteer robots.txt. Bewaar de bron-URL. Liefst partnerships of handmatige curatie in het begin. |
 | **Figma (MCP)** | Designs maken (write to canvas) en lezen in Claude Code | Via de Figma-plugin in het claude.ai-account (laadt in cloudsessies; MCP-verkeer loopt via Anthropic, geen netwerk-allowlist nodig). Lokaal via `.claude/settings.json`. Write to canvas is bèta: nu gratis, later betalend per gebruik. |
@@ -136,7 +140,7 @@ Zo is de database van jou, schaalbaar per regio, en ontwijk je juridische risico
 | Grafieken | uPlot of ECharts (performant bij lange tijdreeksen) | Power-streams en de PD-curve |
 | Kaarten | MapLibre GL + gratis/goedkope tiles | Parcours en beklimmingen |
 | AI | LiteLLM in de `ai-gateway`-module | Wisselen van provider en model via config |
-| Tests | pytest (golden tests op fysiologie) + Playwright (later, E2E) | |
+| Tests | pytest (golden tests op fysiologie) + Playwright (screenshot-lus vanaf S0, E2E later) | |
 | CI | GitHub Actions: lint, tests en evals. Optioneel Claude Code GitHub Action voor PR-review. | |
 
 Alternatieven (bv. alles in TypeScript) kunnen. Leg de keuze vast in `DECISIONS.md` (ADR-001).
@@ -167,7 +171,8 @@ eddyquoi/
 
 ## 9. Datamodel (eerste versie, kern)
 - `athlete`: id, gewicht, ftp, lthr, max_hr, ambitieprofiel, beschikbaarheid (json)
-- `activity`: id, athlete_id, start, sport, duur, bron, fit_path, samenvatting (np, if, tss, …)
+- `activity`: id, athlete_id, start, sport, duur, source (`strava`|`garmin_terra`|`fit`|`intervals`|…), derived_from_strava, fit_path, samenvatting (np, if, tss, …)
+- Elke afgeleide tabel (`power_curve_point`, `fitness_day`, …) draagt ook `derived_from_strava` (true zodra minstens één input een Strava-rit is zonder Garmin- of FIT-tegenhanger na dedup; ADR-009).
 - `activity_stream`: activity_id, kolommen (tijd, watt, hr, cadans, snelheid, hoogte, lat/lon). Opslag als Parquet in storage, met de samenvatting in de DB.
 - `power_curve_point`: athlete_id, duur_s, watt, datum, activity_id
 - `fitness_day`: athlete_id, datum, ctl, atl, tsb, ramp
@@ -192,6 +197,7 @@ eddyquoi/
 - Modulegrenzen: modules importeren alleen elkaars `api.py`.
 - Geen provider-SDK buiten `ai_gateway`: zoek naar `openai`, `anthropic`, `litellm`.
 - Elke nieuwe LLM-call heeft een modelalias + een ADR-regel ("waarom niet niveau 0/1") + een evalset + een sjabloon-fallback.
+- Strava-firewall (ADR-009): nieuwe data heeft `source` + `derived_from_strava`; geen pad naar `ai_gateway` of een ML-set dat de guard omzeilt; de tests ervoor zijn groen.
 - Elke migratie heeft een rollback.
 - Nieuwe dependencies zijn verantwoord (één regel uitleg in de PR).
 
@@ -203,17 +209,19 @@ eddyquoi/
 | Tool | Rol | Wanneer | Kost (indicatief, check) |
 |---|---|---|---|
 | **GitHub** (+ app op je gsm) | Repo, PR's (Merge = G2), issues voor frictie/bugs/ideeën | Nu | Gratis |
-| **Claude Code op het web** (claude.ai/code) | De werkplaats: specs, Figma, plannen, code, PR's. Geen installatie nodig. | Nu | In je Claude-abonnement |
+| **Claude Code op het web** (claude.ai/code) | De werkplaats: specs, UI in code, Figma, plannen, PR's. Geen installatie nodig. | Nu | In je Claude-abonnement |
 | **Claude-project "Eddy AI"** | Denken, research, interviews, weekreview, retro (G3). `docs/` via de GitHub-koppeling ("Sync now"). | Nu | In je Claude-abonnement |
-| **Figma** | Designs per slice; jij geeft feedback via comments (G1) | Vanaf S0 | Gratis plan kan; betaalde seat geeft meer MCP-functies (check) |
+| **Figma** | Feedback via comments (G1) op de gekozen S0-richting en op de schermen per slice; tokens komen uit `docs/design-system.md` | Vanaf S0 (na de keuze) | Gratis plan kan; betaalde seat geeft meer MCP-functies (check) |
 | **Intervals.icu** | Jouw ritdata + referentie om onze metrics te valideren | Vanaf S1/S2 | Gratis |
+| **Strava API-app** | Ritten importeren (nooit naar AI/ML, ADR-009) | S2 | Ontwikkelaarsabonnement (prijs te checken) |
+| **Terra** | Garmin-ritten importeren | S2 | Prijs te checken vóór S2; DPA vóór de beta |
 | **Wachtwoordbeheerder** | API-sleutels (Intervals, Supabase, LLM) | Nu | Gratis/klein |
 | **Supabase** | Postgres + PostGIS, auth, opslag van FIT-bestanden | Vanaf de eerste backend-slice | Gratis tier |
-| **Vercel** | Frontend + **preview-URL per PR** | Vanaf de eerste UI-slice | Gratis tier |
+| **Vercel** | Frontend + **preview-URL per PR** (ook voor de 3 S0-richtingen) | Vanaf S0 | Gratis tier |
 | **Backend-host** (Fly.io/Railway/Render of kleine VPS) | De FastAPI-backend | Vanaf de eerste backend-slice | ~€0–10/maand |
 | **LLM-provider (open-weights) + LiteLLM** | Pas vanaf S8 (ai-gateway) | S8 | Cents per maand in Build 1 |
 | **Ollama** (optioneel, lokaal) | Gratis lokaal testen met een klein model | Optioneel | Gratis |
 
-**Later (bewust nog niet):** PostHog en Sentry (bij een beta), Garmin Connect Developer Program (Build 3–4), weer-API (nudge "regen zaterdag"), domein + merkcheck "Eddy" + betaalprovider (vóór publiek gebruik).
+**Later (bewust nog niet):** PostHog en Sentry (bij een beta), Garmin Connect Developer Program rechtstreeks (Build 3–4), Apple Health en WHOOP via Terra (na G3), weer-API (nudge "regen zaterdag"), domein + merkcheck "Eddy" + betaalprovider (vóór publiek gebruik).
 
 **Bewust niet:** Jira, Notion, Slack, Docker/Kubernetes, aparte projectmanagement-tools.

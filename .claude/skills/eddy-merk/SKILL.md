@@ -16,7 +16,7 @@ Eddy is er voor **de drukke, gedreven renner**: werkt hard, heeft een volle agen
 | Tone of voice + woordenlijst (bv. TSS → trainingspunten) | `references/propositie.md` §5 |
 | Claims-beleid (eerlijk marketen) | `references/propositie.md` §6 |
 | Validatieplan en marketing-KPI's | `references/propositie.md` §7–8 |
-| UX-principes, visuele identiteit, design system, Figma-werkwijze, review-checklist | `references/design.md` |
+| UX-principes, visuele identiteit, design system, werkwijze (code-first S0, Figma voor feedback), screenshot-lus, review-checklist | `references/design.md` |
 
 ## Doelgroep-check (bij elke spec, elk design en alle teksten)
 - [ ] **Tijd:** werkt dit met 45–75 min midweek (indoor of woon-werk) en 1 lange rit van ≤ 70 km?
