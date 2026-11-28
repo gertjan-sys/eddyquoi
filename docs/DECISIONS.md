@@ -1,5 +1,7 @@
 # DECISIONS (ADR-light, nieuwste bovenaan)
 
+> **Formaat:** `## ADR-<nnn>: <titel> (<datum>) · Status: Voorgesteld | Aanvaard`, daarna: Context · Opties A/B/C · Aanbeveling + reden · Gevolgen (kosten/complexiteit/rebuildbaarheid) · Herzien wanneer.
+
 ## ADR-007: Vereenvoudigde opzet v2: eigen domeinkennis, extern vakmanschap (28/11/2026) · Status: Aanvaard
 Context: de opzet met orchestrator-skill, pm-agent, build-agent en 9 eigen skills was te zwaar voor één persoon die zijn eerste app bouwt. Superpowers (obra, MIT) levert een beproefd bouwproces: spec → plan → test-first bouwen → review → PR. Gertjan wil geen specs en geen PR's lezen; wel feedback geven in Figma en zelf op Merge klikken.
 Beslissing:
@@ -19,7 +21,7 @@ Gevolgen: minder coördinatie, duidelijke verantwoordelijkheden; skills verbeter
 
 ## ADR-000: Werkwijze en principes (Status: Aanvaard)
 Context: eerste AI-gedreven app; build-to-rebuild.
-Beslissing: deterministisch → ML → klein LLM → groot LLM; één ai-gateway; modulaire monoliet; Gate 1 vóór bouw per slice.
+Beslissing: deterministisch → ML → klein LLM → groot LLM; één ai-gateway; modulaire monoliet; Gate 1 vóór bouw per slice (G1 herdefinieerd door ADR-007: design-feedback in Figma, alleen bij slices met schermen).
 Gevolgen: iets meer discipline vooraf, veel lagere kosten en makkelijke modelupgrades.
 Herzien wanneer: na Gate 3 van Build 1.
 

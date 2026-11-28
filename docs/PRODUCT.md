@@ -176,7 +176,7 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 - de LLM-kost per actieve gebruiker per maand
 
 ## 7. Businesscase in één alinea (detail: bijlage A hieronder; propositie en boodschap: skill `eddy-merk`)
-Eddy wint niet op prijs: Intervals.icu is gratis (supporter $4/maand), en JOIN, TrainingPeaks en TrainerRoad zitten tussen ±€10 en $20 per maand. Eddy wint op **plan + keuzevrijheid + (later) coach + UX in één app**. De grootste kostenrisico's zijn de AI-coach en de LLM-kost per gebruiker. De escalatieladder en de ai-gateway zijn dus geen technisch detail, maar de kern van de marge. **Beslissing (ADR-005):** de AI-coach-chat blijft buiten Build 1 en wordt Build 2, bovenop een engine die als tools aanroepbaar is.
+Eddy wint niet op prijs: Intervals.icu is gratis (supporter $4/maand), en JOIN, TrainingPeaks en TrainerRoad zitten tussen ±€10 en $20 per maand. Eddy wint op **plan + keuzevrijheid + (later) coach + UX in één app**. De grootste kostenrisico's zijn de AI-coach en de LLM-kost per gebruiker. De escalatieladder en de ai-gateway zijn dus geen technisch detail, maar de kern van de marge. **Voorstel (ADR-005, nog te bevestigen):** de AI-coach-chat blijft buiten Build 1 en wordt Build 2, bovenop een engine die als tools aanroepbaar is.
 
 ## 8. Open productvragen (voor stap 1 en de eerste specs)
 - Keuzemenu: hoeveel opties tonen we standaard (2, 3 of 4)? Is "rust" altijd een optie?
@@ -187,7 +187,9 @@ Eddy wint niet op prijs: Intervals.icu is gratis (supporter $4/maand), en JOIN, 
 - Het businessmodel: freemium? Welk deel is gratis? Dat bepaalt het kostenplafond per gebruiker.
 
 ## 9. Slices van Build 1
-Elke slice werkt van scherm tot data en is apart te testen. Spec in `docs/specs/S<n>.md`, plan in `docs/plans/S<n>.md`.
+Elke slice werkt van scherm tot data en is apart te testen. Spec in `docs/specs/S<n>-<kort>.md`, plan in `docs/plans/S<n>-<kort>.md`.
+
+**Prioriteren:** waarde voor de doelgroep × leerwaarde voor de rebuild ÷ inspanning; leg de keuze uit in 3 regels. **Grootte:** een slice is ≤ ±1 week avondwerk (max één nieuw scherm of één rekenmodule). Regels uit de spec werk je uit tot state machines en edge cases.
 
 - **S0** Merk en design-richting: 3 stijlrichtingen in Figma, keuze, design system v0 (tokens + kerncomponenten), woordenlijst definitief. Zie `eddy-merk` → `references/design.md` §4.
 - **S1** Profiel en FIT-upload → ritdetail met NP/IF/TSS

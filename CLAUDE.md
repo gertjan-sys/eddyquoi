@@ -21,7 +21,7 @@ Eddy is een AI-first, goedkope en modulaire trainingsapp voor wielertoeristen: a
 ## Niet-onderhandelbare principes
 - **Deterministisch eerst.** Escalatieladder: 0 regel/formule → 1 klassieke ML → 2 klein LLM → 3 groot LLM (alleen offline/batch). Het LLM rekent nooit: getallen komen uit engine-functies; LLM-voorstellen die het plan wijzigen gaan langs `adapt.guardrails`.
 - **Eén ai-gateway.** Elke LLM-call loopt via `ai_gateway` (aliassen, budgetten, logging, caching, sjabloon-fallback). Nooit een provider-SDK in een andere module. Elke AI-feature heeft een ADR-regel ("waarom niet niveau 0/1"), een evalset in `evals/<feature>/` en een fallback. Budget overschreden → sjabloon.
-- **Modulaire monoliet.** Modules in `backend/eddy/`: `ingest`, `metrics`, `planner`, `adapt`, `routes`, `goals`, `ai_gateway`, `events`, `api`. Modules importeren alleen elkaars `<module>/api.py`; cross-module effecten via events (outbox-tabel `event`). `metrics`, `planner`, `adapt`, `routes` zijn pure functies zonder DB- of netwerkcode.
+- **Modulaire monoliet.** Modules in `backend/eddy/`: `ingest`, `metrics`, `planner`, `adapt`, `routes`, `goals`, `ai_gateway`, `events`, `api`. Modules importeren alleen elkaars `<module>/api.py`; cross-module effecten via events (outbox-tabel `event`). `metrics`, `planner`, `adapt`, `routes` zijn pure functies met getypeerde input en output (pydantic/dataclasses), zonder DB- of netwerkcode.
 - **Config boven code.** Drempels, ETM-verdeling, budgetvensters en ambitieprofielen in `planner/config.yaml` / `adapt/config.yaml`; modelaliassen in `ai_gateway/config.yaml`.
 - **Goedkoop by design.** Kostendoel per actieve gebruiker per maand bewaken; geen nieuwe infrastructuur of dependency zonder één regel uitleg in de PR.
 - **Data en veiligheid.** Secrets alleen in `.env` (zie `.env.example`), nooit in code, logs of PR's. Geen Strava-API-data. Bronnen: FIT-upload (ruggengraat), Intervals.icu-API, later Garmin. OSM-afgeleide data krijgt een ODbL-bronvermelding. Gebruikersdata standaard alleen zichtbaar voor de eigenaar (Supabase RLS).
@@ -43,7 +43,7 @@ Eén slice = één sessie, van idee tot PR. Superpowers levert het vakmanschap; 
 5. **Bouwen** op branch `slice/S<n>-<kort>` (nooit op `main`): test-first (Superpowers `test-driven-development`), `verification-before-completion` vóór elke "klaar". Domeinlogica altijd test-first. Lees UI uit Figma via de Figma MCP en gebruik de tokens.
 6. **Review door een agent**, vóór de PR (Superpowers `requesting-code-review`, verse reviewer). De reviewer controleert:
    - elke AC uit de spec heeft een groene test → bewijstabel
-   - de principes hierboven (modulegrenzen, ai-gateway, geen secrets, kosten)
+   - de principes hierboven en de reviewchecks in `docs/ARCHITECTURE.md` §10bis (modulegrenzen, ai-gateway, rollback per migratie, geen secrets, kosten)
    - trainingsregels kloppen met `eddy-training`; UI en teksten met `eddy-merk` (gebouwd = ontworpen)
    - Verwerk de bevindingen tot de reviewer groen geeft.
 7. **PR** (Superpowers `finishing-a-development-branch`): kies **altijd "Push and create a Pull Request"**. **Nooit zelf mergen.** Vul het PR-sjabloon in (bewijstabel, reviewer-oordeel, preview-URL, kosten).
@@ -52,7 +52,7 @@ Eén slice = één sessie, van idee tot PR. Superpowers levert het vakmanschap; 
 
 **Slices klein houden:** max één nieuw scherm of één rekenmodule per slice. Is het groter, stel dan een splitsing voor.
 
-🚦 **G3: retro na een build** (in het Claude-project): frictie clusteren, per module behouden/refactoren/herbouwen, scope van de volgende build. Lessen → sectie "Lessen" hieronder; beslissingen → `docs/DECISIONS.md`; tag `build-N`.
+🚦 **G3: retro na een build** (in het Claude-project): de top-5 frictiepunten clusteren met hun oorzaak (product / fysiologie / UX / techniek), per module behouden/refactoren/herbouwen, scope van de volgende build. Lessen → sectie "Lessen" hieronder; beslissingen → `docs/DECISIONS.md`; tag `build-N`.
 
 ## Commits en branches
 - Branches: `slice/S<n>-<kort>`, `fix/<kort>`, `chore/<kort>`. Nooit direct op `main`.

@@ -8,16 +8,18 @@ Modules: ingest | metrics | planner | adapt | routes | goals | ai_gateway | api 
 
 ## Regels en edge cases
 Regels uit `eddy-training` (met label [C]/[P]/[H] en config-sleutel). Loop deze standaardlijst na:
-geen data of weinig historiek · geen powermeter (HR-modus) · rit korter/langer dan gepland · nieuwe piekwaarde · ziek of op reis · drukke week · dubbele upload · tijdzones/zomeruur · woon-werk · taper · offline · lege toestand.
+geen data of weinig historiek · kapot of ongeldig bestand · ontbrekende FTP · geen powermeter (HR-modus) · rit korter/langer dan gepland · nieuwe piekwaarde · ziek of op reis · drukke week · dubbele upload · tijdzones/zomeruur · woon-werk · taper · offline · lege toestand.
 
 ## Acceptatiecriteria
 Given / When / Then met concrete waarden (niet "snel" maar "< 2 s"; niet "correcte TSS" maar "TSS 87 ± 2% voor `golden/ride_01.fit`"). Inclusief negatieve paden en grenswaarden (precies op, net onder, net boven de drempel).
 - AC1 Given … When … Then … · test: unit | golden | scenario | API | E2E | handmatig
 
 ## Testplan
-| AC | Type | Testdata | Verwacht |
-|---|---|---|---|
-| AC1 | golden | tests/golden/ride_01.fit | NP 231 W ±2% |
+| AC | Type | Testdata | Verwacht | Auto? |
+|---|---|---|---|---|
+| AC1 | golden | tests/golden/ride_01.fit | NP 231 W ±2% | ja |
+| AC2 | scenario | SC-03 (slechte check-in) | sleutelsessie niet in menu | ja |
+| AC5 | handmatig | preview-URL op gsm | keuzemenu leesbaar met 1 duim | nee |
 Regressie: welke bestaande tests moeten groen blijven.
 
 ## Succes
@@ -39,3 +41,6 @@ Keuzes die Claude zelf maakte omdat ze niet veranderen wat er gebouwd wordt. Ger
 
 ## Niet in deze slice
 - …
+
+---
+**Klaar voor design/plan als:** elke AC toetsbaar is (met negatieve paden en grenzen) · het testplan bestaat · de testdata benoemd is (welke FIT's, welke scenario's) · "Niet in deze slice" ingevuld is.

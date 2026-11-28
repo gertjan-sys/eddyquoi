@@ -25,6 +25,7 @@ Het volledige kader staat in `references/kader.md`. Lees alleen de sectie die je
 | Workoutbibliotheek | §10 |
 | Veiligheidsgrenzen (guardrails, ook voor LLM-voorstellen) | §11 |
 | Relatieve conditiescore | §12 |
+| Kennisbeheer en bronnenbeleid | §13 |
 
 Daarnaast:
 - `references/scenarios.md`: Given/When/Then-scenario's. **Elk scenario wordt een test** voor `planner` of `adapt`.

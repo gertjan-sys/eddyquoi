@@ -7,7 +7,7 @@
 2. **Het LLM rekent nooit.** Het roept tools aan die de deterministische engine aanspreken. Zo krijg je geen gehallucineerde TSS-waarden.
 3. **Modulaire monoliet:** één repo en één deploybare backend, met harde modulegrenzen. Elke module kan later losgeknipt worden naar een eigen service.
 4. **Pure domeinkern:**
-   - `metrics`, `planner`, `adapt` en `routes` zijn pure functies (input → output), zonder database of netwerk.
+   - `metrics`, `planner`, `adapt` en `routes` zijn pure functies (input → output) met getypeerde input en output (pydantic/dataclasses), zonder database of netwerk.
    - Daardoor zijn ze supermakkelijk te testen, te herbouwen en later als tools aan agents te geven.
 5. **Alles is vervangbaar via config:** modellen, providers en zelfs de ETM-parameters van de planner.
 6. **Observeerbaar:**
@@ -186,6 +186,18 @@ eddyquoi/
 - **Bij de eerste pijn:** zware jobs (FIT-verwerking, klimdetectie over regio's) naar een aparte worker-container met dezelfde codebase.
 - **Later:** de module met een eigen schaalprofiel (bv. `routes` of de `ai-gateway`) loskoppelen als service. De interface bestaat al, want de modulegrenzen zijn vanaf dag 1 hard.
 - **Agent-interoperabiliteit:** stel de engine-functies later beschikbaar als **MCP-server**. Dan kunnen je eigen coach-agent, Claude en eventueel externe agents dezelfde tools gebruiken.
+
+## 10bis. Reviewchecks en kostencheck
+**Bij elke PR-review (reviewer-agent):**
+- Modulegrenzen: modules importeren alleen elkaars `api.py`.
+- Geen provider-SDK buiten `ai_gateway`: zoek naar `openai`, `anthropic`, `litellm`.
+- Elke nieuwe LLM-call heeft een modelalias + een ADR-regel ("waarom niet niveau 0/1") + een evalset + een sjabloon-fallback.
+- Elke migratie heeft een rollback.
+- Nieuwe dependencies zijn verantwoord (één regel uitleg in de PR).
+
+**Kostencheck** (op vraag, en bij elke AI-feature): een tabel `post | huidig | budget | actie`, met telkens het goedkopere alternatief één niveau lager op de escalatieladder.
+
+**Rebuild (G3):** een moduletabel `module | behouden/refactoren/herbouwen | waarom | kost`.
 
 ## 11. Tools en diensten
 | Tool | Rol | Wanneer | Kost (indicatief, check) |

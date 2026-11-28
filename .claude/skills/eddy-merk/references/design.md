@@ -88,7 +88,7 @@ Elke animatie duurt ≤ 300 ms (feestmomenten uitgezonderd), is altijd uit te sc
    - een **first-click-test**: waar tik je om je training te kiezen?
    - de vraag: welke past bij Eddy?
 3. **Gertjan kiest** een richting (of een mix) via Figma-comments → ADR "Visuele richting" in `docs/DECISIONS.md`.
-4. Bouw het **design system v0** in Figma (tokens + kerncomponenten) vóór S1, en vul deze referentie aan met de gekozen kleuren en letters.
+4. Bouw het **design system v0** in Figma (tokens + kerncomponenten), **inclusief dark mode en trainer-modus**, vóór S1. De gekozen richting moet de **logotest** halen. Vul deze referentie aan met de gekozen kleuren en letters.
 
 ### Per slice met schermen
 1. De flow (stappen + beslispunten).

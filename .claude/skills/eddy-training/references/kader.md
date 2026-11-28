@@ -1,6 +1,6 @@
 # Fysiologisch kader (domeinregels voor de engine)
 
-> **Status:** dit is een startkader voor de Inspanningsfysioloog-rol. Elke regel heeft een **betrouwbaarheidslabel**:
+> **Status:** dit is een startkader voor de trainingsregels. Elke regel heeft een **betrouwbaarheidslabel**:
 > - **[C]** consensus / goed onderbouwd
 > - **[P]** gangbare praktijk in coaching en tools
 > - **[H]** hypothese of eigen keuze, te testen
@@ -55,9 +55,9 @@ Eddy gebruikt **één eigen methode**, de **Eddy Training Methodology (ETM)**. Z
 **⚠️ Belangrijke kanttekening: tellen in sessies of in tijd?**
 - In de literatuur wordt "80/20" vaak geteld in **aantal sessies** (of de sessie-doelzone). Geteld in **pure tijd in de zone** zit Z3 bij gepolariseerd trainende atleten typisch veel lager, rond 5–10%, omdat ook een harde sessie grotendeels uit opwarming, herstel tussen de intervallen en cooldown bestaat.
 - **20% tijd boven de drempel** is voor een recreant zeer zwaar en verhoogt het risico op overbelasting.
-- **Voorstel:** tel de ETM-verdeling in **sessies** (sessie-doelzone), en bewaak daarnaast de tijd in Z3 als guardrail (max ±10% van de wekelijkse tijd, configureerbaar). Beslissen in fase 2 (ADR).
+- **Voorstel:** tel de ETM-verdeling in **sessies** (sessie-doelzone), en bewaak daarnaast de tijd in Z3 als guardrail (max ±10% van de wekelijkse tijd, configureerbaar). Beslissen in stap 1 (nota 5) → ADR in `docs/DECISIONS.md`. Open deelvraag: welke Z3-tijd is veilig voor recreanten met 4–7 u/week?
 
-**Label:** de ETM als geheel is **[H]**: een eigen, onderbouwde keuze en geen wetenschappelijke consensus. Het onderzoek naar intensiteitsverdelingen is gemengd, en de effecten hangen af van niveau, volume en meetmethode. De ETM-parameters zijn dus configureerbaar en worden getoetst in het dogfooden (`REBUILD_LOG`).
+**Label:** de ETM als geheel is **[H]**: een eigen, onderbouwde keuze en geen wetenschappelijke consensus. Het onderzoek naar intensiteitsverdelingen is gemengd, en de effecten hangen af van niveau, volume en meetmethode. De ETM-parameters zijn dus configureerbaar en worden getoetst in het dogfooden (de rebuild-lessen in `docs/DECISIONS.md`).
 
 ### 3.1 ETM voor de doelgroep: "de drukke renner" (4–7 u/week)
 **Typische week** (het weekskelet dat het weekplan-moment voorstelt; alles verschuifbaar):
