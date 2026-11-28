@@ -3,12 +3,14 @@
 **Stap:** S0 Merk en design-richting (bezig) · parallel: stap 1 Ontdekken afronden
 **Setup:** klaar (2026-11-28): Superpowers, frontend-design, Figma, `eddy-training` en `eddy-merk` laden in cloudsessies; de Figma-connector werkt.
 **Build:** 0 · Laatste tag: –
-**Figma-bestand:** https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled
+**Werkwijze S0:** code-first (ADR-008). De richtingen worden Next.js-pagina's met preview-URL's; Figma alleen voor feedback op de gekozen richting (G1).
+**Figma-bestand:** https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled (ronde 1 en 2 staan er als geschiedenis)
+**Spec:** `docs/specs/S0-merk.md`
 
 ## Volgende 3 acties
-1. Gertjan: de 3 stijlrichtingen van **ronde 2** (pagina "S0 · ronde 2", spec `docs/specs/S0-merk.md`) bekijken en via Figma-comments een richting (of mix) kiezen (G1). Daarna: ADR "Visuele richting" + design system v0. Ronde 1 blijft als referentie staan.
-2. Stap 1 afronden in het Claude-project: nota 3 (AI-kosten), nota 4 (interviewgids + landingspagina), nota 5 (ETM: sessies of tijd); 5 gesprekken met renners plannen.
-3. Optioneel: snelle test van de 3 richtingen met 5–10 renners (5-secondentest, first-click).
+1. Claude: de 3 richtingen (A Het pad, B De bidon, C Het wegbord) bouwen als Next.js-pagina's (Vandaag + Score/insights, light + dark, 390 px), met per richting een tokenblok in `docs/design-system.md` en een screenshot-lus met minstens 1 verbeterronde. Daarna de 3 preview-URL's naar Gertjan.
+2. Gertjan: Vercel één keer koppelen aan de repo (nodig voor de preview-URL's) en 8–12 moodboardbeelden in `docs/design/moodboard/` zetten. Daarna een richting (of mix) kiezen op de preview-URL's → ADR "Visuele richting" → Figma voor G1 → design system v0.
+3. Stap 1 afronden in het Claude-project: nota 3 (AI-kosten), nota 4 (interviewgids + landingspagina), nota 5 (ETM: sessies of tijd); 5 gesprekken met renners plannen. Optioneel: de 3 preview-URL's testen met 5–10 renners (5-secondentest, first-click).
 
 ## Open vragen en beslissingen
 - ETM tellen in **sessies of in tijd**? Voorstel: sessies, met Z3-tijd ≤ ±10%/week als guardrail (`eddy-training`, kader §3). Deelvraag: welke Z3-tijd is veilig voor recreanten met 4–7 u/week?
@@ -20,4 +22,4 @@
 - Open productvragen: zie `docs/PRODUCT.md` §8.
 
 ## Kosten (maand, geschat)
-Infra €0 · AI €0 · budget €25
+Infra €0 (Vercel Hobby voor previews) · AI €0 · budget €25
