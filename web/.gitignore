@@ -1,0 +1,6 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+app/s0/tokens.generated.css
+test-results

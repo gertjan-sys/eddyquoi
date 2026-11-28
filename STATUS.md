@@ -1,13 +1,17 @@
 # STATUS (bijgewerkt 2026-11-28)
 
-**Stap:** 1 Ontdekken (bezig) · daarna S0 Merk en design-richting
+**Stap:** S0 Merk en design-richting (bezig) · parallel: stap 1 Ontdekken afronden
+**Setup:** klaar (2026-11-28): Superpowers, frontend-design, Figma, `eddy-training` en `eddy-merk` laden in cloudsessies; de Figma-connector werkt.
 **Build:** 0 · Laatste tag: –
-**Figma-bestand:** https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled
+**Werkwijze S0:** code-first (ADR-008). De richtingen worden Next.js-pagina's met preview-URL's; Figma alleen voor feedback op de gekozen richting (G1).
+**Figma-bestand:** https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled (ronde 1 en 2 staan er als geschiedenis)
+**Design-benchmark:** `docs/research/06_design_benchmark.md` · Figma-pagina [00 Benchmark](https://www.figma.com/design/IpEth0yJTWLEvvuxdUMbcm/Untitled?node-id=13-248) (alleen interne referentie)
+**Spec:** `docs/specs/S0-merk.md`
 
 ## Volgende 3 acties
-1. Gertjan: setup-checklist uit PR "chore: setup v2" afwerken (account, project, Figma, eerste sessie op claude.ai/code).
-2. Stap 1 afronden in het Claude-project: nota 3 (AI-kosten), nota 4 (interviewgids + landingspagina), nota 5 (ETM: sessies of tijd); 5 gesprekken met renners plannen.
-3. S0 starten in Claude Code op het web: 3 stijlrichtingen in Figma.
+1. Gertjan: de 3 richtingen op je gsm openen via de preview van PR #10 (`/s0`). Vercel staat sinds 2026-11-28 op Root Directory `web` en framework Next.js.
+2. Gertjan: een richting (of mix) kiezen op de preview-URL's. Daarna: ADR "Visuele richting" → gekozen richting naar Figma (G1) → design system v0 (incl. dark + trainer-modus).
+3. Stap 1 afronden in het Claude-project: nota 3 (AI-kosten), nota 4 (interviewgids + landingspagina), nota 5 (ETM: sessies of tijd); 5 gesprekken met renners plannen. Optioneel: de preview-URL's testen met 5–10 renners (5-secondentest, first-click).
 
 ## Open vragen en beslissingen
 - ETM tellen in **sessies of in tijd**? Voorstel: sessies, met Z3-tijd ≤ ±10%/week als guardrail (`eddy-training`, kader §3). Deelvraag: welke Z3-tijd is veilig voor recreanten met 4–7 u/week?
@@ -20,4 +24,4 @@
 - Open productvragen: zie `docs/PRODUCT.md` §8.
 
 ## Kosten (maand, geschat)
-Infra €0 · AI €0 · budget €25
+Infra €0 (Vercel Hobby voor previews) · AI €0 · budget €25
