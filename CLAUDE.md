@@ -30,6 +30,8 @@ Eddy is een AI-first, goedkope en modulaire trainingsapp voor wielertoeristen: a
 ## Werkwijze per slice
 Eén slice = één sessie, van idee tot PR. Superpowers levert het vakmanschap; **deze afspraken gaan voor op de Superpowers-skills.**
 
+**Plugins:** Superpowers, frontend-design en Figma staan aan in Gertjans claude.ai-account; zo laden ze in cloudsessies (claude.ai/code). `.claude/settings.json` zet dezelfde plugins aan voor wie lokaal werkt (CLI/desktop). Ontbreekt een plugin in een sessie, meld dat dan meteen aan Gertjan in plaats van zonder te werken.
+
 1. **Spec** (Superpowers `brainstorming`):
    - Lees eerst `docs/PRODUCT.md` §9, de relevante docs en de Eddy-skills.
    - Stel Gertjan **alleen vragen waarvan het antwoord verandert wat er gebouwd wordt** (max 3 per slice). Al de rest beslis je zelf en noteer je in de spec als **Aanname**.
