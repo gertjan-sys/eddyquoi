@@ -36,7 +36,7 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 [Profiel & data]  →  [Doel]  →  [Doelprofiel & paceplan]  →  [Plan]  →  [Vandaag]  →  [Analyse]
   FTP/HR/gewicht     A/B/C       klimmen, HM, duur,          periodes,     check-in,     CTL/ATL/TSB,
   FIT-historiek      datum       moeilijkheid, pacing        ETM-budget,  adaptatie,    power curve,
-  Intervals-import   GPX/cyclo   → trainingsspecificiteit    pyramidal     workout-      pogingen,
+  Strava/Garmin      GPX/cyclo   → trainingsspecificiteit    pyramidal     workout-      pogingen,
                                                               taper         export        progressie
         ↑_____________________________ feedback-lus (elke rit past het model aan) ________________|
 ```
@@ -128,7 +128,7 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 ## 5. MVP-scope Build 1 ("Eddy voor één renner")
 **Wél in Build 1** (voorstel, te valideren bij de specs):
 1. **Profiel:** FTP, max HR/LTHR, gewicht, beschikbare uren per weekdag, ambitie (de ETM is de vaste methode).
-2. **Data-import:** FIT-upload plus een Intervals.icu-import via je persoonlijke API-key (historiek en wellness).
+2. **Data-import:** FIT-upload plus een Strava- en Garmin-import (Garmin via Terra); Intervals.icu optioneel via je persoonlijke API-key (historiek en wellness). Strava-data gaat nooit naar AI/ML (ADR-009).
 3. **Metrics-engine:** NP/IF/TSS, CTL/ATL/TSB, power curve, eFTP (CP-model), zones.
 4. **Eén doel:**
    - een A-doel via GPX-upload
@@ -157,7 +157,7 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 - B/C-doelen in combinatie
 - een AI-coach-chat, watch, virtuele omgeving of food coach
 - multi-user/betalingen
-- Strava
+- Apple Health en WHOOP (via Terra, na G3)
 
 ## 6. Succesmetrics
 **Build 1 (dogfood):**
@@ -193,7 +193,7 @@ Elke slice werkt van scherm tot data en is apart te testen. Spec in `docs/specs/
 
 - **S0** Merk en design-richting: 3 stijlrichtingen als Next.js-pagina's met preview-URL's (Vandaag + Score/insights), keuze, de gekozen richting naar Figma voor G1, design system v0 met tokens in `docs/design-system.md` + kerncomponenten, woordenlijst definitief. Zie `eddy-merk` → `references/design.md` §4.
 - **S1** Profiel en FIT-upload → ritdetail met NP/IF/TSS
-- **S2** Intervals.icu-import + fitness-grafiek (CTL/ATL/TSB) + **trainingsbasis-score**
+- **S2** Strava + Garmin (Terra)-import + fitness-grafiek (CTL/ATL/TSB) + **trainingsbasis-score**; Intervals.icu optioneel. Met de herkomst-firewall (ADR-009): `source` + `derived_from_strava` op elke rij, dedup Garmin vóór Strava. Te groot voor één slice: de S2-spec stelt een splitsing voor (bv. S2a import + firewall + dedup, S2b fitness-grafiek + trainingsbasis-score). Verplichte tests: de gateway weigert een payload met Strava-afgeleide data; dedup verkiest Garmin; de ML-export sluit Strava-afgeleide rijen uit.
 - **S3** Power curve + eFTP + zones + **prestatie-score** + **3 insight-kaarten**
 - **S4** GPX-doel → klimdetectie + doelprofiel + paceplan
 - **S5** **Budget-engine:** ambitieprofielen + haalbaarheidscheck + CTL-traject + budgetvensters (volume + samenstelling) + workoutbibliotheek
@@ -290,7 +290,7 @@ Marge   = netto prijs (na app-store/payment fee) − AI-kost − infra − suppo
 | De AI-coach-kost explodeert | Escalatieladder, alleen in de hoogste tier, een budget per gebruiker met sjabloon-fallback, een klein model + tools, caching |
 | Opslag van ruwe streams | Parquet + compressie, downsampling van oude ritten |
 | App-store fees | Een web/PWA-abonnement als primair kanaal (check de actuele store-regels) |
-| Afhankelijkheid van databronnen | FIT-upload als basis. Geen Strava voor AI. Garmin en Intervals als integraties. |
+| Afhankelijkheid van databronnen | FIT-upload als basis. Strava en Garmin (via Terra) als integraties, Intervals optioneel. Strava-data nooit voor AI/ML (ADR-009). |
 
 ### 7. Go-to-market (later, ter info)
 - Doelgroep 1: Vlaamse/Nederlandse wielertoeristen met een cyclo- of bergdoel (Ronde-cyclo, Marmotte, Ventoux).

@@ -19,3 +19,6 @@
 3. Geen Strava, geen Garmin-API in Build 1. Een workout naar je toestel sturen = een .FIT/.ZWO-bestand exporteren (S8).
 4. Klimdatabank (Build 2): OSM + Copernicus DEM, met bronvermelding in de app (zet dat in de AC's van die slice).
 5. Voor een publieke versie: OAuth-aanvraag bij Intervals.icu en hun API-voorwaarden laten nalezen (Zuid-Afrikaans recht). Dit is geen juridisch advies.
+
+## Addendum 28/11/2026: zie ADR-009
+Gertjan besliste op 28/11/2026 om Strava (eigen API-app) en Garmin (via de aggregator Terra) toch te koppelen, vanaf S2. Dat vervangt conclusie 3 hierboven deels. De AI/ML-beperking van Strava blijft gelden en wordt afgedwongen met een data-herkomst-firewall. Zie `docs/DECISIONS.md` → ADR-009. De tekst hierboven blijft staan als de stand van 27/11/2026.

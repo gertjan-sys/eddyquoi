@@ -24,7 +24,8 @@ Eddy is een AI-first, goedkope en modulaire trainingsapp voor wielertoeristen: a
 - **Modulaire monoliet.** Modules in `backend/eddy/`: `ingest`, `metrics`, `planner`, `adapt`, `routes`, `goals`, `ai_gateway`, `events`, `api`. Modules importeren alleen elkaars `<module>/api.py`; cross-module effecten via events (outbox-tabel `event`). `metrics`, `planner`, `adapt`, `routes` zijn pure functies met getypeerde input en output (pydantic/dataclasses), zonder DB- of netwerkcode.
 - **Config boven code.** Drempels, ETM-verdeling, budgetvensters en ambitieprofielen in `planner/config.yaml` / `adapt/config.yaml`; modelaliassen in `ai_gateway/config.yaml`.
 - **Goedkoop by design.** Kostendoel per actieve gebruiker per maand bewaken; geen nieuwe infrastructuur of dependency zonder één regel uitleg in de PR.
-- **Data en veiligheid.** Secrets alleen in `.env` (zie `.env.example`), nooit in code, logs of PR's. Geen Strava-API-data. Bronnen: FIT-upload (ruggengraat), Intervals.icu-API, later Garmin. OSM-afgeleide data krijgt een ODbL-bronvermelding. Gebruikersdata standaard alleen zichtbaar voor de eigenaar (Supabase RLS).
+- **Data en veiligheid.** Secrets alleen in `.env` (zie `.env.example`), nooit in code, logs of PR's. Bronnen: FIT-upload (ruggengraat), Strava-API, Garmin via Terra, Intervals.icu-API (optioneel) (ADR-009). OSM-afgeleide data krijgt een ODbL-bronvermelding. Gebruikersdata standaard alleen zichtbaar voor de eigenaar (Supabase RLS).
+- **Strava-firewall.** Strava-afgeleide data bereikt nooit `ai_gateway` of ML-training. Afgedwongen met de herkomstvlag (`source`, `derived_from_strava`) + een guard in de gateway + tests (ADR-009).
 - **Build-to-rebuild.** Snel iets werkends, dan leren en bewust herbouwen. Elke build krijgt een git-tag (`build-N`).
 
 ## Werkwijze per slice
