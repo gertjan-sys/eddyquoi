@@ -26,7 +26,7 @@ Niet overgenomen: geen hart- of figuurmascotte die erop lijkt, geen kleuren, ico
 |---|---|---|---|---|
 | A Het pad | weekweg met bermen | weg kleurt in, 250 ms | bermgroen #2F7A5B | Fredoka + Figtree (SIL OFL 1.1) |
 | B De bidon | bidon = Eddy, streepjes = band (max. 1 figuurmoment per scherm) | laag klotst omhoog, 280 ms | petrol #0F7B74 | Bricolage Grotesque + Instrument Sans (SIL OFL 1.1) |
-| C Het wegbord | km-bordjes met hellingsband + weekbord met meter | bordje klikt vast, 180 ms | fuchsia #C4006A | Big Shoulders Display + Atkinson Hyperlegible (SIL OFL 1.1) |
+| C Het wegbord | km-bordjes met hellingsband + weekbord met meter | bordje klikt vast, 180 ms | fuchsia #C4006A | Big Shoulders (voorheen Big Shoulders Display) + Atkinson Hyperlegible (SIL OFL 1.1) |
 
 Kleuren en letters mogen in de code-first ronde nog schuiven (bv. voor dark mode of de moodboardbeelden), zolang het motief herkenbaar blijft.
 
@@ -78,7 +78,9 @@ PAST: rust en "drukke week" voelen normaal (geen schuldtaal, geen streaks), elke
 ## Aannames
 - Alle richtingen gebruiken dezelfde voorbeelddata: zaterdag, 210 van ~300 trainingspunten (70%), drukke week = ~240 (−20%), prestatie 72 (+6% in 8 weken), trainingsbasis 58.
 - "Binnen de band" = 80–120% van het weekbudget; in een drukke week schuift de band mee naar 64–96% van het oude budget, waardoor 210 punten al binnen de band vallen.
-- Eén Next.js-app met de 3 richtingen als routes; per richting een eigen Vercel-project of preview-alias, zodat er 3 aparte URL's zijn.
+- Eén Next.js-app met de 3 richtingen als routes (`/s0/a`, `/s0/b`, `/s0/c`); de preview-URL per richting is de Vercel-preview van de PR plus dat pad. Overzicht op `/s0`.
+- Benchmark (stap 0): `docs/research/06_design_benchmark.md`; elk tokenblok noemt de patronen die de richting gebruikt en hoe ze de logotest haalt.
+- "Big Shoulders Display" heet bij Google Fonts nu "Big Shoulders" (zelfde familie, SIL OFL 1.1).
 - De S0-pagina's zijn wegwerpcode (ADR-008); alleen de tokens en de geleerde lessen gaan mee naar S1.
 - Fonts via `next/font/google` (zelf gehost bij de build, geen externe call bij de gebruiker).
 - Emoji's (⭐ 🚴 😴 ⏱ ☕) zijn systeem-emoji, met een tekstlabel ernaast.

@@ -72,7 +72,7 @@ Eén slice = één sessie, van idee tot PR. Superpowers levert het vakmanschap; 
 ## Stack en commando's
 > Werk deze sectie bij zodra het skelet bestaat.
 - Backend: Python 3.12, FastAPI, pytest, ruff (`cd backend && pytest`, `ruff check .`)
-- Frontend: Next.js + Tailwind, PWA (`cd web && npm run dev`, `npm run lint`, `npm test`)
+- Frontend: Next.js 15 + Tailwind 4, PWA (`cd web && npm run dev`, `npm run lint`, `npm run build && npm test`). Tokens komen uit `docs/design-system.md` via `npm run tokens`; E2E-tests gebruiken de voorgeïnstalleerde Playwright.
 - Database: Postgres (Supabase) + PostGIS · Previews: Vercel
 - Evals: `python -m eddy.ai_gateway.evals <feature>`
 

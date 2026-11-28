@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "./s0/tokens.generated.css";
+
+/* Only tokens from docs/design-system.md exist as utilities: Tailwind's default palette, fonts, sizes, radii and shadows are switched off. */
+@theme inline {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --color-canvas: var(--t-color-bg);
+  --color-surface: var(--t-color-surface);
+  --color-ink: var(--t-color-text);
+  --color-muted: var(--t-color-text-muted);
+  --color-line: var(--t-color-line);
+  --color-track: var(--t-color-track);
+  --color-sig: var(--t-color-signature);
+  --color-on-sig: var(--t-color-on-signature);
+  --color-sig-soft: var(--t-color-signature-soft);
+  --color-z1: var(--t-color-z1);
+  --color-on-z1: var(--t-color-on-z1);
+  --color-z2: var(--t-color-z2);
+  --color-on-z2: var(--t-color-on-z2);
+  --color-z3: var(--t-color-z3);
+  --color-on-z3: var(--t-color-on-z3);
+  --color-success: var(--t-color-success);
+  --color-warning: var(--t-color-warning);
+  --color-danger: var(--t-color-danger);
+  --color-transparent: transparent;
+
+  --font-display: var(--t-font-display);
+  --font-text: var(--t-font-text);
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  --text-hero: var(--t-type-hero-number);
+  --text-hero--line-height: var(--t-type-hero-number-lh);
+  --text-hero--font-weight: var(--t-type-hero-number-weight);
+  --text-title: var(--t-type-title);
+  --text-title--line-height: var(--t-type-title-lh);
+  --text-title--font-weight: var(--t-type-title-weight);
+  --text-body: var(--t-type-body);
+  --text-body--line-height: var(--t-type-body-lh);
+  --text-label: var(--t-type-label);
+  --text-label--line-height: var(--t-type-label-lh);
+  --text-label--font-weight: var(--t-type-label-weight);
+  --text-caption: var(--t-type-caption);
+  --text-caption--line-height: var(--t-type-caption-lh);
+
+  --radius-sm: var(--t-radius-sm);
+  --radius-md: var(--t-radius-md);
+  --radius-lg: var(--t-radius-lg);
+  --radius-pill: var(--t-radius-pill);
+  --shadow-card: var(--t-shadow-card);
+  --shadow-sheet: var(--t-shadow-sheet);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; }
+  [data-dir] { background: var(--t-color-bg); color: var(--t-color-text); font-family: var(--t-font-text); }
+  .tnum { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 3px solid var(--t-color-signature); outline-offset: 2px; }
+}
+
+/* Motion: every duration comes from a token; prefers-reduced-motion sets them to 0 ms (tokens.generated.css). */
+@layer utilities {
+  .motion-tap { transition-property: transform, background-color, border-color, box-shadow; transition-duration: var(--t-motion-tap); transition-timing-function: var(--t-ease-tap); }
+  .motion-signature { transition-property: transform, stroke-dasharray, stroke-dashoffset, opacity; transition-duration: var(--t-motion-signature); transition-timing-function: var(--t-ease-signature); }
+  .press:active { transform: scale(0.98); }
+}

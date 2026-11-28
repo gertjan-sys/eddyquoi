@@ -1,0 +1,29 @@
+{
+  "name": "eddy-web",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "tokens": "node scripts/build-tokens.mjs",
+    "predev": "npm run tokens",
+    "dev": "next dev",
+    "prebuild": "npm run tokens",
+    "build": "next build",
+    "start": "next start",
+    "contrast": "node scripts/contrast.mjs",
+    "lint": "npm run tokens && tsc --noEmit && node scripts/check-raw-values.mjs",
+    "test": "npm run tokens && node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "next": "15.5.28",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.18",
+    "@types/node": "22.20.7",
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "tailwindcss": "4.1.18",
+    "typescript": "5.9.3"
+  }
+}
