@@ -1,0 +1,35 @@
+/* Clubmakker: only tokens. */
+[data-dir="clubmakker"] .cm-nav { border-top: var(--t-rule-weight) solid var(--t-color-line); }
+[data-dir="clubmakker"] .nav-mark { display: block; height: 4px; width: 28px; border-radius: var(--t-radius-control); }
+[data-dir="clubmakker"] .nav-mark-on { background: var(--t-color-signature); }
+
+.cm-step { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--t-radius-control); border: 1.5px solid var(--t-color-text); font-size: var(--t-type-number); font-weight: 700; color: var(--t-color-text); background: transparent; }
+
+.cm-range { -webkit-appearance: none; appearance: none; background: transparent; height: 44px; margin: 0; }
+.cm-range::-webkit-slider-runnable-track { height: 4px; border-radius: var(--t-radius-control); background: var(--t-color-text); }
+.cm-range::-moz-range-track { height: 4px; border-radius: var(--t-radius-control); background: var(--t-color-text); }
+.cm-range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -13px; border-radius: var(--t-radius-control); background: var(--t-color-signature); border: 3px solid var(--t-color-bg); box-shadow: 0 0 0 1.5px var(--t-color-text); }
+.cm-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: var(--t-radius-control); background: var(--t-color-signature); border: 3px solid var(--t-color-bg); box-shadow: 0 0 0 1.5px var(--t-color-text); }
+
+.cm-dot { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--t-radius-control); background: var(--t-color-surface); color: var(--t-color-text); border: var(--t-rule-weight) solid var(--t-color-line); }
+.cm-pop { border: var(--t-rule-weight) solid var(--t-color-line); }
+.cm-info { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px 0; border-radius: var(--t-radius-control); font-weight: 700; font-style: italic; font-family: var(--t-font-display); color: var(--t-color-text); background: transparent; position: relative; }
+.cm-info::before { content: ""; position: absolute; inset: 11px; border-radius: var(--t-radius-control); border: 1.5px solid var(--t-color-text); }
+
+.cm-day { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--t-radius-control); border: 1.5px solid var(--t-color-text); font-family: var(--t-font-number); font-stretch: var(--t-type-number-stretch); font-weight: 700; }
+.cm-day-rest { border-style: dashed; border-color: var(--t-color-text-muted); color: var(--t-color-text-muted); }
+.cm-day-done { background: var(--t-color-text); color: var(--t-color-bg); }
+.cm-day-today { background: var(--t-color-signature); color: var(--t-color-on-signature); border-color: var(--t-color-signature); transform: scale(1.12); }
+
+/* Signature: the preview segment. Dragging = stippled outline that follows the slider without delay; release = clicks solid (200 ms ease-out). */
+.cm-preview { border-radius: 0 var(--t-radius-control) var(--t-radius-control) 0; transform-origin: left center; }
+.cm-preview-drag { background: transparent; border: 2px dashed var(--t-color-signature); transition: none; }
+.cm-preview-set { background: var(--t-color-signature); border: 2px solid var(--t-color-signature); transition: width var(--t-motion-signature) var(--t-ease-signature), background-color var(--t-motion-signature) var(--t-ease-signature); animation: cm-click var(--t-motion-signature) var(--t-ease-signature); }
+.cm-preview-static { background: var(--t-color-signature); border: 2px solid var(--t-color-signature); }
+@keyframes cm-click { 0% { transform: scaleY(1.4); } 100% { transform: scaleY(1); } }
+
+[data-dir="clubmakker"] .toast { background: var(--t-color-primary-fill); color: var(--t-color-on-primary); border-radius: var(--t-radius-control); text-align: center; }
+
+/* Palette comparison page */
+.cm-compare-swatch { height: 40px; border-radius: var(--t-radius-row); border: var(--t-rule-weight) solid var(--t-color-line); }
+[data-dir="clubmakker"] .key-star { color: var(--t-color-signature); }
