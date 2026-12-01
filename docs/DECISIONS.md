@@ -2,6 +2,67 @@
 
 > **Formaat:** `## ADR-<nnn>: <titel> (<datum>) · Status: Voorgesteld | Aanvaard`, daarna: Context · Opties A/B/C · Aanbeveling + reden · Gevolgen (kosten/complexiteit/rebuildbaarheid) · Herzien wanneer.
 
+## ADR-012: WhatsApp als kanaal, optie C (01/12/2026) · Status: Aanvaard
+Context: de drukke renner wil vlak vóór het trainen snel weten wat hij doet en de training op zijn toestel krijgen, liefst zonder een app te openen. In de designfeedback van 01/12/2026 kwam daarom "Eddy op WhatsApp" erbij: training opvragen, een andere duur of iets anders kiezen en ze naar je toestel sturen (`docs/design/B-mvp-design-requirements-r2.md` §6, flows W1–W7). WhatsApp brengt eigen kosten, voorwaarden en privacyvragen mee (gezondheidsdata via Meta).
+Opties:
+- A: een volwaardige WhatsApp-slice in Build 1 (alle flows W1–W7, proactieve berichten, Meta-bedrijfsverificatie). Grootste waarde, maar veel werk en juridische voorbereiding vóór de eerste dogfood.
+- B: de flows nu ontwerpen, pas bouwen in Build 2. Geen extra werk nu, maar de engine wordt rond de app gebouwd en moet later opengebroken worden.
+- C: de flows nu ontwerpen, de engine kanaal-onafhankelijk bouwen (één API voor app en kanalen), en een mini-slice **S6b** alleen voor Gertjan.
+Aanbeveling: C (beslist door Gertjan op 01/12/2026). Het dwingt een schone engine-API af die de app ook nodig heeft, en levert met weinig werk echte dogfood-ervaring op, zonder de beta-verplichtingen van A.
+Beslissing:
+- **WhatsApp is een kanaal op de engine,** geen tweede logica: een nieuwe module `channels` (WhatsApp-adapter: webhook in, berichten uit) bovenop een kanaal-onafhankelijke engine-API die ook de app gebruikt (`docs/ARCHITECTURE.md` §2bis). **Deterministisch:** knoppen en lijsten, geen LLM.
+- **S6b** (direct na S6): de flows W2–W5 (training opvragen, andere duur, iets anders, naar toestel). Een testnummer van de Meta Cloud API, alleen Gertjan als ontvanger, geen sjabloonberichten, geen proactieve berichten.
+- **"Naar toestel"** verloopt via de Intervals.icu-API: de training komt in de Intervals-kalender, Intervals synct ze door naar Garmin/Zwift. Dat deel verhuist van S8 naar S6b. Zonder Intervals krijgt de renner een `.fit`/`.zwo` als bestand.
+- **Vóór de beta, niet in Build 1:** W1 koppelen met opt-in, W6/W7 proactief, Meta-bedrijfsverificatie, sjabloongoedkeuring, privacy en een verwerkersovereenkomst (gezondheidsdata via Meta), en een check van de Meta-voorwaarden (sinds 15/01/2026 zijn algemene AI-chatbots verboden; bedrijfsspecifieke bots niet). Dit is geen juridisch advies.
+- **Proactieve berichten** (W6, W7) tellen mee in het maximum van 2–3 nudges per week.
+- **Strava-firewall (ADR-009)** geldt voor alles wat een kanaal verlaat: Strava-afgeleide data gaat alleen naar de eigenaar en nooit via een LLM.
+Waarom geen AI-feature-ADR-regel: deze ADR voegt geen LLM-call toe; de flows zijn deterministisch (niveau 0).
+Gevolgen:
+- Kosten: antwoorden op berichten van de gebruiker zijn sinds 01/10/2026 betalend per bericht, met 1.000 gratis per nummer per maand → dogfood €0. Indicatief ± $0,02 per bericht in België (Meta wijzigt de tarieven per kwartaal). Een kostenlijn "whatsapp" komt op het kostendashboard (S8) en in de kostentabel van `STATUS.md`.
+- Complexiteit: een nieuwe module `channels`, een webhook-endpoint en een Meta-app met testnummer. De engine-API (`get_today`, `select_workout`, `deliver_workout`) moet al in S5/S6 bestaan.
+- Rebuildbaar: het kanaal is een dunne adapter; een ander kanaal (Telegram, push) vraagt een nieuwe adapter, geen nieuwe logica.
+Herzien wanneer: bij de retro (G3) van Build 1, en vóór de beta (voorwaarden, DPA, kosten per bericht).
+
+## ADR-011: Ramp per segment, gedeeltelijke compensatie en doelscore (01/12/2026) · Status: Aanvaard
+Context: in de designfeedback van 01/12/2026 (scherm 08 Afstemmen) vroeg Gertjan hoe de uren en sessies per week bepaald worden, en of dat gepersonaliseerd is (`docs/design/B-mvp-design-requirements-r2.md` §2.4). Het kader had één ramp rate per ambitieprofiel (`eddy-training`, kader §5ter, vorige versie), los van het niveau van de renner. Het rekenvoorbeeld in requirements §2.4 toont het probleem: een renner met CTL 45 en ramp 4 heeft tijdens de opbouw ± 485 punten per week nodig, ± 9 u/week: meer dan een Recreant (3–6 u) of de onderkant van Gedreven (6–10 u) heeft. Gertjan vroeg ook een aanbevolen conditiescore per doel (scherm 09) en, bij te weinig tijd, "wat meer intensiteit" (scherm 17).
+Opties:
+- A: één ramp per ambitieprofiel houden en alleen de haalbaarheidscheck strenger maken. Eenvoudig, maar niet gepersonaliseerd: een starter en een atleet krijgen dezelfde ramp.
+- B: 5 segmenten × 3 ambitieprofielen bepalen de ramp; te weinig tijd wordt deels gecompenseerd met intensiteit binnen de guardrails; per doel een doelscore op de eigen schaal van de renner.
+- C: de ramp volledig afleiden uit de eigen historiek (bv. de hoogste ramp die de renner de laatste 12 maanden zonder dip volhield). Het meest persoonlijk, maar onbruikbaar zonder historiek en moeilijk uit te leggen.
+Aanbeveling: B (beslist door Gertjan op 01/12/2026). Personalisatie via een tabel in config: deterministisch en uitlegbaar. C kan later een niveau-1-verfijning worden zodra er historiek is.
+Beslissing:
+- **5 segmenten:** Starter · Recreant · Gedreven · Gevorderd · Atleet, ingedeeld op uren/week en CTL volgens requirements §2.4 (`eddy-training`, kader §5ter). [H]
+- **Ramp = segment × ambitie** (tabel in `planner/config.yaml`, kader §5ter). "Beter worden" staat voor Recreant en Gedreven standaard op **2–3 CTL/week**. Reden: het rekenvoorbeeld van requirements §2.4 (CTL 45 + ramp 4 ≈ 9 u/week tijdens de opbouw; ramp 2 ≈ 7,7 u, wat past bij Gedreven). De absolute bovengrens van 8 CTL/week (kader §4) blijft.
+- **Gedeeltelijke compensatie:** geeft de renner minder uren op dan het CTL-traject vraagt, dan legt de engine meer intensiteit in de weekmix, maar alleen tot de eerste veiligheidsgrens van kader §11 raakt (max 2 intensieve dagen op rij, max 3 Z3-sessies, Z3-tijd ≤ ± 10%/week). De haalbaarheidscheck zegt eerlijk wat niet te compenseren valt: **duurvermogen** vervang je niet door intensiteit.
+- **Doelscore:** elk doel krijgt een doel-CTL volgens zijn verwachte duur (startwaarden 40/50/60/70, [H]), getoond op de eigen schaal van de renner met dezelfde formule als de trainingsbasis (kader §12 en §12bis). Een score > 100 = "nieuw persoonlijk niveau". **Alleen de trainingsbasis krijgt een doel in Build 1;** een prestatiedoel volgt met het paceplan (S4b).
+- Alle nieuwe drempels zijn [H] en staan als open vraag in `STATUS.md` tot een bron uit `bronnen.md` ze onderbouwt.
+Waarom geen AI-feature-ADR-regel: deze ADR voegt geen LLM-call toe; alle regels zijn niveau 0 (tabel + formule).
+Gevolgen: de budget-engine (S5) krijgt een segmentbepaling, een ramp-tabel segment × ambitie en een compensatiestap in de haalbaarheidscheck; het doel (S4a) levert een verwachte duur en de doelscore. Kosten €0. Rebuildbaar: alle grenzen zitten in config, dus herijken na het dogfooden vraagt geen codewijziging. Nieuwe scenario's SC-02, SC-03, SC-04, SC-09, SC-13 en SC-14 in `references/scenarios.md`.
+Vervangt deels: de kolom "Max ramp rate" per ambitieprofiel in kader §5ter (vorige versie).
+Herzien wanneer: bij de retro (G3) van Build 1, of eerder zodra een bron uit `bronnen.md` de segmentgrenzen, de ramp-tabel of de doel-CTL-startwaarden onderbouwt of tegenspreekt.
+
+## ADR-010: MVP-ervaring na designfeedback ronde 1 (01/12/2026) · Status: Aanvaard
+Context: Gertjan gaf op 01/12/2026 feedback op de MVP-mock-ups van variant B ("Eén vraag"), uitgewerkt in `docs/design/B-mvp-design-requirements-r2.md`. De kern: tijd is wat de drukke renner eerst kiest; de check-in, de dag-analyse, de keuze binnen/buiten en woon-werk als plan-item voegden frictie toe zonder dat de renner er iets mee wint.
+Opties:
+- A: de bestaande MVP-ervaring houden (4 ambitieprofielen, check-in, binnen/buiten per training, vaste duurvarianten 45–120 min) en alleen de schermen bijwerken.
+- B: de ervaring vereenvoudigen volgens de feedback: 3 ambitieprofielen, geen check-in, locatie-agnostische trainingen, tijd als eerste variabele, een kleine gecureerde evenementenlijst.
+- C: B, plus een volledige cyclo-database met scraping in Build 1.
+Aanbeveling: B (beslist door Gertjan op 01/12/2026). C botst met "geen scraping" en met de slicegrootte; de volledige database blijft Build 2.
+Beslissing:
+- **Ambitiespectrum: 3 profielen.** Onderhouden · Beter worden (= focus FTP) · Beter dan ooit (= FTP + duurvermogen). "Uitrijden / genieten" vervalt (kader §5ter).
+- **De check-in vervalt.** R1 krijgt zijn input uit de snelle actie "Ziek" (later ook het WhatsApp-woord "ziek", ADR-012). R2 en R3 lopen via frisheid (TSB): de engine gebruikt die zonder ze te tonen; de renner kiest zelf Herstel. Geen dag-analyse in de UI (kader §8).
+- **Trainingen zijn locatie-agnostisch** (geen binnen/buiten). De bestemming kies je bij de export: Zwift (`.zwo`), Garmin/Wahoo (`.fit`), of via Intervals.icu rechtstreeks naar het toestel. Een trainer-modus in Eddy gaat naar de backlog.
+- **Woon-werk is geen plan-item meer.** Woon-werkritten worden achteraf herkend en tellen volgens hun werkelijke intensiteit (kader §3.1).
+- **Tijd is variabele 1:** duur 10–120 min + "Langer…" (max 6 u). De workoutbibliotheek schaalt van 10 tot 120 min, met een minimumduur per type (requirements §1.2, kader §10).
+- **Onboarding:** de standaardweek gaat eruit; volgorde Doel → Afstemmen, beide kunnen "later".
+- **Evenementen in Build 1:** 10 gecureerde evenementen (5 Belgische cyclo's + 5 Europese gran fondo's, lijst in requirements §2.1), elk met 1–3 afstanden + GPX en een bronlink, handmatig gecureerd, zonder scraping. Een eigen GPX blijft mogelijk.
+- **Woordenlijst:** "weekdoel" vervangt "bereik"; de eenheid is "kasseien" (1 kassei = 1 trainingspunt = 1 TSS), met de uitleg één tik verder (`eddy-merk`, propositie §5).
+- **Slicing:** S4 splitst in S4a (evenementen + GPX-doel + klimdetectie + doelscore) en S4b (paceplan); nieuwe volgorde in `docs/PRODUCT.md` §9.
+Waarom geen AI-feature-ADR-regel: deze ADR voegt geen LLM-call toe.
+Gevolgen: minder schermen en minder state (geen check-in-opslag, geen locatie per training, geen woon-werk-slot). R2/R3 hangen nu alleen aan TSB, zonder subjectieve input: deterministischer, maar blinder voor slaap en stress (mitigatie: de snelle acties "Ziek" en "Drukke week", optionele wellness-data die stil meetelt, en de renner die zelf Herstel kiest). De workoutbibliotheek krijgt per workout een schaalregel van 10 tot 120 min en een minimumduur per type (meer werk in S5). De evenementenlijst vraagt eenmalig handwerk en een jaarlijkse controle van data en GPX's; per bron de licentie van de GPX nagaan (ODbL-vermelding als de GPX van OSM komt). Kosten €0.
+Vervangt deels: de check-in in `docs/PRODUCT.md` §3.1 en §5, het profiel "Uitrijden / genieten", de indoor-varianten en het woon-werk-slot in kader §3.1 en §10, de "scrape-agent" voor Build 1 in `docs/PRODUCT.md` §3.2, het woord "trainingspunten" als UI-eenheid en UX-principes 1, 5, 7 en 9 van `eddy-merk` → `references/design.md`.
+Herzien wanneer: na G1 van de MVP-schermen (ronde 2) en bij de retro (G3) van Build 1, vooral: missen we de check-in voor slaap en stress, en volstaan 10 evenementen?
+
 ## ADR-009: Strava-API + Terra, met een data-herkomst-firewall (28/11/2026) · Status: Aanvaard
 Context: renners willen hun ritten niet handmatig uploaden; Strava en Garmin zijn waar hun data zit. Garmin-data via Intervals.icu wordt waarschijnlijk geblokkeerd en het Garmin Developer Program neemt geen nieuwe aanvragen aan (`docs/research/02_data_en_integraties.md`). De Strava-API-voorwaarden verbieden Strava-data "direct of indirect" te gebruiken voor AI/ML, terwijl Eddy AI-first is.
 Opties:

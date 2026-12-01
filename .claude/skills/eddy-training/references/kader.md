@@ -5,7 +5,9 @@
 > - **[P]** gangbare praktijk in coaching en tools
 > - **[H]** hypothese of eigen keuze, te testen
 >
-> Alle drempels staan in config (`planner/config.yaml`), niet hardcoded. Eddy geeft geen medisch advies. Er komt een gezondheidsdisclaimer en een "bij twijfel: arts"-melding bij onboarding.
+> Alle drempels staan in config (`planner/config.yaml`), niet hardcoded.
+>
+> **Versie 2.1 (01/12/2026):** aangepast na de designfeedback ronde 1 (ADR-010, ADR-011). Gewijzigde regels dragen de vermelding "(v2.1, ADR-0xx)" naast hun label; wat ze vervangen, staat erbij. Bron: `docs/design/B-mvp-design-requirements-r2.md`. Eddy geeft geen medisch advies. Er komt een gezondheidsdisclaimer en een "bij twijfel: arts"-melding bij onboarding.
 
 ## 1. Kernmetrics (deterministisch, `metrics`-module)
 | Metric | Definitie | Label |
@@ -59,22 +61,27 @@ Eddy gebruikt **één eigen methode**, de **Eddy Training Methodology (ETM)**. Z
 
 **Label:** de ETM als geheel is **[H]**: een eigen, onderbouwde keuze en geen wetenschappelijke consensus. Het onderzoek naar intensiteitsverdelingen is gemengd, en de effecten hangen af van niveau, volume en meetmethode. De ETM-parameters zijn dus configureerbaar en worden getoetst in het dogfooden (de rebuild-lessen in `docs/DECISIONS.md`).
 
-### 3.1 ETM voor de doelgroep: "de drukke renner" (4–7 u/week)
+### 3.1 ETM voor de doelgroep: "de drukke renner" (± 4–8 u/week)
+> In de segmenten van §5ter is de kern-doelgroep Recreant (3–6 u) tot Gedreven (6–10 u). [H] (v2.1, ADR-011; vervangt "4–7 u/week" in deze titel)
 **Typische week** (het weekskelet dat het weekplan-moment voorstelt; alles verschuifbaar):
 
 | Slot | Inhoud | ETM-zone (sessie-doel) | Opmerking | Label |
 |---|---|---|---|---|
-| 1–2× midweek **hometrainer** (45/60/75 min) | 1× hoog (VO2 / threshold / klimsimulatie), 1× midden (sweetspot/tempo) of een 2e hoge sessie in de build | Z3 / Z2 | De indoor-ERG maakt korte sessies zeer efficiënt: hier zit de intensiteit | [P] |
-| 0–5× **woon-werk** | Rustig, automatisch herkend | Z1 | Telt mee voor het volume en de herstelvriendelijkheid, nooit als sleutelsessie. Rijdt iemand stevig, dan telt de werkelijke intensiteit. | [P] |
+| 1–2× midweek **sleutelsessie** (typisch 45/60/75 min) | 1× hoog (VO2 / threshold / klimsimulatie), 1× midden (sweetspot/tempo) of een 2e hoge sessie in de build | Z3 / Z2 | Korte sessies op de hometrainer (ERG) zijn zeer efficiënt: hier zit de intensiteit. [P] Een training is **locatie-agnostisch**: geen apart binnen- of buitentype; binnen rijden = de training exporteren naar Zwift (`.zwo`) of Garmin/Wahoo (`.fit`), of via Intervals.icu naar het toestel sturen. [H] (v2.1, ADR-010; vervangt "hometrainer" als slottype) | [P] / [H] |
+| **Woon-werk** (geen plan-item) | Wordt niet gepland, maar **achteraf herkend** | volgens de werkelijke intensiteit | Telt mee voor het volume, nooit als sleutelsessie, en wordt ingedeeld volgens de werkelijke intensiteit van de rit (zie "Woon-werk achteraf" hieronder). [H] (v2.1, ADR-010; vervangt "0–5× woon-werk, Z1" als slot in het weekskelet) | [H] |
 | 1× **lange rit in het weekend** (± ≤ 70 km, 2–3 u) | De **anker-sessie**: duur + een doelspecifiek blok (bv. de laatste klimmen op tempo, 2×15 min sweetspot, voedingsoefening) | Z1 met een Z2-blok | De duur en het "doelgevoel" van de week | [P] |
 | 1–2 rustdagen | Bewust ingepland, vaak vóór de lange rit | – | | [P] |
 
-**Waarom dit bij ±70/10/20 (in sessies) past:** met ±5 sessies per week is 20% ≈ 1 harde sessie, en 10% ≈ een half Z2-moment (vaak het blok in de lange rit). In de build mag er een 2e harde indoor-sessie bij als het budget en de check-in het toelaten. Weinig uren betekent dat de intensiteit relatief belangrijker wordt, maar het herstel ook. [P]
+**Waarom dit bij ±70/10/20 (in sessies) past:** met ±5 sessies per week is 20% ≈ 1 harde sessie, en 10% ≈ een half Z2-moment (vaak het blok in de lange rit). In de build mag er een 2e harde sessie bij als het budget en de frisheid (TSB) het toelaten (v2.1, ADR-010: de check-in vervalt). Weinig uren betekent dat de intensiteit relatief belangrijker wordt, maar het herstel ook. [P]
 
 **Aanpassingen voor deze doelgroep** (defaults; configureerbaar):
 - **Bredere toleranties:** het 7 d-volume ±20% (in plaats van ±15%) en het 28 d-volume ±12%. Een drukke week is "normaal", geen afwijking. [H]
-- **Werkstress telt:** in de check-in weegt stress zwaarder mee (R2/R3). Een "drukke week"-knop verlaagt het budget met 15–25% zonder schuldgevoel, en de samenstelling (1 sleutelsessie) blijft waar mogelijk behouden. [H]
-- **Indoor is first-class:** elke sleutelsessie heeft een indoorvariant van 45/60/75 min. De export (.zwo/.fit) is standaard.
+- **Werkstress telt:** de snelle actie "Drukke week" verlaagt het budget met 15–25% zonder schuldgevoel, en de samenstelling (1 sleutelsessie) blijft waar mogelijk behouden. [H] (v2.1, ADR-010: de check-in, waarin stress zwaarder meewoog, vervalt)
+- **Export is first-class:** elke training is exporteerbaar (`.zwo`, `.fit`, of via Intervals.icu naar het toestel), vanop Vandaag en vanop het workoutdetail. Er zijn geen aparte indoorvarianten meer: de duur schaalt van 10 tot 120 min (§10). [H] (v2.1, ADR-010; vervangt "Indoor is first-class: elke sleutelsessie heeft een indoorvariant van 45/60/75 min")
+- **Woon-werk achteraf** (v2.1, ADR-010), parameters in `planner/config.yaml: commute`:
+  - Herkenning: een rit waarvan start en einde binnen `commute.match_radius_m` (default 300 m) van de opgegeven thuis- en werklocatie liggen. [H]
+  - Indeling volgens de **werkelijke** intensiteit van de rit (IF): < 0,55 → Herstel, 0,55–0,75 → Duur, daarboven → de categorie met de best passende zone (bv. Tempo). De TSS telt volledig mee in het weekdoel en in CTL/ATL. [H] (de zonegrenzen zelf: §2, [P])
+  - Een stevige woon-werkrit telt dus als intensieve dag voor de guardrails (§11), maar nooit als sleutelsessie. [H]
 - **Doelen versus lange ritten van ≤ 70 km:** voor een cyclo van ±100 km of meer, of een bergdoel, signaleert de haalbaarheidscheck het gat ("je langste rit is 70 km, je doel is 140 km") en stelt hij voor [P]:
   - In de specialiteitsfase 2–3 keer een langere rit (90–120 km), 3–6 weken vóór het A-doel, als de agenda het toelaat.
   - De lange rit "zwaarder maken" in plaats van langer: tempo- of sweetspotblokken en klimmen op doelvermogen.
@@ -94,7 +101,7 @@ Eddy gebruikt **één eigen methode**, de **Eddy Training Methodology (ETM)**. Z
 
 **Microcyclus:** 2:1 of 3:1 (belasting:herstel in weken). Herstelweek ≈ −30–50% volume. [P]
 
-**Ramp rate-limiet:** standaard max ±5 CTL per week, configureerbaar tussen 3 en 8. Is de belasting hoger, dan moet een uitleg en een waarschuwing volgen. [P]
+**Ramp rate-limiet:** de toegelaten ramp hangt af van segment × ambitie (§5ter). De **absolute bovengrens** blijft 8 CTL per week; daarboven volgt altijd een uitleg en een waarschuwing. [P] voor de bovengrens · [H] voor de tabel per segment (v2.1, ADR-011; vervangt "standaard max ±5 CTL per week, configureerbaar tussen 3 en 8")
 
 **Startsituatie:** als er weinig data is (< 6 weken historiek), schat de engine de CTL conservatief en plant hij een "kalibratieweek" met 1 poging. [H]
 
@@ -122,30 +129,78 @@ Eddy gebruikt **één eigen methode**, de **Eddy Training Methodology (ETM)**. Z
 **Inhaalregels (het "eerlijk"-mechanisme):**
 - **I1 Inhaalplafond:** een volumetekort in het 28 d-venster wordt gespreid over max. 2–3 weken. De extra belasting per week is ≤ 50% van het tekort en de ramp rate-limiet blijft gelden. [H]
 - **I2 Geen tegoed:** een volumeoverschot schuift niet door. Het verlaagt alleen het budget van de komende 2–3 dagen (vermoeidheid). [P]
-- **I3 Samenstelling gaat voor volume:** als het menu moet kiezen, krijgt de openstaande sleutelsessie voorrang op extra volume, mits de check-in en de TSB het toelaten. [P]
+- **I3 Samenstelling gaat voor volume:** als het menu moet kiezen, krijgt de openstaande sleutelsessie voorrang op extra volume, mits de TSB het toelaat. [P] (v2.1, ADR-010: "de check-in en" geschrapt)
 - **I4 Gemiste sleutelsessies stapelen niet:** max. 1 sleutelsessie "overgedragen" naar het volgende 7 d-venster. De rest vervalt, met uitleg. [P]
 - **I5 Taper = weinig keuze:** in de taper toont het menu 1 aanbevolen optie + rust (de sturing is belangrijker dan de vrijheid). [C] voor het taperprincipe, [H] voor de UX-keuze.
 
 **Keuzemenu-generator (deterministisch):**
-1. Een kandidatenlijst uit de workoutbibliotheek, gefilterd op de fase, de beschikbare tijd vandaag, de ETM-verdeling van de fase en de veiligheidsgrenzen (§11).
+1. Een kandidatenlijst uit de workoutbibliotheek, gefilterd op de fase, de **gekozen duur** (de duurkiezer, 10–120 min + "Langer…", default = de geplande duur van die dag), de minimumduur per type (§10), de ETM-verdeling van de fase en de veiligheidsgrenzen (§11). [H] (v2.1, ADR-010; vervangt "de beschikbare tijd vandaag")
 2. Per kandidaat het effect op het 7 d/28 d-volume en op de samenstelling.
-3. Een score per kandidaat: dicht het de grootste budgetkloof? Past het bij de TSB en de check-in? Er is een straf voor 2 intensieve dagen op rij.
-4. Selecteer max. 1 per categorie (⭐ sleutel, 🚴 duur, ⏱ kort, 😴 rust). Toon er 2–4.
-5. Een uitleg-sjabloon per optie ("Kies je dit, dan staat er deze week nog 1 klimblok open").
+3. Een score per kandidaat: dicht het de grootste budgetkloof? Past het bij de TSB? Er is een straf voor 2 intensieve dagen op rij. [H] (v2.1, ADR-010: de check-in valt weg uit de score)
+4. Selecteer **1 aanbevolen training** + max. 4 alternatieven, elk uit een andere categorie (§10) en **allemaal op de gekozen duur**, plus Rust. Een sleutelsessie is een badge ⭐ op een categorie, geen eigen categorie. [H] (v2.1, ADR-010; vervangt "max. 1 per categorie (⭐ sleutel, 🚴 duur, ⏱ kort, 😴 rust), toon er 2–4")
+5. Een uitleg-sjabloon per optie, gekoppeld aan de week en het doel, nooit aan een oordeel over het lichaam ("Kies je dit, dan staat er deze week nog 1 klimblok open"). [H] (v2.1, ADR-010)
 
-**Te loggen:** de getoonde opties, de gekozen optie, de context (TSB, check-in, dag, beschikbare tijd). Dat is de dataset voor een later voorkeursmodel (niveau 1).
+**Te loggen:** de getoonde opties, de gekozen optie, de context (TSB, dag, gekozen duur, actieve snelle actie). [H] (v2.1, ADR-010: check-in vervangen door gekozen duur en snelle actie) Dat is de dataset voor een later voorkeursmodel (niveau 1).
 
-## 5ter. Ambitieprofielen
-| Profiel | Doel-CTL-verandering tot de doeldatum | Max ramp rate (CTL/week) | Aandeel sleutelsessies | Herstelratio | Label |
-|---|---|---|---|---|---|
-| **Onderhouden / geen doel** | ±0 (houd de huidige CTL ±10%) | 2 | laag (1/week, gevarieerd) | 3:1 of vrije week | [H] |
-| **Beter worden** | +10–20% | 4 | middel | 3:1 | [H] |
-| **Beter dan ooit** | richting of boven de hoogste CTL van 12 maanden, binnen de veiligheid | 5–6 (configureerbare bovengrens 8) | hoog | 2:1 of 3:1 (leeftijd/historiek) | [H] |
-| **Uitrijden / genieten** | doel "uitrijden zonder kapot te gaan" | 3 | laag; nadruk op duur en voeding | 3:1 | [H] |
+## 5ter. Ambitieprofielen, segmenten en haalbaarheid
+> **v2.1 (01/12/2026, ADR-010 + ADR-011):** 3 profielen in plaats van 4 ("Uitrijden / genieten" vervalt), de ramp hangt af van segment × ambitie, en te weinig tijd wordt deels gecompenseerd. Vorige versie: één tabel met 4 profielen en een vaste max ramp per profiel (Onderhouden 2 · Beter worden 4 · Beter dan ooit 5–6 · Uitrijden 3).
 
-**Haalbaarheidscheck:**
-- Benodigde uren ≈ f(doel-CTL, intensiteitsverdeling). Als die groter zijn dan de opgegeven uren, toont de app 2–3 alternatieven (een ander profiel, een latere datum, het doel als B).
-- "Beter dan ooit" vereist ≥ 3 maanden historiek. Zonder historiek: een kalibratieperiode van 4 weken.
+### Ambitieprofielen (3)
+| Profiel | Wat het betekent (UI) | Doel-CTL-verandering tot de doeldatum | Focus van de sleutelsessies | Aandeel sleutelsessies | Herstelratio | Label |
+|---|---|---|---|---|---|---|
+| **Onderhouden** | "Houd je niveau vast met zo weinig mogelijk tijd." | ±0 (houd de huidige CTL ±10%) | gevarieerd | laag (1/week) | 3:1 of vrije week | [H] |
+| **Beter worden** | "Hoger drempelvermogen: je kan langer harder." | +10–20% | **FTP:** sweetspot, drempel, VO2 | middel | 3:1 | [H] (v2.1, ADR-010: focus FTP expliciet) |
+| **Beter dan ooit** | "Hoger drempelvermogen én langer sterk blijven op het einde van een lange rit." | richting of boven de hoogste CTL van 12 maanden, binnen de veiligheid | **FTP + duurvermogen:** zoals Beter worden, plus lange ritten met een doelblok op het einde | hoog | 2:1 of 3:1 (leeftijd/historiek) | [H] (v2.1, ADR-010: duurvermogen expliciet) |
+
+- Zonder doel ("Later kiezen" of "Gewoon fitter worden"): default **Onderhouden**, met rollende blokken van 4 weken. Met een doel maar zonder gekozen ambitie: default **Beter worden**. [H] (v2.1, ADR-010)
+- "Beter dan ooit" vereist ≥ 3 maanden historiek. Zonder historiek: een kalibratieperiode van 4 weken. [H]
+
+### Segmenten (5)
+Het segment is een interne parameter (nooit getoond). Het zet de defaults voor uren, sessies en ramp. Parameters in `planner/config.yaml: segments`. Alle grenzen [H] (v2.1, ADR-011, bron: requirements §2.4).
+
+| Segment | Uren/week nu | CTL nu (indicatief) | Defaults die het segment zet | Label |
+|---|---|---|---|---|
+| **Starter** | < 3 | < 25 | 2–3 sessies, 0–1 stevig | [H] |
+| **Recreant** | 3–6 | 25–45 | 3–5 sessies, 1 stevig | [H] |
+| **Gedreven** (kern-doelgroep) | 6–10 | 45–70 | 4–6 sessies, 2 stevig | [H] |
+| **Gevorderd** | 10–15 | 70–100 | 5–8 sessies, 2–3 stevig | [H] |
+| **Atleet** | 15–25 | > 100 | 7–12 sessies, 3 stevig, dubbele dagen | [H] |
+
+- **Bepaling:** uit de historiek (gemiddelde uren/week en CTL over de laatste 12 weken; uren 6 = de ondergrens van Gedreven, de ondergrens hoort bij het hogere segment). Wijzen uren en CTL naar een ander segment, dan geldt het **lagere** segment (veiligheid gaat voor ambitie). [H]
+- **Zonder historiek:** één vraag in Afstemmen, "Hoeveel train je nu gemiddeld per week?", met 5 knoppen (één per segment). [H]
+
+### Ramp rate per segment × ambitie (CTL/week)
+Parameters in `planner/config.yaml: ramp_by_segment`. Het CTL-traject plant op de **ondergrens**; de bovengrens is de limiet die de haalbaarheidscheck mag gebruiken (bv. bij een latere start). De absolute bovengrens van 8 (§4) geldt altijd. [H] (v2.1, ADR-011)
+
+| Segment | Onderhouden | Beter worden | Beter dan ooit | Label |
+|---|---|---|---|---|
+| Starter | ≤ 2 | 1–2 | 2 | [H] |
+| Recreant | ≤ 2 | **2–3** | 3–4 | [H] |
+| Gedreven | ≤ 2 | **2–3** | 3–5 | [H] |
+| Gevorderd | ≤ 2 | 3–4 | 4–6 | [H] |
+| Atleet | ≤ 2 | 3–5 | 5–6 | [H] |
+
+**Waarom "Beter worden" voor Recreant/Gedreven op 2–3 en niet op 4** (rekenvoorbeeld requirements §2.4, CTL 45):
+- Steady state: CTL ≈ de gemiddelde dagelijkse TSS, dus weekpunten ≈ 7 × CTL. [C] (rekenkundig gevolg van de CTL-definitie in §1)
+- Om CTL met x per week te laten stijgen, moet je gemiddeld 6·x TSS per dag bóven je huidige CTL zitten (42 d / 7 d = 6). [C] (idem)
+- TSS per uur = 100 × IF² (uit de TSS-formule in §1). [C] Bij een gemiddelde IF van ± 0,72 voor de ETM-mix van een drukke renner is dat ± 52 per uur. [H] (de gemiddelde IF)
+- Gevolg: ramp 4 vraagt ± 485 punten/week ≈ 9,3 u; ramp 2 vraagt ± 400 punten/week ≈ 7,7 u. Ramp 4 vraagt dus meer dan een Recreant (3–6 u) of de onderkant van Gedreven (6–10 u) heeft; ramp 2 past bij Gedreven. [H] (de conclusie hangt aan de gemiddelde IF)
+
+### Haalbaarheidscheck en gedeeltelijke compensatie
+1. **Benodigde uren** = benodigde weekpunten / (100 × IF_basis²), met IF_basis uit `planner/config.yaml: feasibility.base_if` (default 0,72). [H] (v2.1, ADR-011; vervangt "benodigde uren ≈ f(doel-CTL, intensiteitsverdeling)")
+2. **Tekort** = benodigde uren − opgegeven uren. Geen tekort → **haalbaar**.
+3. **Gedeeltelijke compensatie** (v2.1, ADR-011): bij een tekort verhoogt de engine stap voor stap de intensiteit van de weekmix (langere Z2-blokken in de sessies, daarna een extra sleutelsessie). Hij **stopt aan de eerste grens die raakt**: [H]
+   - max 2 intensieve dagen op rij en max 3 Z3-sessies per week (§11)
+   - de Z3-tijd ≤ ± 10% van de wekelijkse tijd (§3, §11)
+   - de gemiddelde IF van de week ≤ `feasibility.max_week_if` (default 0,80)
+   - de compensatie dekt nooit meer dan `feasibility.max_compensation_share` (default 50%) van het tekort aan punten
+   - volgorde: eerst langere Z2-blokken in de geplande sessies, pas daarna een extra sleutelsessie
+4. **Uitkomst** (de badge op Afstemmen en de feedback op het Weekplan): [H]
+   - **haalbaar:** geen tekort
+   - **krap:** er is een tekort, maar het **restgat na compensatie** is ≤ `feasibility.tight_gap_share` (default 10%) van de benodigde weekpunten ("We leggen iets meer intensiteit in je sessies.")
+   - **niet haalbaar:** het restgat na compensatie is groter dan dat. De app toont 2–3 alternatieven (een andere ambitie, een latere datum, het doel als B) en "toch zo". Nooit verwijtend.
+5. **Duurvermogen valt niet te compenseren.** Intensiteit levert meer punten per uur, maar niet het vermogen om een lange rit uit te rijden. Is de verwachte duur van het doel (§12bis) langer dan de langste rit van de laatste 6 weken, dan noemt de check dat apart en eerlijk, ook als de punten "haalbaar" zijn, met het advies uit §3.1 (langere ritten in de specialiteitsfase, de lange rit zwaarder maken). [P] voor het advies (§3.1) · [H] voor de regel (v2.1, ADR-011)
+6. Uren en sessies worden getoond naast wat de renner nu doet ("± 7 u/week, 2 stevige sessies · jij reed de laatste 12 weken ± 5 u/week"). [H] (v2.1, ADR-011)
 
 ## 6. Doelprofiel (demand profile) → trainingsspecificiteit
 Uit route en klimdetectie (`routes`) berekent de engine:
@@ -190,9 +245,9 @@ De regels worden in volgorde geëvalueerd. Elke regel geeft een actie plus een *
 
 | # | Conditie | Actie | Label |
 |---|---|---|---|
-| R1 | Check-in "ziek" / koorts | Alle intensiteit eruit, rust tot een nieuwe check-in. Bij herstart: een terugbouw van 2–3 dagen. | [C] |
-| R2 | TSB < −30 (configureerbaar) of 2 slechte check-ins op rij | Key-workout → Z2/herstel. Het volume daalt met 30–50%. | [P] |
-| R3 | Slechte check-in (benen/slaap ≤ 2/5) | Key-workout uitstellen met 1 dag als de week dat toelaat, anders downgraden (bv. VO2 → tempo) | [P] |
+| R1 | Snelle actie **"Ziek"** (app, scherm Snelle acties; vanaf de beta ook het WhatsApp-woord "ziek") | Alle intensiteit eruit: het menu toont alleen Herstel en Rust, **minstens 48 u** vanaf de melding (§11) en zolang "Ziek" actief is. "Ziek" blijft actief tot de renner "Weer beter" meldt. Bij herstart: een terugbouw van 2–3 dagen. | [C] voor "geen intensiteit" en de terugbouw · [H] voor de inputbron, "Herstel toegestaan" en "actief tot 'Weer beter'" (v2.1, ADR-010; vervangt "check-in 'ziek' / koorts" en "rust tot een nieuwe check-in") |
+| R2 | TSB < −30 (strikt; `adapt/config.yaml: r2_tsb_threshold`) | Sleutelsessie → Z2/herstel: ze verschijnt niet in het menu. Het volume daalt met 30–50%. Herstel staat bovenaan de alternatieven. | [P] voor de actie · [H] voor het schrappen van "of 2 slechte check-ins op rij" (v2.1, ADR-010) |
+| R3 | −30 ≤ TSB < `adapt/config.yaml: r3_tsb_threshold` (default −20) | De sleutelsessie is niet de aanbevolen training: uitstellen met 1 dag als de week dat toelaat, anders downgraden (bv. VO2 → tempo). Ze blijft wel kiesbaar in de alternatieven; de renner kiest zelf. | [P] voor de actie · [H] voor de TSB-drempel als input (v2.1, ADR-010; vervangt "slechte check-in (benen/slaap ≤ 2/5)") |
 | R4 | Gemiste sessie (geen sessie of < 50% van de doel-TSS) | Is het een key-workout, dan verschuiven naar de eerstvolgende geschikte dag, max 1× per week, zonder 2 intensieve dagen op rij. Een duurrit niet inhalen, gewoon laten vallen. | [P] |
 | R5 | Rit korter of lichter dan gepland (50–90%) | Markeren als "deels". Geen compensatie. Monitor de weekverdeling. | [P] |
 | R6 | Rit zwaarder dan gepland (> 120% doel-TSS) | De volgende dag lichter als de TSB onder de drempel zakt | [P] |
@@ -200,6 +255,14 @@ De regels worden in volgorde geëvalueerd. Elke regel geeft een actie plus een *
 | R8 | eFTP-data ouder dan 6 weken zonder maximale inspanning van 3–20 min | Een poging inplannen in de volgende onbelaste build-week | [H] |
 | R9 | Taperfase | Geen extra intensiteit toevoegen. Nooit inhalen. | [C] |
 | R10 | Ramp rate boven de limiet | De volgende week afvlakken | [P] |
+
+**R4 versus §11:** R4 verschuift een sleutelsessie nooit naar een dag die 2 intensieve dagen op rij oplevert. Dat is bewust strenger dan de algemene grens van §11 (max 2 op rij): een verschoven sessie mag de week niet zwaarder maken dan gepland. [P] (v2.1: verduidelijking, de regel zelf is ongewijzigd)
+
+**Input zonder check-in** (v2.1, ADR-010): de check-in vervalt. [H]
+- R1 komt uit een expliciete melding van de renner (snelle actie "Ziek").
+- R2 en R3 gebruiken frisheid (TSB) en, als ze er is, optionele wellness-data (slaap, rusthartslag uit Intervals.icu of Terra) **stil**: de engine rekent ermee, de UI toont ze niet.
+- **Geen dag-analyse in de UI:** de uitleg verwijst naar de week en het doel ("Je hebt deze week al 3 stevige ritten, dus vandaag rustig"), nooit naar een oordeel over het lichaam ("je bent moe", "je benen zijn fris") en nooit naar een TSB-getal.
+- De renner kan altijd zelf Herstel of Rust kiezen; Herstel staat altijd in de alternatieven.
 
 **Modus:** in Build 1 standaard "voorstel + 1 tik om te bevestigen". Volledig automatisch als opt-in. [H] (zie de open productvraag)
 
@@ -216,19 +279,45 @@ De regels worden in volgorde geëvalueerd. Elke regel geeft een actie plus een *
 - Een FTP-wijziging wordt altijd **voorgesteld** en niet stil doorgevoerd.
 
 ## 10. Workoutbibliotheek (start ±30)
-Categorieën: herstel, Z2-duur, tempo, sweetspot, threshold, over-unders, VO2max, anaeroob/sprint, klimspecifiek (low-cadence, lange blokken), pogingen, plus duurritten met voeding.
+> **v2.1 (01/12/2026, ADR-010):** trainingen zijn locatie-agnostisch en schalen van 10 tot 120 min, met een minimumduur per type. Vorige versie: "schaalbaarheid in duur (45–120 min-varianten)" en categorieën zonder minimumduur.
+
+**Categorieën** (één set voor de hele app; parameters in `planner/config.yaml: min_duration_per_type`). Alle minimumduren [H] (v2.1, ADR-010, bron: requirements §1.2).
+
+| Categorie | Systeem | Minimumduur | Label |
+|---|---|---|---|
+| Rust | – | – | [H] |
+| Herstel | Z1 | 10 min | [H] |
+| Duur | Z2 | 20 min | [H] |
+| Lange rit | Z2 + doelblok | 90 min | [H] |
+| Tempo / Sweetspot | Z3–Z4 (Coggan) | 30 min | [H] |
+| Drempel | Z4 | 35 min | [H] |
+| VO2max | Z5 | 20 min | [H] |
+| Kort & explosief (anaeroob/sprint) | Z6–Z7 | 20 min | [H] |
+| Poging (test) | variabel | 30 min | [H] |
+
+- **Sleutelsessie ⭐** is een badge op een categorie, geen eigen categorie. [H]
+- **"Vrij" bestaat niet:** een dag zonder training is Rust. [H]
+- **Woon-werk** is geen categorie: zie §3.1 "Woon-werk achteraf". [H]
+
+**Duurregels** (v2.1, ADR-010):
+- De gekozen duur loopt van **10 tot 120 min** in stappen van 5 min, plus **"Langer…"** tot max 6 u. Boven 120 min verschijnen alleen Duur en Lange rit. [H]
+- **Een categorie onder haar minimumduur verschijnt niet** in het menu (bv. bij 15 min geen Drempel). Bij 10 min: Herstel, met een korte activatie. [H]
+- Een training is **locatie-agnostisch**: geen binnen-, buiten- of trainer-variant. De bestemming kies je bij de export (§3.1). [H]
+- Zonder powermeter toont dezelfde training haar doelen in hartslagzones (HR-modus, §2) in plaats van watt. [P]
 
 **Elke workout bevat:**
 - de structuur (JSON-stappen)
-- de doel-TSS
+- de doel-TSS **per duur** (de engine rekent ze uit de geschaalde structuur, nooit vast ingevuld)
 - het "systeem" (aeroob, drempel, VO2, …)
 - het geschikte fase-bereik
-- schaalbaarheid in duur (45–120 min-varianten)
+- een **schaalregel van 10 tot 120 min** binnen de minimumduur van haar categorie: welke blokken meegroeien (opwarming en cooldown tot een maximum, daarna het aantal intervallen, daarna Z1/Z2-vulling). [H] (v2.1, ADR-010; vervangt "schaalbaarheid in duur (45–120 min-varianten)")
 
 ## 11. Veiligheidsgrenzen (deterministische guardrails, ook voor LLM-voorstellen)
 - Max 2 intensieve dagen op rij. Max 3 Z3-sessies per week (configureerbaar).
 - De dagelijkse TSS ≤ een gebruikerslimiet, en de weekbelasting binnen de ramp rate.
-- Geen intensiteit binnen 48 h na een check-in "ziek".
+- Geen intensiteit binnen 48 h na de snelle actie "Ziek", en zolang "Ziek" actief is (R1). [C] voor het principe · [H] voor de inputbron (v2.1, ADR-010; vervangt "na een check-in 'ziek'")
+- Een dag met meer dan één training telt als één dag voor "max 2 intensieve dagen op rij". [H] (v2.1, ADR-010)
+- De gedeeltelijke compensatie (§5ter) mag deze grenzen nooit overschrijden: ze stopt aan de eerste grens die raakt. [H] (v2.1, ADR-011)
 - Een LLM-voorstel dat deze grenzen schendt, wordt afgewezen of gecorrigeerd en gelogd.
 
 ## 12. Relatieve conditiescore
@@ -247,6 +336,26 @@ Twee componenten, elk 0–100 (en > 100 = "persoonlijk record"), altijd ten opzi
   - na een stop van meer dan 14 dagen toont de app de terugbouwtrend en een referentie ("vorige keer: 5 weken")
   - nooit een daling verbergen
 - **Gelinkt aan pogingen:** als de prestatiecomponent op verouderde data steunt (> 6 weken), staat er een "onzeker"-label en stelt de app een poging voor (R8).
+
+## 12bis. Doelscore (nieuw in v2.1, ADR-011)
+De conditiescore (§12) is **relatief** (je eigen schaal); een doel stelt een **absolute** eis. De doelscore vertaalt die eis naar je eigen schaal. In Build 1 krijgt **alleen de trainingsbasis** een doel; een prestatiedoel (bv. W/kg op de klimmen) volgt met het paceplan (S4b). [H]
+
+1. **Verwachte duur van het doel:** uit het paceplan (§7) zodra dat bestaat (S4b). Daarvóór een ruwe schatting: `afstand / v_vlak + 0,5 × HM / VAM` (de helft van de klimtijd telt extra; de afdaling wint de rest terug), met `v_vlak` = de gemiddelde snelheid van de renner op ritten > 2 u in de laatste 12 weken (default 25 km/u zonder historiek) en `VAM` = 600 m/u (`goals/config.yaml: duration_estimate`). [H]
+2. **Doel-trainingsbasis (doel-CTL)** volgens de verwachte duur, `goals/config.yaml: target_ctl_by_duration`: [H]
+
+   | Verwachte duur | Doel-CTL | Label |
+   |---|---|---|
+   | < 3 u | 40 | [H] |
+   | 3–5 u | 50 | [H] |
+   | 5–7 u | 60 | [H] |
+   | > 7 u, of ≥ 2 beklimmingen > 45 min (§6) | 70 | [H] |
+
+3. **Doelscore op je eigen schaal:** `doelscore = 100 × (CTL_doel − CTL_basis) / (CTL_top12m − CTL_basis)`, met dezelfde basis en top als de trainingsbasis-component (§12). [H]
+   - **> 100** = het doel vraagt meer dan je beste niveau van de laatste 12 maanden: "nieuw persoonlijk niveau". De haalbaarheidscheck (§5ter) toont dan eerlijk wat dat vraagt; nooit verbergen. [H]
+   - **CTL_doel ≤ je huidige CTL:** "Je trainingsbasis is al genoeg voor dit doel"; de focus ligt dan op specificiteit (§6) en duurvermogen. [H]
+   - **Kalibratie** (< 3 maanden historiek, of top = basis): geen score, wel de absolute vergelijking ("Je doel vraagt een trainingsbasis van 60. Jij zit nu op 45."). [H]
+4. **Verwachte score op de doeldag per ambitie:** de waarde van het CTL-traject (§5bis) op de doeldatum, op dezelfde schaal ("Met Beter worden sta je op 3 april op ± 90 van je doelscore"). [H]
+5. **Waar getoond:** Doel (compact, per afstand), Afstemmen (uitgebreid, met de verwachte score per ambitie) en Voortgang (als lijn bij de conditiescore). [H]
 
 ## 13. Kennisbeheer van dit kader
 - Dit document (in de skill `eddy-training`) en `scenarios.md` zijn de **enige bron** die de engine, de specs en de tests gebruiken.

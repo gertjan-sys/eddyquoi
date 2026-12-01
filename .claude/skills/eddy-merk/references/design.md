@@ -11,15 +11,15 @@
 We volgen de platformrichtlijnen (Apple HIG, Material) voor gedrag en navigatie. We wijken bewust af in **visuele taal**, niet in gedrag: een knop moet zich als een knop gedragen, maar mag er als Eddy uitzien.
 
 ## 1. UX-principes (gedrag)
-1. **Vandaag = rust en 1 beslissing.** Het keuzemenu toont 2–4 opties (⭐ sleutel / 🚴 duur / ⏱ kort / 😴 rust), elk met de duur en het **budgeteffect** in gewone taal.
+1. **Vandaag = tijd kiezen, dan 1 beslissing.** Bovenaan een duurslider (10–120 min + "Langer…", default = de geplande duur van vandaag). Daaronder de **aanbevolen training** voor die duur (met profiel, "waarom" en export) en de **alternatieven op dezelfde duur** (max 4 + Rust), elk met het effect op je weekdoel in gewone taal. Geen dag-analyse van je lichaam ("uitgerust", "benen fris"). (ADR-010; vervangt het keuzemenu met 2–4 vaste opties)
 2. **Weekplan-moment:** een weekskelet dat je met één tik verschuift. Max 2–3 proactieve nudges per week, en ze zijn uit te zetten.
 3. **Positief bijsturen:** "nog 1 klimblok open", nooit "gemist". Geen streaks.
 4. **Het waarom zit één tik verder** bij elke aanpassing en elke score.
-5. **Analyse = progressive disclosure:** de score (2 componenten) + 3 insight-kaarten. De grafieken zitten daarachter.
+5. **Vandaag = actie, Voortgang = analyse.** Op Vandaag geen analyse van je lichaam; op Voortgang mag de diepte: de score (2 componenten) met de doelscore als lijn, trainingsbasis/vermoeidheid/frisheid naar het doel toe, en 3 regels toegepast op je doel. De grafieken en de Intervals-diepte zitten één tik verder (requirements r2 §5.2; vervangt "de score + 3 insight-kaarten").
 6. **Getallen met context** ("+6% in 8 weken"). Mensentaal volgens de woordenlijst in `propositie.md` §5.
-7. **Indoor first-class:** de hometrainer-variant en de export zijn altijd zichtbaar.
+7. **Export first-class:** een training is locatie-agnostisch; de export (Zwift `.zwo`, Garmin/Wahoo `.fit`, of via Intervals.icu "Stuur naar je toestel") staat overal waar een training staat. (ADR-010; vervangt "Indoor first-class")
 8. **Gsm eerst**, leesbaar na een training (bezweet, moe).
-9. **Trainer-modus:** grote cijfers, leesbaar op 1,5 m van een gsm of tablet op het stuur. Liggend formaat, donker.
+9. **Trainer-modus: backlog** (ADR-010). Niet in Build 1: de training gaat naar Zwift of het toestel. Komt ze terug, dan geldt: grote cijfers, leesbaar op 1,5 m, liggend formaat, donker.
 
 ## 2. Visuele identiteit: "de clubmakker met lef"
 **Persoonlijkheid:** energiek, warm, een tikje brutaal, nooit agressief of macho. Wielercultuur zonder elitair te zijn. Het is het tegendeel van de gebruikelijke "donker + neon + hartslaggrafiek"-fitnessapp.
@@ -36,7 +36,7 @@ We volgen de platformrichtlijnen (Apple HIG, Material) voor gedrag en navigatie.
 **Kleur:**
 - Eén luide **signatuurkleur** + een warme, rustige basis (bv. "papier/asfalt" in plaats van puur wit of zwart).
 - Een aparte, kleurenblind-veilige **intensiteitsschaal** (Z1→Z3 / zones), die overal consistent is: kaarten, grafieken, workouts.
-- Dark mode is volwaardig, en de standaard in trainer-modus.
+- Dark mode is volwaardig.
 
 **Typografie:**
 - Een karaktervolle display-letter voor cijfers en titels (denk aan rugnummers of wegbelettering), plus een uiterst leesbare tekstletter.
@@ -65,9 +65,17 @@ Elke animatie duurt ≤ 300 ms (feestmomenten uitgezonderd), is altijd uit te sc
   - motion (duur, easing)
 - **Kerncomponenten** (v0):
   - knoppen, chips
-  - `OptionCard` (keuzemenu), `BudgetBidon`, `ScoreDuo` (prestatie + trainingsbasis), `InsightCard`
-  - `ElevationProfile`, `ClimbMarker` (km-bordje), `WorkoutBlocks` (intervalvisual)
-  - `WeekSkeleton`, `CheckIn` (3 vragen), `BottomSheet`, `Nav` (max 4–5 tabs), `EmptyState`, `Toast`/`Nudge`
+  - `DurationPicker` (varianten `slider`, `compact`, `list`): 10–120 min, stap 5, + "Langer…" tot 6 u
+  - `WorkoutCategory` (lijn-iconenset per categorie, geen emoji; ⭐ als badge voor een sleutelsessie)
+  - `WorkoutProfile` (groot + mini: blokjesgrafiek, hoogte = % drempelvermogen, kleur = zone)
+  - `ExportButton` (Zwift, Garmin/Wahoo, of "Stuur naar je toestel" via Intervals.icu)
+  - `WeekGoalBar` (voortgang naar het weekdoel in kasseien, met een gestippeld preview-segment)
+  - `ScoreDuo` (prestatie + trainingsbasis, met de doelscore als lijn), `FitnessChart` (trainingsbasis/vermoeidheid/frisheid + geplande lijn tot de doeldatum)
+  - `PlannedVsActual` (gepland profiel als schaduw, gereden vermogen erover)
+  - `ElevationProfile`, `ClimbMarker` (km-bordje)
+  - `ChatBubble` / `ChatButtons` (de WhatsApp-flows W1–W7 als generieke chat, zonder WhatsApp-logo of -branding)
+  - `WeekSkeleton`, `BottomSheet`, `Nav` (max 4–5 tabs), `EmptyState`, `Toast`/`Nudge`
+  - Uit het design system (ADR-010): `CheckIn` (de check-in vervalt), `OptionCard` (opgegaan in de hero + alternatieven op Vandaag). `BudgetBidon` en `InsightCard` blijven alleen als ze in de gekozen S0-richting terugkomen.
 - **Datavisualisatie:**
   - dezelfde intensiteitskleuren overal
   - labels in de grafiek zelf, waar mogelijk zonder losse legende
@@ -81,7 +89,7 @@ Elke animatie duurt ≤ 300 ms (feestmomenten uitgezonderd), is altijd uit te sc
 Waarom code-first: een richting beoordeel je pas echt op je gsm, met echte letters, echte beweging en dark mode. Figma blijft de plek voor Gertjans feedback (G1), niet voor het verkennen. Zie ADR-008.
 
 1. **3 verschillende stijlrichtingen als Next.js-pagina's**, gebouwd met de plugin `frontend-design`. Per richting:
-   - 2 pagina's: **Vandaag (keuzemenu)** en **Score + insights**, met dezelfde voorbeelddata voor alle richtingen
+   - 2 pagina's: **Vandaag (duurslider + aanbevolen training + alternatieven)** en **Score + insights**, met dezelfde voorbeelddata voor alle richtingen
    - 1 signatuurmotief en 1 microinteractie (≤ 300 ms, met "minder beweging")
    - light én dark mode, op 390 px breed ontworpen
    - een eigen **preview-URL** (Vercel), zodat Gertjan ze naast elkaar op zijn gsm opent
@@ -99,12 +107,12 @@ Waarom code-first: een richting beoordeel je pas echt op je gsm, met echte lette
    - de vraag: welke past bij Eddy?
 5. **Gertjan kiest** een richting (of een mix) op basis van de preview-URL's → ADR "Visuele richting" in `docs/DECISIONS.md`.
 6. **De gekozen richting gaat naar Figma** via de Figma-skill `figma-generate-design` (frames `S0/<richting>/<scherm>/<toestand>`, met de tokens als Figma-variabelen). Daar geeft Gertjan zijn feedback in comments: **G1** tot "design goed".
-7. Werk het **design system v0** af (tokens + kerncomponenten), **inclusief dark mode en trainer-modus**, vóór S1. De gekozen richting moet de **logotest** halen.
+7. Werk het **design system v0** af (tokens + kerncomponenten), **inclusief dark mode** (trainer-modus: backlog, ADR-010), vóór S1. De gekozen richting moet de **logotest** halen.
 8. **Na S0 is `docs/design-system.md` de enige bron voor tokens.** Figma-variabelen en het Tailwind-thema worden daaruit afgeleid; een wijziging begint altijd in dat bestand. De niet-gekozen tokenblokken verhuizen naar een archiefsectie onderaan.
 
 ### Per slice met schermen
 1. De flow (stappen + beslispunten).
-2. Een schermlijst met **alle toestanden**: leeg · laden · fout · geen powermeter (HR-modus) · kalibratie · offline · trainer-modus (indien relevant).
+2. Een schermlijst met **alle toestanden**: leeg · laden · fout · geen powermeter (HR-modus) · kalibratie · offline.
 3. De content-hiërarchie: wat staat bovenaan, wat zit achter "meer".
 4. **UI in Figma:** met de componenten uit het design system. Frames `S<n>/<scherm>/<state>`, met dark mode waar relevant. Benoem per scherm het **signatuurmoment**.
 5. Teksten volgens de toon en de woordenlijst (`propositie.md` §5).
@@ -124,7 +132,7 @@ Waarom code-first: een richting beoordeel je pas echt op je gsm, met echte lette
 - [ ] **Designreview-skills** (pas na goedkeuring van ADR-008):
   - vóór G1: `/impeccable critique` op elk scherm, bevindingen verwerken, daarna `/impeccable polish`
   - vóór G2: de reviewer draait `web-design-guidelines` op de gewijzigde UI-bestanden
-  - Bij een botsing wint deze referentie (`eddy-merk`): bv. emoji in het keuzemenu blijven, en teksten volgen onze woordenlijst (Nederlands, geen Title Case).
+  - Bij een botsing wint deze referentie (`eddy-merk`): bv. teksten volgen onze woordenlijst ("kasseien", "weekdoel") (Nederlands, geen Title Case).
 
 ## 6. Bronnen
 - Erkende UX-onderzoeksbronnen (bv. Nielsen Norman Group, Baymard), Apple HIG, Material Design, WCAG, de officiële Figma-documentatie.

@@ -21,11 +21,11 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 - Analyse-tools zijn krachtig maar intimiderend. Plannen houden geen rekening met het profiel van je doel.
 
 **Productconsequenties (niet-onderhandelbaar):**
-1. **Keuze boven discipline:** het keuzemenu en het budget, nooit een "gemist!"-toon.
+1. **Keuze boven discipline:** je kiest je duur en je training binnen je weekdoel, nooit een "gemist!"-toon.
 2. **Niet te streng:** brede toleranties. Een week met minder is normaal en wordt opgevangen.
 3. **Proactief planadvies:** Eddy denkt vooruit over de week en geeft tijdig een concreet voorstel (zie §3.1, "Weekritme & proactief advies").
-4. **Indoor is first-class:** de sleutelsessies zijn ontworpen voor de hometrainer (ERG/export), 45/60/75 min-varianten.
-5. **Woon-werk telt mee:** automatisch herkend als rustig volume, zonder extra moeite.
+4. **Export is first-class:** trainingen zijn locatie-agnostisch en schalen van 10 tot 120 min; je stuurt ze naar Zwift, Garmin/Wahoo of via Intervals.icu rechtstreeks naar je toestel (ADR-010).
+5. **Woon-werk telt mee:** achteraf herkend en geteld volgens de werkelijke intensiteit, zonder extra moeite (ADR-010).
 6. **De lange rit is de "anker-sessie"** van de week, met een duidelijke opdracht (bv. "65 km, de laatste 2 klimmetjes op tempo, oefen je voeding").
 
 **Eerste gebruiker = jijzelf** (dogfooding). Build 1 hoeft maar voor één echte renner goed te werken. Daarnaast voeren we in stap 1 (Ontdekken) 5 korte gesprekken met renners uit de doelgroep.
@@ -34,46 +34,49 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 
 ```
 [Profiel & data]  →  [Doel]  →  [Doelprofiel & paceplan]  →  [Plan]  →  [Vandaag]  →  [Analyse]
-  FTP/HR/gewicht     A/B/C       klimmen, HM, duur,          periodes,     check-in,     CTL/ATL/TSB,
-  FIT-historiek      datum       moeilijkheid, pacing        ETM-budget,  adaptatie,    power curve,
+  FTP/HR/gewicht     A/B/C       klimmen, HM, duur,          periodes,     duur kiezen,  CTL/ATL/TSB,
+  FIT-historiek      datum       moeilijkheid, pacing        ETM-budget,  snelle acties,power curve,
   Strava/Garmin      GPX/cyclo   → trainingsspecificiteit    pyramidal     workout-      pogingen,
                                                               taper         export        progressie
         ↑_____________________________ feedback-lus (elke rit past het model aan) ________________|
 ```
 
-### 3.1 Dynamische training (vervangt JOIN): trainingsbudget + keuzemenu
-**Kernidee (onderscheidend):** Eddy schrijft geen vast schema voor. Je krijgt een **trainingsbudget** en kiest elke dag zelf uit **2–4 opties**. Dat is de grootste breuk met JOIN, dat elke dag één training voorschrijft.
+### 3.1 Dynamische training (vervangt JOIN): trainingsbudget (weekdoel) + training op jouw duur
+**Kernidee (onderscheidend):** Eddy schrijft geen vast schema voor. Je krijgt een **trainingsbudget** (in de UI: je **weekdoel**, in kasseien) en kiest elke dag zelf je duur en je training: een aanbevolen training plus alternatieven op dezelfde duur. Dat is de grootste breuk met JOIN, dat elke dag één training voorschrijft.
 
 - **Het budget heeft twee dimensies:**
-  1. **Volume:** stresspunten (TSS, of hrTSS zonder powermeter) binnen een tolerantieband. Dit werkt met *voortschrijdende* vensters van 7 en 28 dagen in plaats van kalenderweken en -maanden, zodat een drukke maandag niet "de week verpest".
+  1. **Volume:** stresspunten (TSS, of hrTSS zonder powermeter; in de UI "kasseien") binnen een tolerantieband (in de UI het "weekdoel"). Dit werkt met *voortschrijdende* vensters van 7 en 28 dagen in plaats van kalenderweken en -maanden, zodat een drukke maandag niet "de week verpest".
   2. **Samenstelling:** per periode een minimum aan **sleutelsessies** richting je doelprofiel (bv. "1 klimblok + 1 VO2-sessie per 7 dagen" in de build-fase) en een maximum aan intensieve dagen. Wie altijd de makkelijke optie kiest, haalt zijn TSS maar niet zijn doel.
-- **Het keuzemenu van vandaag** wordt deterministisch gegenereerd, bv.:
-  - ⭐ **Sleutelsessie** (staat nog open in je budget)
-  - 🚴 **Duur/Z2** (veilig volume)
-  - ⏱ **Kort & krachtig** (weinig tijd)
-  - 😴 **Rust/herstel**
+- **Tijd is variabele 1** (ADR-010). Vandaag start met een duur: een slider van 10 tot 120 min (+ "Langer…" tot 6 u), standaard de geplande duur van die dag. Daaronder, deterministisch gegenereerd:
+  - de **aanbevolen training** voor die duur, met haar profiel, "waarom" (max 3 redenen, over je week en je doel) en de export
+  - de **alternatieven op dezelfde duur** (max 4, elk uit een andere categorie: Herstel, Duur, Tempo/Sweetspot, Drempel, VO2max, …) + Rust. Een sleutelsessie draagt een ⭐.
+  - je **weekdoel**-balk
 
-  Elke optie toont haar effect: *"Na deze sessie: nog 180 TSS en 1 klimblok open deze week."* De engine **stuurt positief bij** ("er staat nog één klimblok open") en straft niet.
+  Elke optie toont haar effect in **kasseien** (1 kassei = 1 trainingspunt/TSS): *"Na deze sessie: nog 180 kasseien tot je weekdoel en 1 klimblok open."* De engine **stuurt positief bij** ("er staat nog één klimblok open") en straft niet. Een categorie onder haar minimumduur verschijnt niet (`eddy-training`, kader §10).
 - **Regels die het eerlijk houden** (zie `eddy-training`, kader §5bis):
   - Inhalen heeft een **plafond**: een achterstand wordt over meerdere weken gespreid en de ramp rate blijft begrensd.
   - Te veel ineens schuift niet door als "tegoed".
-  - De vermoeidheid (TSB) en de check-in filteren de opties: bij een slechte check-in verdwijnt de sleutelsessie uit het menu, of wordt ze gedowngraded.
-- **Het ambitiespectrum** (één schuifregelaar voor de gebruiker):
+  - De frisheid (TSB) filtert de opties stil: bij weinig frisheid is de sleutelsessie niet de aanbeveling, of verdwijnt ze uit de lijst (R2/R3). De app toont geen dag-analyse ("uitgerust", "benen fris"); de renner kiest zelf Herstel. Er is geen check-in (ADR-010).
+  - Ziek of een drukke week meld je met een **snelle actie** ("Pas je week aan"): "Ziek" haalt minstens 48 u alle intensiteit uit het menu.
+- **Het ambitiespectrum** (3 profielen, ADR-010):
 
-  `Onderhouden / geen doel` → `Beter worden` → `Beter dan ooit` → `Uitrijden / genieten`
+  `Onderhouden` → `Beter worden` (focus FTP) → `Beter dan ooit` (FTP + duurvermogen)
 
-  Onder de motorkap stuurt deze keuze een configureerbaar **ambitieprofiel**: de beoogde CTL-stijging tot de doeldatum, de max ramp rate, het aandeel sleutelsessies en de herstelratio. Een **haalbaarheidscheck** zegt eerlijk wanneer ambitie, beschikbare uren en doeldatum niet samengaan ("Beter dan ooit vraagt ±8 u/week; je gaf 5 u op. Opties: ambitie bijstellen of het doel als B-doel markeren").
+  Onder de motorkap stuurt deze keuze een configureerbaar **ambitieprofiel**: de beoogde CTL-stijging tot de doeldatum, het aandeel sleutelsessies en de herstelratio. De **ramp rate** hangt af van ambitie × **segment** (Starter, Recreant, Gedreven, Gevorderd, Atleet; intern, nooit getoond), zodat uren en sessies persoonlijk zijn (ADR-011). Een **haalbaarheidscheck** zegt eerlijk wanneer ambitie, beschikbare uren en doeldatum niet samengaan. Te weinig tijd wordt **deels** gecompenseerd met meer intensiteit, binnen de veiligheidsgrenzen; wat niet te compenseren valt (duurvermogen), zegt de check eerlijk ("Beter dan ooit vraagt ± 8 u/week; je gaf 5 u op. We leggen iets meer intensiteit in je sessies, maar je langste rit blijft te kort voor je doel. Opties: ambitie bijstellen, een latere datum of het doel als B-doel"). Details: `eddy-training`, kader §5ter.
+- **Doelscore** (ADR-011): elk doel krijgt een doel-trainingsbasis volgens zijn verwachte duur, getoond op je eigen schaal ("Doelscore 60"; > 100 = nieuw persoonlijk niveau). In Build 1 krijgt alleen de trainingsbasis een doel. Details: kader §12bis.
 - **De periodisering blijft bestaan, maar als kader voor het budget:** base → build → specialiteit → taper → doel → herstel. De fase bepaalt de grootte en de samenstelling van het budget, niet de dagelijkse training.
 - **Eddy Training Methodology (ETM):** Eddy heeft één eigen methode in plaats van een keuze tussen gepolariseerd en piramidaal. De ETM zit qua intensiteitsverdeling tussen beide in, met een stevig hoog aandeel: ±20% hoog (zoals gepolariseerd), iets minder laag en iets meer midden (tempo/sweetspot). Ze bepaalt welke opties in het menu verschijnen en de gewenste intensiteitsverdeling per fase. Details en kanttekeningen staan in `eddy-training`, kader §3.
-- **Workouts met intervallen**, exporteerbaar naar `.zwo` (Zwift), `.fit`-workout en `.mrc/.erg`, en via Intervals.icu naar Garmin/Wahoo/Zwift. Check wat Intervals.icu op dat moment ondersteunt.
+- **Workouts met intervallen, locatie-agnostisch** (ADR-010): een training is gewoon een training volgens de trainingsleer, zonder binnen- of buitenvariant, en schaalt van 10 tot 120 min. De bestemming kies je bij de export: `.zwo` (Zwift), `.fit` (Garmin/Wahoo), of via Intervals.icu rechtstreeks naar het toestel ("Stuur naar je toestel"). Check wat Intervals.icu op dat moment ondersteunt.
 - **Weekritme & proactief advies** (afgestemd op de doelgroep):
-  - **Weekplan-moment** (bv. zondagavond, het tijdstip kies je zelf): Eddy stelt een *weekskelet* voor op basis van je beschikbaarheid. Bijvoorbeeld: "di + do hometrainer 60 min (1× VO2, 1× sweetspot), ma/wo/vr woon-werk rustig, za lange rit 65 km." Je verschuift met één tik. Het is een voorstel, geen contract.
+  - **Weekplan-moment** (bv. zondagavond, het tijdstip kies je zelf): Eddy stelt een *weekskelet* voor op basis van je beschikbaarheid. Bijvoorbeeld: "di 60 min VO2 ⭐, do 45 min sweetspot, za lange rit 2u30." Per dag kies je zelf de minuten, en een dag mag meer dan één training hebben. Je verschuift met één tik. Het is een voorstel, geen contract. De standaardweek zit niet meer in de onboarding (ADR-010).
+  - **Woon-werk** is geen plan-item: woon-werkritten worden achteraf herkend en tellen volgens hun werkelijke intensiteit (ADR-010).
   - **Proactieve nudges** (deterministisch, max ±2–3 per week, uit te zetten):
     - "Je sleutelsessie staat nog open; donderdag past het best, want vrijdag is je rustdag vóór de lange rit."
     - "Zaterdag regen, zondag droog: verplaats je lange rit?" (later, met een weer-API)
     - "Drukke week gemeld: ik heb je budget met 20% verlaagd, en je doel blijft haalbaar."
   - **Toon:** coachend, nooit belerend. Geen streaks die je schuldig laten voelen.
   - Later: integratie met de agenda (Google Calendar) om de beschikbaarheid automatisch voor te stellen.
+- **Eddy op WhatsApp** (ADR-012): je training opvragen, een andere duur of iets anders kiezen en ze naar je toestel sturen, zonder de app te openen. WhatsApp is een kanaal op dezelfde engine, met knoppen en lijsten, zonder LLM. Build 1: een mini-slice S6b alleen voor Gertjan (W2–W5). Proactieve berichten tellen mee in het maximum van 2–3 nudges per week.
 - **Bijkomend voordeel:** elke keuze wordt gelogd (welke optie, in welke context). Dat is later trainingsdata voor een **voorkeursmodel (niveau 1 ML)** dat de volgorde van de opties personaliseert, goedkoop en zonder LLM.
 
 ### 3.2 Doelen (A/B/C) en bergen
@@ -86,7 +89,8 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 - **Klimdatabase:**
   - Per beklimming: naam, start/top, lengte, HM, gemiddeld en maximaal stijgingspercentage, een profiel per 100–500 m, een moeilijkheidsscore (bv. de FIETS-index of een eigen score) en de regio.
   - Bij elk parcours worden de beklimmingen automatisch gedetecteerd en gematcht met de DB.
-- **Cyclo-database:** evenementen met datum, afstanden, GPX en de gelinkte beklimmingen. Hier zit de "scrape-agent": zie `docs/ARCHITECTURE.md`, §6, voor hoe dat goedkoop en legaal kan.
+- **Evenementen in Build 1** (ADR-010): 10 gecureerde evenementen (5 Belgische cyclo's + 5 Europese gran fondo's, lijst in `docs/design/B-mvp-design-requirements-r2.md` §2.1), elk met 1–3 afstanden + GPX en een bronlink, handmatig gecureerd, zonder scraping. Een eigen GPX blijft een gelijkwaardige optie.
+- **Cyclo-database (Build 2):** evenementen met datum, afstanden, GPX en de gelinkte beklimmingen. Zie `docs/ARCHITECTURE.md`, §6, voor hoe dat goedkoop en legaal kan.
 - **Paceplan per doel:**
   - Een fysicamodel (zwaartekracht, rol- en luchtweerstand) per segment, plus een vermogensstrategie (bv. % FTP per klim, W'-balans), geeft een tijdsschatting per segment, een vermogensdoel per klim en een ruwe voedingsindicatie.
 - **Doelprofiel → trainingsspecificiteit:**
@@ -112,7 +116,8 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
   - Waarom twee: CTL stijgt ook als je veel traag rijdt. Eén getal zou suggereren dat je sneller bent terwijl je alleen meer gereden hebt.
   - Rustweken en tapers zijn zichtbaar als **geplande dips**.
   - Conditieverlies na een lange stop wordt eerlijk getoond: positief geframed ("je bouwt terug op; vorig jaar duurde dat 5 weken"), maar niet verbloemd. De nadruk ligt op trend en progressie, niet op het dagcijfer.
-- **Insights met progressive disclosure:** standaard **3 kaarten met een conclusie** ("je 20-min vermogen steeg 6% in 8 weken", "je duurritten zijn efficiënter: decoupling 3% in plaats van 7%"). De Intervals-diepte zit altijd één tik verder. De kaarten zijn deterministisch (niveau 0 sjablonen + regels die "opvallende" veranderingen detecteren). Een LLM is optioneel, alleen voor de formulering.
+- **Voortgang** (na de designfeedback van 01/12/2026): de conditiescore met de doelscore als lijn, de grafiek trainingsbasis/vermoeidheid/frisheid met een geplande lijn tot de doeldatum, uitleg over hoe we je conditie evalueren, het drempelvermogen en de vermogenscurve, en 3 regels toegepast op je doel ("Langste rit 3u10 van de ± 5u30 die je doel vraagt"). De losse "+6%"-kaarten vervallen. **Na de rit:** gepland versus gereden als basis, met de Intervals-diepte één tik verder.
+- **Insights met progressive disclosure:** conclusies in tekst eerst, de diepte altijd één tik verder. De kaarten zijn deterministisch (niveau 0 sjablonen + regels die "opvallende" veranderingen detecteren). Een LLM is optioneel, alleen voor de formulering.
 - **Uitgangspunt:** de focus ligt op de renner en zijn vooruitgang, niet op data-overload. Diepte kan altijd, maar is nooit verplicht.
 
 ## 4. Ecosysteem-uitbreidingen (roadmap, NIET in Build 1)
@@ -124,35 +129,41 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 | Food coach | Coaching op basis van foto's van je maaltijden | Vision-LLM-kosten en voedingsdatabase | De ai-gateway heeft een `vision`-alias |
 | Sociaal/clubs | Gedeelde doelen, groepsplannen | Privacy en complexiteit | Het datamodel is multi-user |
 | Push naar watch (Garmin Training API) | Workouts direct naar het Garmin-toestel | Business-aanvraag bij Garmin | Eerst via export of Intervals.icu |
+| Trainer-modus in Eddy | Grote cijfers op 1,5 m, liggend, donker, tijdens de training | Niet nodig zolang de training naar Zwift of het toestel gaat (ADR-010) | Export en "Stuur naar je toestel" |
+| Widgets en Live Activity | Je training van vandaag op het startscherm of het vergrendelscherm | Vraagt een native app (ADR-001) | De engine-API `get_today` (ADR-012) |
 
 ## 5. MVP-scope Build 1 ("Eddy voor één renner")
 **Wél in Build 1** (voorstel, te valideren bij de specs):
-1. **Profiel:** FTP, max HR/LTHR, gewicht, beschikbare uren per weekdag, ambitie (de ETM is de vaste methode).
+1. **Profiel en onboarding:** FTP, max HR/LTHR, gewicht; daarna Doel → Afstemmen (ambitie, uren), beide met "later" (ADR-010). Geen standaardweek in de onboarding. De ETM is de vaste methode.
 2. **Data-import:** FIT-upload plus een Strava- en Garmin-import (Garmin via Terra); Intervals.icu optioneel via je persoonlijke API-key (historiek en wellness). Strava-data gaat nooit naar AI/ML (ADR-009).
 3. **Metrics-engine:** NP/IF/TSS, CTL/ATL/TSB, power curve, eFTP (CP-model), zones.
 4. **Eén doel:**
-   - een A-doel via GPX-upload
+   - een A-doel uit 10 gecureerde evenementen (5 Belgische cyclo's + 5 Europese gran fondo's, elk 1–3 afstanden + GPX, bronlink, geen scraping), of een eigen GPX-upload (ADR-010)
    - klimdetectie en een moeilijkheidsscore
+   - een doelscore per doel (doel-trainingsbasis op je eigen schaal, ADR-011)
    - een basispaceplan
 5. **Budget-engine + ambitiespectrum:**
    - periodisering naar dat A-doel, uitgedrukt als budgetten (volume + samenstelling) per fase
-   - 4 ambitieprofielen met een haalbaarheidscheck
-   - een workoutbibliotheek van ±30 gestructureerde workouts
-6. **Weekplan-moment + vandaag-scherm met keuzemenu:**
-   - een weekskelet-voorstel (indoor-sleutelsessies, woon-werk, lange rit) + 2–3 proactieve nudges per week
-   - een check-in van 3 vragen
-   - 2–4 opties met hun budgeteffect
+   - 3 ambitieprofielen × 5 segmenten (ramp per segment), met een haalbaarheidscheck en gedeeltelijke compensatie (ADR-011)
+   - een workoutbibliotheek van ±30 gestructureerde workouts, schaalbaar van 10 tot 120 min, met een minimumduur per type
+6. **Weekplan-moment + Vandaag** (ADR-010):
+   - een weekskelet-voorstel (sleutelsessies, lange rit; eigen minuten per dag, meer dan één training per dag) + 2–3 proactieve nudges per week
+   - Vandaag: een duurslider (10–120 min + "Langer…"), de aanbevolen training met profiel en "waarom", de alternatieven op dezelfde duur, de weekdoel-balk in kasseien
+   - snelle acties ("Drukke week", "Ziek", "Vakantie") achter één knop "Pas je week aan"; **geen check-in**
    - een positieve bijsturing ("nog 1 klimblok open")
-   - uitleg waarom
+   - woon-werkritten worden achteraf herkend, niet gepland
 7. **Pogingen:** 2 testtypes (bv. 5 min en 20 min) die de FTP/zones bijwerken.
 8. **Analyse:**
-   - een home met de relatieve conditiescore (2 componenten) + 3 insight-kaarten
-   - daarachter de fitness-grafiek, de power curve en het ritdetail
-9. **Export** van workouts als `.zwo` en `.fit`.
+   - Voortgang: de relatieve conditiescore (2 componenten) met de doelscore als lijn, de fitness-grafiek met een geplande lijn tot de doeldatum, uitleg over de evaluatie, drempelvermogen en power curve
+   - Na de rit: gepland versus gereden + de Intervals-diepte één tik verder
+9. **Export** van workouts als `.zwo` en `.fit`, en via Intervals.icu rechtstreeks naar het toestel. Trainer-modus in Eddy: backlog (ADR-010).
+9b. **Eddy op WhatsApp (mini, alleen Gertjan):** training opvragen, andere duur, iets anders, naar toestel (W2–W5), via een testnummer van de Meta Cloud API, zonder proactieve berichten (ADR-012).
 10. **AI in Build 1:** minimaal. Eén LLM-functie, "Leg uit waarom mijn plan vandaag veranderde", via de ai-gateway met een goedkoop model. Dit is vooral bedoeld om de gateway, de kostenmeting en de evals te bewijzen.
 
 **Bewust NIET in Build 1:**
-- de volledige klim- en cyclo-database (alleen een seed van ±50 beklimmingen in een regio naar keuze)
+- de volledige klim- en cyclo-database (alleen een seed van ±50 beklimmingen in een regio naar keuze en 10 gecureerde evenementen)
+- een trainer-modus in Eddy, widgets en Live Activity
+- WhatsApp voor andere gebruikers dan Gertjan, proactieve WhatsApp-berichten en de koppel-flow W1 (vóór de beta, ADR-012)
 - een parcoursbouwer op de kaart
 - B/C-doelen in combinatie
 - een AI-coach-chat, watch, virtuele omgeving of food coach
@@ -179,10 +190,9 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 Eddy wint niet op prijs: Intervals.icu is gratis (supporter $4/maand), en JOIN, TrainingPeaks en TrainerRoad zitten tussen ±€10 en $20 per maand. Eddy wint op **plan + keuzevrijheid + (later) coach + UX in één app**. De grootste kostenrisico's zijn de AI-coach en de LLM-kost per gebruiker. De escalatieladder en de ai-gateway zijn dus geen technisch detail, maar de kern van de marge. **Voorstel (ADR-005, nog te bevestigen):** de AI-coach-chat blijft buiten Build 1 en wordt Build 2, bovenop een engine die als tools aanroepbaar is.
 
 ## 8. Open productvragen (voor stap 1 en de eerste specs)
-- Keuzemenu: hoeveel opties tonen we standaard (2, 3 of 4)? Is "rust" altijd een optie?
-- Budgetvensters: welke tolerantieband (voorstel voor de doelgroep: 7 d ±20%, 28 d ±12%)? Communiceren we in TSS, of in een eigen, begrijpelijker "punten"-eenheid?
-- Wanneer schakelt Eddy van "keuzemenu" naar een duidelijk advies (bv. in de taper: weinig keuze, veel sturing)?
-- Hoe gaat de app om met renners zonder powermeter? Moet hartslag als volwaardige modus vanaf Build 1 werken?
+- Budgetvensters: welke tolerantieband (voorstel voor de doelgroep: 7 d ±20%, 28 d ±12%)?
+- Wanneer schakelt Eddy van keuze naar een duidelijk advies (bv. in de taper: 1 aanbevolen training + rust, I5)?
+- Hoe gaat de app om met renners zonder powermeter? De HR-modus blijft als weergave (doelen in hartslagzones); moet ze vanaf Build 1 volwaardig werken?
 - Welke regio voor de seed van de klimdatabase (Vlaamse Ardennen? Ardennen? Vogezen? Alpen)?
 - Het businessmodel: freemium? Welk deel is gratis? Dat bepaalt het kostenplafond per gebruiker.
 
@@ -194,14 +204,16 @@ Elke slice werkt van scherm tot data en is apart te testen. Spec in `docs/specs/
 - **S0** Merk en design-richting: 3 stijlrichtingen als Next.js-pagina's met preview-URL's (Vandaag + Score/insights), keuze, de gekozen richting naar Figma voor G1, design system v0 met tokens in `docs/design-system.md` + kerncomponenten, woordenlijst definitief. Zie `eddy-merk` → `references/design.md` §4.
 - **S1** Profiel en FIT-upload → ritdetail met NP/IF/TSS
 - **S2** Strava + Garmin (Terra)-import + fitness-grafiek (CTL/ATL/TSB) + **trainingsbasis-score**; Intervals.icu optioneel. Met de herkomst-firewall (ADR-009): `source` + `derived_from_strava` op elke rij, dedup Garmin vóór Strava. Te groot voor één slice: de S2-spec stelt een splitsing voor (bv. S2a import + firewall + dedup, S2b fitness-grafiek + trainingsbasis-score). Verplichte tests: de gateway weigert een payload met Strava-afgeleide data; dedup verkiest Garmin; de ML-export sluit Strava-afgeleide rijen uit.
-- **S3** Power curve + eFTP + zones + **prestatie-score** + **3 insight-kaarten**
-- **S4** GPX-doel → klimdetectie + doelprofiel + paceplan
-- **S5** **Budget-engine:** ambitieprofielen + haalbaarheidscheck + CTL-traject + budgetvensters (volume + samenstelling) + workoutbibliotheek
-- **S6** **Weekplan-moment (weekskelet + proactieve nudges) + vandaag-keuzemenu:** check-in + 2–4 opties met budgeteffect + adapt-regels + inhaalregels + uitleg (niveau 0) + keuze-logging
+- **S3** Power curve + eFTP + zones + **prestatie-score** + Voortgang (conditiescore, fitness-grafiek, 3 regels toegepast op je doel; zonder doel tot S4a: zonder doellijn en met 3 algemene regels)
+- **S4a** **Evenementen + GPX-doel + klimdetectie + doelscore:** de 10 gecureerde evenementen (datum, afstanden, GPX, bronlink; data verifiëren bij de organisator) + eigen GPX + klimdetectie + doelprofiel + doelscore (kader §12bis, met een ruwe duurschatting) (ADR-010, ADR-011)
+- **S4b** **Paceplan** per doel (kader §7); daarna gebruikt de doelscore de duur uit het paceplan
+- **S5** **Budget-engine:** 3 ambitieprofielen × 5 segmenten + ramp per segment + haalbaarheidscheck met gedeeltelijke compensatie + CTL-traject + budgetvensters (volume + samenstelling) + workoutbibliotheek (10–120 min, minimumduur per type) + de kanaal-onafhankelijke engine-API (`get_today`, `select_workout`, `deliver_workout`; ADR-012). Zonder doel of zonder doelduur (S4a komt later) slaat de haalbaarheidscheck het duurvermogen-punt over en is er geen doelscore.
+- **S6** **Weekplan-moment (weekskelet + proactieve nudges) + Vandaag:** duurslider + aanbevolen training + alternatieven op dezelfde duur + weekdoel in kasseien + snelle acties + adapt-regels (R1 via "Ziek", R2/R3 via frisheid) + inhaalregels + uitleg (niveau 0) + keuze-logging + **export** (`.zwo`/`.fit` als bestand, de ExportButton). Geen check-in.
+- **S6b** **WhatsApp-mini (alleen Gertjan):** module `channels`, flows W2–W5 op de engine-API, testnummer van de Meta Cloud API, geen sjablonen, geen proactieve berichten; "naar toestel" via de Intervals.icu-API (verhuist van S8), anders `.fit`/`.zwo` als bestand (ADR-012)
 - **S7** Pogingen + FTP-voorstel
-- **S8** Export (.zwo/.fit) + ai-gateway + "leg uit"-LLM-feature + kostendashboard (system map)
+- **S8** ai-gateway + "leg uit"-LLM-feature + kostendashboard (system map, met een kostenlijn "whatsapp"). De export zit sinds ADR-010/012 in S6 (bestand) en S6b (Intervals.icu).
 
-**Volgorde:** S0 → S1 → S2 → S3 → S5 → S6 → S4 → S7 → S8.
+**Volgorde:** S0 → S1 → S2 → S3 → S5 → S6 → S6b → S4a → S4b → S7 → S8.
 
 Na S8 (of eerder, als het nuttig is): Build 1 een paar weken zelf gebruiken, dan de retro (G3) en `git tag build-1`.
 
@@ -224,6 +236,9 @@ Let op: ADR-005 legt de AI-coach-chat in Build 2; deze roadmap zet de coach in B
 - Meerdere A/B/C-doelen gecombineerd
 - AI-coach (dialoog, tools op engine via MCP)
 - Smartwatch-pacing (Garmin Connect IQ / Training API, Apple Watch)
+- Trainer-modus in Eddy (ADR-010)
+- Widgets en Live Activity (vraagt een native app)
+- WhatsApp vóór de beta: koppelen met opt-in (W1), proactieve berichten (W6/W7), Meta-bedrijfsverificatie, sjablonen, DPA (ADR-012)
 - Virtuele trainingsomgeving (Web Bluetooth FTMS → visuals)
 - Food coach (vision)
 - Multi-user, betalingen, GDPR

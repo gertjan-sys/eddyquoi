@@ -18,8 +18,8 @@ Given / When / Then met concrete waarden (niet "snel" maar "< 2 s"; niet "correc
 | AC | Type | Testdata | Verwacht | Auto? |
 |---|---|---|---|---|
 | AC1 | golden | tests/golden/ride_01.fit | NP 231 W ±2% | ja |
-| AC2 | scenario | SC-03 (slechte check-in) | sleutelsessie niet in menu | ja |
-| AC5 | handmatig | preview-URL op gsm | keuzemenu leesbaar met 1 duim | nee |
+| AC2 | scenario | SC-05 (ziek via snelle actie) | alleen Herstel en Rust in het menu | ja |
+| AC5 | handmatig | preview-URL op gsm | Vandaag leesbaar met 1 duim | nee |
 Regressie: welke bestaande tests moeten groen blijven.
 
 ## Succes

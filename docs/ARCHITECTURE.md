@@ -18,18 +18,19 @@
 ## 2. Module-overzicht (Build 1)
 
 ```
-                       ┌──────────────────────── web (Next.js PWA) ────────────────────────┐
-                       │  Vandaag · Plan · Doelen · Analyse · Profiel · System map          │
-                       └───────────────────────────────┬────────────────────────────────────┘
-                                                       │ REST/JSON
+   ┌──────────────────────── web (Next.js PWA) ────────────────────────┐   ┌── WhatsApp (Meta Cloud API) ──┐
+   │  Vandaag · Plan · Doelen · Analyse · Profiel · System map          │   │  webhook in · berichten uit    │
+   └───────────────────────────────┬────────────────────────────────────┘   └───────────────┬────────────────┘
+                                   │ REST/JSON (engine-API, §2bis)                          │ channels (adapter)
 ┌──────────────────────────────────── api (FastAPI) ───┴────────────────────────────────────┐
 │ auth (Supabase) · endpoints · orkestratie van use-cases                                    │
 ├───────────┬───────────┬───────────┬───────────┬───────────┬───────────┬──────────────────┤
 │  ingest   │  metrics  │  planner  │   adapt   │  routes   │   goals   │   ai-gateway     │
 │ FIT, GPX, │ NP/TSS,   │ periodi-  │ dagelijkse│ GPX, klim-│ A/B/C,    │ model-aliassen,  │
 │ Strava,   │ CTL/ATL,  │ sering,   │ regels,   │ detectie, │ demand    │ budget, cache,   │
-│ Terra,    │ PD-curve, │ workout-  │ check-in, │ pacing-   │ profile,  │ logging, evals   │
-│ Intervals │ eFTP/CP   │ bibliotheek│ readiness│ model     │ taper     │                  │
+│ Terra,    │ PD-curve, │ workout-  │ snelle    │ pacing-   │ profile,  │ logging, evals   │
+│ Intervals │ eFTP/CP   │ bibliotheek│ acties,  │ model     │ taper,    │                  │
+│           │           │           │ frisheid  │           │ doelscore │                  │
 ├───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴──────────────────┤
 │ events (outbox-tabel) · jobs (achtergrondverwerking) · storage (FIT-bestanden)            │
 └──────────────────────────────── Postgres (+PostGIS) via Supabase ──────────────────────────┘
@@ -44,12 +45,30 @@
   - de events (in/uit)
   - de eigenaar-subagent
 
+## 2bis. Kanaal-onafhankelijke engine-API + module `channels` (ADR-012)
+De engine (planner, adapt, goals) is bereikbaar via één API die **elk kanaal** gebruikt: de app (web) én WhatsApp. Een kanaal bevat geen trainingslogica; het vertaalt alleen in- en uitvoer.
+
+**Engine-API (minstens; getypeerde input/output, in `api`):**
+| Functie | Input | Output | Gebruikt door |
+|---|---|---|---|
+| `get_today(date, duration_min)` | datum + gekozen duur (10–120, of tot 360 via "Langer…") | `recommended` (training + profiel + waarom), `alternatives` (op dezelfde duur, max 4 + Rust), `week_goal_effect` (kasseien, % van het weekdoel, openstaande sleutelsessies) | Vandaag (app), W2/W3/W4 (WhatsApp) |
+| `select_workout(workout_id)` | gekozen training | bevestiging + nieuwe weekstand; logt de keuze (dataset voor het voorkeursmodel, kader §5bis) | app, W2/W4 |
+| `deliver_workout(workout_id, target)` | `target`: `intervals` \| `file` | `intervals`: de training staat in de Intervals.icu-kalender (Intervals synct naar Garmin/Zwift); `file`: een `.fit`/`.zwo`-bestand | ExportButton (app), W5 |
+
+**Module `channels`:**
+- `channels/whatsapp`: een adapter op de Meta Cloud API. **Webhook in** (bericht of knop van de gebruiker → intentie: "training", een getal als duur, "ziek") → engine-API → **berichten uit** (tekst, max 3 antwoordknoppen, lijsten van max 10 rijen, een afbeelding van het workoutprofiel).
+- **Deterministisch:** knoppen, lijsten en vaste woorden; geen LLM (niveau 0). Een vrije-tekst-coach is ADR-005 (Build 2+).
+- Schrijft events (`channel.message_in`, `channel.message_out`) en telt de berichten per maand voor het kostendashboard (kostenlijn "whatsapp").
+- Importeert alleen `api` (de engine-API), nooit de interne code van `planner`, `adapt` of `goals`.
+- **Strava-firewall (ADR-009) geldt voor alles wat een kanaal verlaat:** Strava-afgeleide data gaat alleen naar de eigenaar, en nooit via een LLM. Elke uitgaande payload draagt de herkomstvlag; een test bewijst dat een kanaal geen Strava-afgeleide data naar een andere ontvanger stuurt.
+- **Build 1 (S6b):** alleen W2–W5, één testnummer, alleen Gertjan als ontvanger, geen sjablonen, geen proactieve berichten. De rest vóór de beta (ADR-012).
+
 ## 3. AI-strategie: de escalatieladder ("agents onder ML-modellen")
 
 | Niveau | Wat | Voorbeelden in Eddy | Kost per call | Aandeel van de requests (doel) |
 |---|---|---|---|---|
 | **0: Deterministisch** | Formules, regels, optimalisatie | TSS/CTL, zones, klimdetectie, planopbouw, adaptatieregels, pacing-fysica, export | ~0 | > 95% |
-| **1: Klassieke ML** | Kleine modellen (scikit-learn/LightGBM), lokaal getraind | Readiness-voorspelling (check-in, HRV, belasting), kans op het overslaan van een sessie, FTP-trend, klim-matching | ~0 (CPU) | ~3–4% |
+| **1: Klassieke ML** | Kleine modellen (scikit-learn/LightGBM), lokaal getraind | Readiness-voorspelling (HRV, rusthartslag, belasting; geen check-in, ADR-010), kans op het overslaan van een sessie, FTP-trend, klim-matching | ~0 (CPU) | ~3–4% |
 | **2: Klein LLM** | Goedkoop open-weights model via een API, of later self-hosted | Uitleg ("waarom is je plan veranderd"), intentie in de chat, gestructureerde extractie (cyclo-pagina → JSON) | heel laag | ~1% |
 | **3: Groot LLM** | Frontier-model (bv. Claude) | Offline: het reviewen van regelsets, batch-research voor klim- en cyclo-data, de evals jureren, moeilijke coachvragen | hoger | < 0,1%, vaak batch/offline |
 
@@ -119,7 +138,8 @@
 | **⚠ Garmin-data via Intervals.icu** | Ritten van een Garmin-toestel komen nu vaak via Intervals.icu binnen | Intervals.icu meldde op 9 okt 2026 dat Garmins voorwaarden wijzigden en dat Garmin-data via hun API waarschijnlijk binnenkort geblokkeerd wordt. **Gevolg: FIT-upload is de ruggengraat, niet de Intervals-koppeling.** Zie `docs/research/02_data_en_integraties.md`. |
 | **Strava API** (eigen app) | Activiteiten importeren, vanaf S2; **nooit voor AI/ML** | Standard-tier met ontwikkelaarsabonnement, max 10 atleten tot de Strava-review. De voorwaarden verbieden Strava-data direct of indirect te gebruiken voor AI/ML en ze aan anderen te tonen. Daarom de **herkomst-firewall** (§4, ADR-009): elke rij draagt `source` + `derived_from_strava`, de gateway weigert zulke data, ML-sets sluiten ze uit, alleen de eigenaar ziet ze. |
 | **OpenStreetMap + open DEM** (bv. Copernicus/SRTM) | Wegennet en hoogte voor klimdetectie | Let op de ODbL-licentie (bronvermelding, share-alike voor afgeleide databases): ADR nodig. |
-| **Cyclo-kalenders** | Evenementen | Alleen bronnen waar de voorwaarden het toelaten. Respecteer robots.txt. Bewaar de bron-URL. Liefst partnerships of handmatige curatie in het begin. |
+| **WhatsApp (Meta Cloud API)** | Kanaal voor W2–W5 in S6b, de rest vóór de beta (ADR-012) | Testnummer, alleen Gertjan in Build 1. Antwoorden op berichten van de gebruiker zijn sinds 01/10/2026 betalend per bericht, 1.000 gratis per nummer per maand (dogfood €0; indicatief ± $0,02 per bericht in België). Gezondheidsdata via Meta → privacy en DPA vóór de beta. Algemene AI-chatbots zijn sinds 15/01/2026 verboden in de voorwaarden; bedrijfsspecifieke bots niet (opnieuw checken vóór de beta, geen juridisch advies). |
+| **Cyclo-kalenders** | Evenementen | **Build 1:** 10 handmatig gecureerde evenementen met een bronlink per evenement, geen scraping (ADR-010). Later: alleen bronnen waar de voorwaarden het toelaten. Respecteer robots.txt. Bewaar de bron-URL. Liefst partnerships of handmatige curatie in het begin. |
 | **Figma (MCP)** | Designs maken (write to canvas) en lezen in Claude Code | Via de Figma-plugin in het claude.ai-account (laadt in cloudsessies; MCP-verkeer loopt via Anthropic, geen netwerk-allowlist nodig). Lokaal via `.claude/settings.json`. Write to canvas is bèta: nu gratis, later betalend per gebruik. |
 
 **Klim-database zonder scrapen (aanbevolen route):**
@@ -159,7 +179,7 @@ eddyquoi/
 │   └── plans/                 # één bouwplan per slice
 ├── backend/                   # ontstaat bij de eerste backend-slice
 │   ├── eddy/
-│   │   ├── ingest/  metrics/  planner/  adapt/  routes/  goals/  ai_gateway/  events/
+│   │   ├── ingest/  metrics/  planner/  adapt/  routes/  goals/  ai_gateway/  events/  channels/
 │   │   └── api/
 │   └── tests/  (golden/ met referentie-FIT's en verwachte waarden)
 ├── web/                       # Next.js, ontstaat bij de eerste UI-slice
@@ -182,7 +202,8 @@ eddyquoi/
 - `route_climb`: route_id, climb_id, km_start
 - `plan` / `planned_workout`: datum, workout_id, doel-TSS, fase, status (gepland/gedaan/aangepast/gemist), reden
 - `workout`: structuur (json: stappen met duur en % FTP), tags (vo2, sweetspot, …), poging (nullable)
-- `checkin`: datum, slaap, benen, stress, opmerking
+- `quick_action`: type (ziek, weer_beter, drukke_week, vakantie), start, einde (vervangt `checkin`, die vervalt met ADR-010)
+- `commute_setting`: thuis- en werklocatie, match-straal (woon-werk achteraf herkennen, ADR-010)
 - `event`: id, type, payload, created_at, verwerkt
 - `ai_call`: alias, model, tokens, kost, feature, cache_hit, latency
 
@@ -220,6 +241,7 @@ eddyquoi/
 | **Vercel** | Frontend + **preview-URL per PR** (ook voor de 3 S0-richtingen) | Vanaf S0 | Gratis tier |
 | **Backend-host** (Fly.io/Railway/Render of kleine VPS) | De FastAPI-backend | Vanaf de eerste backend-slice | ~€0–10/maand |
 | **LLM-provider (open-weights) + LiteLLM** | Pas vanaf S8 (ai-gateway) | S8 | Cents per maand in Build 1 |
+| **Meta Cloud API** (WhatsApp) | Kanaal `channels/whatsapp` (ADR-012) | S6b (testnummer), beta | €0 voor dogfood (1.000 gratis antwoorden/maand); daarna ± $0,02 per bericht in België, indicatief |
 | **Ollama** (optioneel, lokaal) | Gratis lokaal testen met een klein model | Optioneel | Gratis |
 
 **Later (bewust nog niet):** PostHog en Sentry (bij een beta), Garmin Connect Developer Program rechtstreeks (Build 3–4), Apple Health en WHOOP via Terra (na G3), weer-API (nudge "regen zaterdag"), domein + merkcheck "Eddy" + betaalprovider (vóór publiek gebruik).
