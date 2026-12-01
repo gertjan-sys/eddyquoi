@@ -1,9 +1,9 @@
 # CLAUDE.md: Eddy AI
 
 ## Project
-Eddy is een AI-first, goedkope en modulaire trainingsapp voor wielertoeristen: adaptieve training (zoals JOIN) plus diepe prestatie-analyse (zoals Intervals.icu), in één journey: doel → paceplan → trainingsbudget (ETM) → dagelijks keuzemenu → analyse → plan past zich aan.
+Eddy is een AI-first, goedkope en modulaire trainingsapp voor wielertoeristen: adaptieve training (zoals JOIN) plus diepe prestatie-analyse (zoals Intervals.icu), in één journey: doel → paceplan → trainingsbudget (ETM, in de UI het weekdoel) → vandaag: kies je duur, krijg je training → export naar je toestel → analyse → plan past zich aan.
 
-**Doelgroep:** de drukke, gedreven renner. Midweek hometrainer (45–75 min) en/of woon-werk, in het weekend één lange rit (≤ 70 km). Keuze, niet streng, wel proactief planadvies.
+**Doelgroep:** de drukke, gedreven renner. Midweek korte trainingen (typisch 45–75 min, vaak op de hometrainer) en/of woon-werk, in het weekend één lange rit (≤ 70 km). Keuze, niet streng, wel proactief planadvies. Tijd is variabele 1; trainingen zijn locatie-agnostisch en **export is first-class** (Zwift, Garmin/Wahoo, via Intervals.icu naar het toestel) (ADR-010).
 
 **Productowner:** Gertjan, ervaren PM, nieuw in code. Praat Nederlands met hem. Leg technische keuzes kort uit en geef bij elke keuze opties met een aanbeveling. Code, commits en identifiers in het Engels.
 
@@ -22,11 +22,11 @@ Eddy is een AI-first, goedkope en modulaire trainingsapp voor wielertoeristen: a
 ## Niet-onderhandelbare principes
 - **Deterministisch eerst.** Escalatieladder: 0 regel/formule → 1 klassieke ML → 2 klein LLM → 3 groot LLM (alleen offline/batch). Het LLM rekent nooit: getallen komen uit engine-functies; LLM-voorstellen die het plan wijzigen gaan langs `adapt.guardrails`.
 - **Eén ai-gateway.** Elke LLM-call loopt via `ai_gateway` (aliassen, budgetten, logging, caching, sjabloon-fallback). Nooit een provider-SDK in een andere module. Elke AI-feature heeft een ADR-regel ("waarom niet niveau 0/1"), een evalset in `evals/<feature>/` en een fallback. Budget overschreden → sjabloon.
-- **Modulaire monoliet.** Modules in `backend/eddy/`: `ingest`, `metrics`, `planner`, `adapt`, `routes`, `goals`, `ai_gateway`, `events`, `api`. Modules importeren alleen elkaars `<module>/api.py`; cross-module effecten via events (outbox-tabel `event`). `metrics`, `planner`, `adapt`, `routes` zijn pure functies met getypeerde input en output (pydantic/dataclasses), zonder DB- of netwerkcode.
-- **Config boven code.** Drempels, ETM-verdeling, budgetvensters en ambitieprofielen in `planner/config.yaml` / `adapt/config.yaml`; modelaliassen in `ai_gateway/config.yaml`.
+- **Modulaire monoliet.** Modules in `backend/eddy/`: `ingest`, `metrics`, `planner`, `adapt`, `routes`, `goals`, `ai_gateway`, `events`, `channels`, `api`. Modules importeren alleen elkaars `<module>/api.py`; cross-module effecten via events (outbox-tabel `event`). Kanalen (`channels`, bv. WhatsApp) bevatten geen trainingslogica: app en kanalen gebruiken dezelfde engine-API (`get_today`, `select_workout`, `deliver_workout`; ADR-012, ARCHITECTURE §2bis). `metrics`, `planner`, `adapt`, `routes` zijn pure functies met getypeerde input en output (pydantic/dataclasses), zonder DB- of netwerkcode.
+- **Config boven code.** Drempels, ETM-verdeling, budgetvensters, ambitieprofielen, segmenten en ramp per segment, minimumduur per type in `planner/config.yaml` / `adapt/config.yaml`; doel-CTL en duurschatting in `goals/config.yaml`; modelaliassen in `ai_gateway/config.yaml`.
 - **Goedkoop by design.** Kostendoel per actieve gebruiker per maand bewaken; geen nieuwe infrastructuur of dependency zonder één regel uitleg in de PR.
 - **Data en veiligheid.** Secrets alleen in `.env` (zie `.env.example`), nooit in code, logs of PR's. Bronnen: FIT-upload (ruggengraat), Strava-API, Garmin via Terra, Intervals.icu-API (optioneel) (ADR-009). OSM-afgeleide data krijgt een ODbL-bronvermelding. Gebruikersdata standaard alleen zichtbaar voor de eigenaar (Supabase RLS).
-- **Strava-firewall.** Strava-afgeleide data bereikt nooit `ai_gateway` of ML-training. Afgedwongen met de herkomstvlag (`source`, `derived_from_strava`) + een guard in de gateway + tests (ADR-009).
+- **Strava-firewall.** Strava-afgeleide data bereikt nooit `ai_gateway` of ML-training, en verlaat een kanaal (`channels`) alleen richting de eigenaar. Afgedwongen met de herkomstvlag (`source`, `derived_from_strava`) + een guard in de gateway + tests (ADR-009).
 - **Build-to-rebuild.** Snel iets werkends, dan leren en bewust herbouwen. Elke build krijgt een git-tag (`build-N`).
 
 ## Werkwijze per slice
