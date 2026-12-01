@@ -2,6 +2,22 @@
 
 > **Formaat:** `## ADR-<nnn>: <titel> (<datum>) · Status: Voorgesteld | Aanvaard`, daarna: Context · Opties A/B/C · Aanbeveling + reden · Gevolgen (kosten/complexiteit/rebuildbaarheid) · Herzien wanneer.
 
+## ADR-014: Het Claude-project mag documenten rechtstreeks in de repo zetten (01/12/2026) · Status: Aanvaard
+Context: tot nu toe leverde het Claude-project elke repo-wijziging als briefing voor Claude Code. Voor documenten (requirements, stijlrichtingen, notities) betekende dat: Gertjan moest bestanden zelf in GitHub plakken of uploaden. Dat is frictie zonder meerwaarde.
+Opties:
+- A: alles via briefings, zoals nu. Veilig, maar Gertjan sleept met bestanden.
+- B: het Claude-project zet documenten zelf op een branch in de repo; Claude Code neemt ze mee in zijn PR.
+- C: het Claude-project schrijft alles zelf, ook code. Botst met de werkwijze per slice (test-first, reviewer, G2).
+Aanbeveling: B (beslist door Gertjan op 01/12/2026).
+Beslissing:
+- Het Claude-project mag **alleen documenten** schrijven: `docs/`, `STATUS.md`, en de skills/`CLAUDE.md` als een briefing dat expliciet vraagt. **Nooit code, nooit config die de app gebruikt, nooit op `main`.**
+- Altijd op een branch `chore/<kort>` (of `docs/<kort>`), met een Conventional Commit (`docs:`). Geen eigen PR nodig als de branch het startpunt is van een Claude Code-PR; anders een PR die Gertjan merget.
+- Werk dat Claude Code moet doen (bouwen, regels in het kader wijzigen met scenario + test, Figma) blijft een **briefing** in een codeblok. De briefing noemt de branch met de inputbestanden.
+- Regelwijzigingen aan `eddy-training` blijven lopen via label + bron + scenario + test (kader §13); het Claude-project zet zo'n wijziging niet stil in de skill.
+Gevolgen: minder handwerk voor Gertjan; het Claude-project heeft schrijfrechten op de repo (alleen via branches). Kosten: €0. Rebuild: met één regel terug te draaien.
+Vervangt deels: de projectinstructie "Jij schrijft niet in de repo" (claude.ai-project, v2). Gertjan past die tekst in het project aan.
+Herzien wanneer: bij de retro (G3) van Build 1.
+
 ## ADR-009: Strava-API + Terra, met een data-herkomst-firewall (28/11/2026) · Status: Aanvaard
 Context: renners willen hun ritten niet handmatig uploaden; Strava en Garmin zijn waar hun data zit. Garmin-data via Intervals.icu wordt waarschijnlijk geblokkeerd en het Garmin Developer Program neemt geen nieuwe aanvragen aan (`docs/research/02_data_en_integraties.md`). De Strava-API-voorwaarden verbieden Strava-data "direct of indirect" te gebruiken voor AI/ML, terwijl Eddy AI-first is.
 Opties:

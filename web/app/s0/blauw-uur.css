@@ -1,0 +1,14 @@
+/* Blauw uur: only tokens. One line, no cards, no icon circles. */
+[data-dir="blauw-uur"] .bu-nav { border-top: var(--t-line-thin) solid var(--t-color-track); }
+[data-dir="blauw-uur"] .nav-mark { display: block; height: var(--t-line-main); width: 24px; }
+[data-dir="blauw-uur"] .nav-mark-on { background: var(--t-color-line); }
+[data-dir="blauw-uur"] .toast { border: var(--t-line-thin) solid var(--t-color-line); background: var(--t-color-bg); border-radius: var(--t-radius-control); text-align: center; }
+.bu-primary { background: transparent; border: var(--t-line-main) solid var(--t-color-primary); }
+.bu-step { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--t-radius-control); border: var(--t-line-thin) solid var(--t-color-text-muted); color: var(--t-color-text); background: transparent; font-size: var(--t-type-title); font-weight: 300; }
+.bu-handle { width: 44px; height: 44px; border-radius: var(--t-radius-control); touch-action: none; cursor: ew-resize; }
+.bu-fill { opacity: 0.35; }
+
+/* Signature: the line draws itself left to right on open (300 ms). Reduced motion: 0 ms, the line is just there. */
+.bu-draw { animation: bu-draw var(--t-motion-signature) var(--t-ease-signature) both; }
+@keyframes bu-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+[data-dir="blauw-uur"] .key-star { color: var(--t-color-z2); }
