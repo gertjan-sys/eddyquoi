@@ -256,6 +256,8 @@ De regels worden in volgorde geëvalueerd. Elke regel geeft een actie plus een *
 | R9 | Taperfase | Geen extra intensiteit toevoegen. Nooit inhalen. | [C] |
 | R10 | Ramp rate boven de limiet | De volgende week afvlakken | [P] |
 
+**R4 versus §11:** R4 verschuift een sleutelsessie nooit naar een dag die 2 intensieve dagen op rij oplevert. Dat is bewust strenger dan de algemene grens van §11 (max 2 op rij): een verschoven sessie mag de week niet zwaarder maken dan gepland. [P] (v2.1: verduidelijking, de regel zelf is ongewijzigd)
+
 **Input zonder check-in** (v2.1, ADR-010): de check-in vervalt. [H]
 - R1 komt uit een expliciete melding van de renner (snelle actie "Ziek").
 - R2 en R3 gebruiken frisheid (TSB) en, als ze er is, optionele wellness-data (slaap, rusthartslag uit Intervals.icu of Terra) **stil**: de engine rekent ermee, de UI toont ze niet.

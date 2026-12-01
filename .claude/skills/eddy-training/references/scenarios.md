@@ -53,7 +53,7 @@ Format (sinds v2.1): **ID · titel** · Given / When / Then · Regel(s) · Label
 - **And** daarna volgt een terugbouw van 2–3 dagen zonder Z3, en pas dan komt de sleutelsessie terug in het menu
 - **And** zolang "Ziek" actief is (zonder "Weer beter"), blijft de intensiteit geblokkeerd, ook na 48 u
 - **And** de copy is zonder schuld ("Beterschap. Je plan pauzeert tot je 'Weer beter' meldt.")
-- Regel: kader §8 R1, §11 · Label: [C] actie · [H] inputbron
+- Regel: kader §8 R1, §11 · Label: [C] geen intensiteit + terugbouw · [H] inputbron, Herstel toegestaan, actief tot "Weer beter"
 
 ## SC-06 · Een categorie onder haar minimumduur verschijnt niet
 *Nieuw in v2.1 (ADR-010).*
@@ -137,7 +137,7 @@ Format (sinds v2.1): **ID · titel** · Given / When / Then · Regel(s) · Label
 *Nieuw in v2.1 (ADR-011).*
 - **Given** doel Brabantse Pijl-cyclo 75 km, ± 900 HM, nog geen paceplan; de renner rijdt op lange ritten gemiddeld 27 km/u; CTL nu 52
 - **When** de verwachte duur geschat wordt
-- **Then** is ze `75 / 27 + 0,5 × 900 / 600` ≈ 3,2 u → doel-CTL 50
+- **Then** is ze `75 / 27 + 0,5 × 900 / 600` ≈ 3,5 u → doel-CTL 50
 - **And** omdat 50 ≤ de huidige CTL 52, toont de app "Je trainingsbasis is al genoeg voor dit doel" en legt ze de focus op specificiteit (korte hellingen, kader §6)
 - **When** later het paceplan (S4b) een duur levert
 - **Then** vervangt die de ruwe schatting
