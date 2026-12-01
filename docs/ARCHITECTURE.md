@@ -202,7 +202,8 @@ eddyquoi/
 - `route_climb`: route_id, climb_id, km_start
 - `plan` / `planned_workout`: datum, workout_id, doel-TSS, fase, status (gepland/gedaan/aangepast/gemist), reden
 - `workout`: structuur (json: stappen met duur en % FTP), tags (vo2, sweetspot, …), poging (nullable)
-- `checkin`: datum, slaap, benen, stress, opmerking
+- `quick_action`: type (ziek, weer_beter, drukke_week, vakantie), start, einde (vervangt `checkin`, die vervalt met ADR-010)
+- `commute_setting`: thuis- en werklocatie, match-straal (woon-werk achteraf herkennen, ADR-010)
 - `event`: id, type, payload, created_at, verwerkt
 - `ai_call`: alias, model, tokens, kost, feature, cache_hit, latency
 

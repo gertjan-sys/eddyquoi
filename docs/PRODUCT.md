@@ -25,7 +25,7 @@ Eddy ontzorgt de wielertoerist van "ik wil die cyclo/berg rijden" tot "ik sta er
 2. **Niet te streng:** brede toleranties. Een week met minder is normaal en wordt opgevangen.
 3. **Proactief planadvies:** Eddy denkt vooruit over de week en geeft tijdig een concreet voorstel (zie §3.1, "Weekritme & proactief advies").
 4. **Export is first-class:** trainingen zijn locatie-agnostisch en schalen van 10 tot 120 min; je stuurt ze naar Zwift, Garmin/Wahoo of via Intervals.icu rechtstreeks naar je toestel (ADR-010).
-5. **Woon-werk telt mee:** automatisch herkend als rustig volume, zonder extra moeite.
+5. **Woon-werk telt mee:** achteraf herkend en geteld volgens de werkelijke intensiteit, zonder extra moeite (ADR-010).
 6. **De lange rit is de "anker-sessie"** van de week, met een duidelijke opdracht (bv. "65 km, de laatste 2 klimmetjes op tempo, oefen je voeding").
 
 **Eerste gebruiker = jijzelf** (dogfooding). Build 1 hoeft maar voor één echte renner goed te werken. Daarnaast voeren we in stap 1 (Ontdekken) 5 korte gesprekken met renners uit de doelgroep.
@@ -204,14 +204,14 @@ Elke slice werkt van scherm tot data en is apart te testen. Spec in `docs/specs/
 - **S0** Merk en design-richting: 3 stijlrichtingen als Next.js-pagina's met preview-URL's (Vandaag + Score/insights), keuze, de gekozen richting naar Figma voor G1, design system v0 met tokens in `docs/design-system.md` + kerncomponenten, woordenlijst definitief. Zie `eddy-merk` → `references/design.md` §4.
 - **S1** Profiel en FIT-upload → ritdetail met NP/IF/TSS
 - **S2** Strava + Garmin (Terra)-import + fitness-grafiek (CTL/ATL/TSB) + **trainingsbasis-score**; Intervals.icu optioneel. Met de herkomst-firewall (ADR-009): `source` + `derived_from_strava` op elke rij, dedup Garmin vóór Strava. Te groot voor één slice: de S2-spec stelt een splitsing voor (bv. S2a import + firewall + dedup, S2b fitness-grafiek + trainingsbasis-score). Verplichte tests: de gateway weigert een payload met Strava-afgeleide data; dedup verkiest Garmin; de ML-export sluit Strava-afgeleide rijen uit.
-- **S3** Power curve + eFTP + zones + **prestatie-score** + **3 insight-kaarten**
+- **S3** Power curve + eFTP + zones + **prestatie-score** + Voortgang (conditiescore, fitness-grafiek, 3 regels toegepast op je doel)
 - **S4a** **Evenementen + GPX-doel + klimdetectie + doelscore:** de 10 gecureerde evenementen (datum, afstanden, GPX, bronlink; data verifiëren bij de organisator) + eigen GPX + klimdetectie + doelprofiel + doelscore (kader §12bis, met een ruwe duurschatting) (ADR-010, ADR-011)
 - **S4b** **Paceplan** per doel (kader §7); daarna gebruikt de doelscore de duur uit het paceplan
-- **S5** **Budget-engine:** 3 ambitieprofielen × 5 segmenten + ramp per segment + haalbaarheidscheck met gedeeltelijke compensatie + CTL-traject + budgetvensters (volume + samenstelling) + workoutbibliotheek (10–120 min, minimumduur per type) + de kanaal-onafhankelijke engine-API (`get_today`, `select_workout`, `deliver_workout`; ADR-012)
-- **S6** **Weekplan-moment (weekskelet + proactieve nudges) + Vandaag:** duurslider + aanbevolen training + alternatieven op dezelfde duur + weekdoel in kasseien + snelle acties + adapt-regels (R1 via "Ziek", R2/R3 via frisheid) + inhaalregels + uitleg (niveau 0) + keuze-logging. Geen check-in.
+- **S5** **Budget-engine:** 3 ambitieprofielen × 5 segmenten + ramp per segment + haalbaarheidscheck met gedeeltelijke compensatie + CTL-traject + budgetvensters (volume + samenstelling) + workoutbibliotheek (10–120 min, minimumduur per type) + de kanaal-onafhankelijke engine-API (`get_today`, `select_workout`, `deliver_workout`; ADR-012). Zonder doel of zonder doelduur (S4a komt later) slaat de haalbaarheidscheck het duurvermogen-punt over en is er geen doelscore.
+- **S6** **Weekplan-moment (weekskelet + proactieve nudges) + Vandaag:** duurslider + aanbevolen training + alternatieven op dezelfde duur + weekdoel in kasseien + snelle acties + adapt-regels (R1 via "Ziek", R2/R3 via frisheid) + inhaalregels + uitleg (niveau 0) + keuze-logging + **export** (`.zwo`/`.fit` als bestand, de ExportButton). Geen check-in.
 - **S6b** **WhatsApp-mini (alleen Gertjan):** module `channels`, flows W2–W5 op de engine-API, testnummer van de Meta Cloud API, geen sjablonen, geen proactieve berichten; "naar toestel" via de Intervals.icu-API (verhuist van S8), anders `.fit`/`.zwo` als bestand (ADR-012)
 - **S7** Pogingen + FTP-voorstel
-- **S8** Export (.zwo/.fit) + ai-gateway + "leg uit"-LLM-feature + kostendashboard (system map, met een kostenlijn "whatsapp")
+- **S8** ai-gateway + "leg uit"-LLM-feature + kostendashboard (system map, met een kostenlijn "whatsapp"). De export zit sinds ADR-010/012 in S6 (bestand) en S6b (Intervals.icu).
 
 **Volgorde:** S0 → S1 → S2 → S3 → S5 → S6 → S6b → S4a → S4b → S7 → S8.
 

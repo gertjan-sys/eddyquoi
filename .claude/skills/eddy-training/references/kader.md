@@ -61,7 +61,8 @@ Eddy gebruikt **één eigen methode**, de **Eddy Training Methodology (ETM)**. Z
 
 **Label:** de ETM als geheel is **[H]**: een eigen, onderbouwde keuze en geen wetenschappelijke consensus. Het onderzoek naar intensiteitsverdelingen is gemengd, en de effecten hangen af van niveau, volume en meetmethode. De ETM-parameters zijn dus configureerbaar en worden getoetst in het dogfooden (de rebuild-lessen in `docs/DECISIONS.md`).
 
-### 3.1 ETM voor de doelgroep: "de drukke renner" (4–7 u/week)
+### 3.1 ETM voor de doelgroep: "de drukke renner" (± 4–8 u/week)
+> In de segmenten van §5ter is de kern-doelgroep Recreant (3–6 u) tot Gedreven (6–10 u). [H] (v2.1, ADR-011; vervangt "4–7 u/week" in deze titel)
 **Typische week** (het weekskelet dat het weekplan-moment voorstelt; alles verschuifbaar):
 
 | Slot | Inhoud | ETM-zone (sessie-doel) | Opmerking | Label |
@@ -165,7 +166,7 @@ Het segment is een interne parameter (nooit getoond). Het zet de defaults voor u
 | **Gevorderd** | 10–15 | 70–100 | 5–8 sessies, 2–3 stevig | [H] |
 | **Atleet** | 15–25 | > 100 | 7–12 sessies, 3 stevig, dubbele dagen | [H] |
 
-- **Bepaling:** uit de historiek (gemiddelde uren/week en CTL over de laatste 12 weken). Wijzen uren en CTL naar een ander segment, dan geldt het **lagere** segment (veiligheid gaat voor ambitie). [H]
+- **Bepaling:** uit de historiek (gemiddelde uren/week en CTL over de laatste 12 weken; uren 6 = de ondergrens van Gedreven, de ondergrens hoort bij het hogere segment). Wijzen uren en CTL naar een ander segment, dan geldt het **lagere** segment (veiligheid gaat voor ambitie). [H]
 - **Zonder historiek:** één vraag in Afstemmen, "Hoeveel train je nu gemiddeld per week?", met 5 knoppen (één per segment). [H]
 
 ### Ramp rate per segment × ambitie (CTL/week)
@@ -183,7 +184,7 @@ Parameters in `planner/config.yaml: ramp_by_segment`. Het CTL-traject plant op d
 - Steady state: CTL ≈ de gemiddelde dagelijkse TSS, dus weekpunten ≈ 7 × CTL. [C] (rekenkundig gevolg van de CTL-definitie in §1)
 - Om CTL met x per week te laten stijgen, moet je gemiddeld 6·x TSS per dag bóven je huidige CTL zitten (42 d / 7 d = 6). [C] (idem)
 - TSS per uur = 100 × IF² (uit de TSS-formule in §1). [C] Bij een gemiddelde IF van ± 0,72 voor de ETM-mix van een drukke renner is dat ± 52 per uur. [H] (de gemiddelde IF)
-- Gevolg: ramp 4 vraagt ± 485 punten/week ≈ 9,3 u; ramp 2 vraagt ± 400 punten/week ≈ 7,7 u. Ramp 4 past dus niet bij de 4–7 u van de doelgroep. [H] (de conclusie hangt aan de gemiddelde IF)
+- Gevolg: ramp 4 vraagt ± 485 punten/week ≈ 9,3 u; ramp 2 vraagt ± 400 punten/week ≈ 7,7 u. Ramp 4 vraagt dus meer dan een Recreant (3–6 u) of de onderkant van Gedreven (6–10 u) heeft; ramp 2 past bij Gedreven. [H] (de conclusie hangt aan de gemiddelde IF)
 
 ### Haalbaarheidscheck en gedeeltelijke compensatie
 1. **Benodigde uren** = benodigde weekpunten / (100 × IF_basis²), met IF_basis uit `planner/config.yaml: feasibility.base_if` (default 0,72). [H] (v2.1, ADR-011; vervangt "benodigde uren ≈ f(doel-CTL, intensiteitsverdeling)")
@@ -193,10 +194,11 @@ Parameters in `planner/config.yaml: ramp_by_segment`. Het CTL-traject plant op d
    - de Z3-tijd ≤ ± 10% van de wekelijkse tijd (§3, §11)
    - de gemiddelde IF van de week ≤ `feasibility.max_week_if` (default 0,80)
    - de compensatie dekt nooit meer dan `feasibility.max_compensation_share` (default 50%) van het tekort aan punten
+   - volgorde: eerst langere Z2-blokken in de geplande sessies, pas daarna een extra sleutelsessie
 4. **Uitkomst** (de badge op Afstemmen en de feedback op het Weekplan): [H]
    - **haalbaar:** geen tekort
-   - **krap:** het tekort is volledig gecompenseerd binnen de grenzen ("We leggen iets meer intensiteit in je sessies.")
-   - **niet haalbaar:** er blijft een restgat. De app toont 2–3 alternatieven (een andere ambitie, een latere datum, het doel als B) en "toch zo". Nooit verwijtend.
+   - **krap:** er is een tekort, maar het **restgat na compensatie** is ≤ `feasibility.tight_gap_share` (default 10%) van de benodigde weekpunten ("We leggen iets meer intensiteit in je sessies.")
+   - **niet haalbaar:** het restgat na compensatie is groter dan dat. De app toont 2–3 alternatieven (een andere ambitie, een latere datum, het doel als B) en "toch zo". Nooit verwijtend.
 5. **Duurvermogen valt niet te compenseren.** Intensiteit levert meer punten per uur, maar niet het vermogen om een lange rit uit te rijden. Is de verwachte duur van het doel (§12bis) langer dan de langste rit van de laatste 6 weken, dan noemt de check dat apart en eerlijk, ook als de punten "haalbaar" zijn, met het advies uit §3.1 (langere ritten in de specialiteitsfase, de lange rit zwaarder maken). [P] voor het advies (§3.1) · [H] voor de regel (v2.1, ADR-011)
 6. Uren en sessies worden getoond naast wat de renner nu doet ("± 7 u/week, 2 stevige sessies · jij reed de laatste 12 weken ± 5 u/week"). [H] (v2.1, ADR-011)
 
@@ -243,9 +245,9 @@ De regels worden in volgorde geëvalueerd. Elke regel geeft een actie plus een *
 
 | # | Conditie | Actie | Label |
 |---|---|---|---|
-| R1 | Snelle actie **"Ziek"** (app, scherm Snelle acties; vanaf de beta ook het WhatsApp-woord "ziek") | Alle intensiteit eruit: het menu toont alleen Herstel en Rust, **minstens 48 u** vanaf de melding (§11) en zolang "Ziek" actief is. "Ziek" blijft actief tot de renner "Weer beter" meldt. Bij herstart: een terugbouw van 2–3 dagen. | [C] voor de actie · [H] voor de inputbron (v2.1, ADR-010; vervangt "check-in 'ziek' / koorts" en "rust tot een nieuwe check-in") |
-| R2 | TSB < −30 (`adapt/config.yaml: r2_tsb_threshold`) | Sleutelsessie → Z2/herstel: ze verschijnt niet in het menu. Het volume daalt met 30–50%. Herstel staat bovenaan de alternatieven. | [P] voor de actie · [H] voor het schrappen van "of 2 slechte check-ins op rij" (v2.1, ADR-010) |
-| R3 | TSB tussen −30 en `adapt/config.yaml: r3_tsb_threshold` (default −20) | De sleutelsessie is niet de aanbevolen training: uitstellen met 1 dag als de week dat toelaat, anders downgraden (bv. VO2 → tempo). Ze blijft wel kiesbaar in de alternatieven; de renner kiest zelf. | [P] voor de actie · [H] voor de TSB-drempel als input (v2.1, ADR-010; vervangt "slechte check-in (benen/slaap ≤ 2/5)") |
+| R1 | Snelle actie **"Ziek"** (app, scherm Snelle acties; vanaf de beta ook het WhatsApp-woord "ziek") | Alle intensiteit eruit: het menu toont alleen Herstel en Rust, **minstens 48 u** vanaf de melding (§11) en zolang "Ziek" actief is. "Ziek" blijft actief tot de renner "Weer beter" meldt. Bij herstart: een terugbouw van 2–3 dagen. | [C] voor "geen intensiteit" en de terugbouw · [H] voor de inputbron, "Herstel toegestaan" en "actief tot 'Weer beter'" (v2.1, ADR-010; vervangt "check-in 'ziek' / koorts" en "rust tot een nieuwe check-in") |
+| R2 | TSB < −30 (strikt; `adapt/config.yaml: r2_tsb_threshold`) | Sleutelsessie → Z2/herstel: ze verschijnt niet in het menu. Het volume daalt met 30–50%. Herstel staat bovenaan de alternatieven. | [P] voor de actie · [H] voor het schrappen van "of 2 slechte check-ins op rij" (v2.1, ADR-010) |
+| R3 | −30 ≤ TSB < `adapt/config.yaml: r3_tsb_threshold` (default −20) | De sleutelsessie is niet de aanbevolen training: uitstellen met 1 dag als de week dat toelaat, anders downgraden (bv. VO2 → tempo). Ze blijft wel kiesbaar in de alternatieven; de renner kiest zelf. | [P] voor de actie · [H] voor de TSB-drempel als input (v2.1, ADR-010; vervangt "slechte check-in (benen/slaap ≤ 2/5)") |
 | R4 | Gemiste sessie (geen sessie of < 50% van de doel-TSS) | Is het een key-workout, dan verschuiven naar de eerstvolgende geschikte dag, max 1× per week, zonder 2 intensieve dagen op rij. Een duurrit niet inhalen, gewoon laten vallen. | [P] |
 | R5 | Rit korter of lichter dan gepland (50–90%) | Markeren als "deels". Geen compensatie. Monitor de weekverdeling. | [P] |
 | R6 | Rit zwaarder dan gepland (> 120% doel-TSS) | De volgende dag lichter als de TSB onder de drempel zakt | [P] |

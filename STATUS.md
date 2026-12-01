@@ -27,6 +27,12 @@
   - de TSB-drempel voor R3 (−20) nu de check-in wegvalt (kader §8)
   - de minimumduur per workouttype (kader §10)
   - de herkenning en indeling van woon-werkritten (300 m, IF-grenzen) (kader §3.1)
+  - R1 "Ziek": Herstel toegestaan en "actief tot 'Weer beter'" (kader §8)
+  - boven 120 min alleen Duur en Lange rit; een dag met twee trainingen telt als één dag (kader §10, §11)
+  - "het lagere segment wint" en "het CTL-traject plant op de ondergrens van de ramp" (kader §5ter)
+  - de volgorde van de compensatie (eerst langere Z2-blokken, dan een extra sleutelsessie) en de grens "krap" = restgat ≤ 10% (kader §5ter)
+  - doel-CTL 70 ook bij "≥ 2 beklimmingen > 45 min" (kader §12bis)
+  - de default-ambitie zonder doel (Onderhouden) of met doel (Beter worden) (kader §5ter)
 - **Evenementenlijst:** de 10 evenementen (requirements §2.1) zijn beslist; data, afstanden en GPX's verifiëren bij de organisator in S4a, met de licentie per GPX.
 - ETM tellen in **sessies of in tijd**? Voorstel: sessies, met Z3-tijd ≤ ±10%/week als guardrail (`eddy-training`, kader §3). Deelvraag: welke Z3-tijd is veilig voor recreanten met 4–7 u/week?
 - **Stack bevestigen** (ADR-001): Python/FastAPI + Supabase + Next.js, of alles in TypeScript.

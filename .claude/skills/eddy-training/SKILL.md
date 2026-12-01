@@ -55,6 +55,6 @@ Daarnaast:
 9. **Wijzig je een regel:** werk `kader.md`, het scenario en de test samen bij, en noteer het in `docs/DECISIONS.md`.
 
 ## Changelog
-- 2.1 (2026-12-01): designfeedback ronde 1 (ADR-010, ADR-011). Kader §3.1 (locatie-agnostisch, export first-class, woon-werk achteraf herkend), §4 (ramp-bovengrens), §5bis (keuzemenu op de gekozen duur, check-in eruit), §5ter (3 ambitieprofielen, 5 segmenten, ramp per segment × ambitie, gedeeltelijke compensatie), §8 (R1 via snelle actie "Ziek", R2/R3 via frisheid zonder ze te tonen), §10 (categorieën, 10–120 min + minimumduur per type), §11 ("Ziek", dubbele dagen, compensatie), nieuw §12bis (doelscore). Scenario's SC-02 t.e.m. SC-08.
+- 2.1 (2026-12-01): designfeedback ronde 1 (ADR-010, ADR-011). Kader §3.1 (locatie-agnostisch, export first-class, woon-werk achteraf herkend), §4 (ramp-bovengrens), §5bis (keuzemenu op de gekozen duur, check-in eruit), §5ter (3 ambitieprofielen, 5 segmenten, ramp per segment × ambitie, gedeeltelijke compensatie), §8 (R1 via snelle actie "Ziek", R2/R3 via frisheid zonder ze te tonen), §10 (categorieën, 10–120 min + minimumduur per type), §11 ("Ziek", dubbele dagen, compensatie), nieuw §12bis (doelscore). Scenario's SC-02 t.e.m. SC-15 (SC-01 bijgewerkt).
 - 2.0 (2026-11-28): vervangt eddy-fysiologie. Het kader zit nu in de skill zelf (`references/kader.md`); dubbele uittreksels verwijderd.
 - 1.0 (2026-11-27): eerste versie als eddy-fysiologie.
