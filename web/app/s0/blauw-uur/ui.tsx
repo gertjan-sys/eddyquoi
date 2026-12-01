@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FitnessChart, Spark } from "../charts";
+import { FitnessChart, PowerCurve, ScoreLine, Spark } from "../charts";
 import {
   BLOCK,
   DURATION,
@@ -86,7 +86,6 @@ function VandaagInner({ initial }: { initial: number }) {
         {!s.isRecommended ? <p className="t-caption text-muted">Jouw keuze in plaats van de aanbevolen training.</p> : null}
         <ProfileLine
           w={w}
-          scaleMin={max}
           onDrag={(m) => {
             set(m);
             if (hint) hintSeen();
@@ -181,18 +180,18 @@ function VandaagInner({ initial }: { initial: number }) {
 }
 
 /** Signature: the profile is one line. It draws itself on open (300 ms) and stretches while you drag its end (the x-axis is the slider). */
-function ProfileLine({ w, minutes, max, scaleMin, onDrag, onDragState }: { w: Workout; minutes: number; max: number; scaleMin: number; onDrag: (m: number) => void; onDragState: (d: boolean) => void }) {
+const FIT = 1.12; // the line ends at ~89% of the width, whatever the duration ("van rand tot rand")
+const MIN_PER_PX = 0.4; // drag gain: a thumb's width of travel ≈ 15 minutes
+
+function ProfileLine({ w, minutes, max, onDrag, onDragState }: { w: Workout; minutes: number; max: number; onDrag: (m: number) => void; onDragState: (d: boolean) => void }) {
   const H = 150;
+  const drag = useRef<{ x: number; m0: number; scale: number } | null>(null);
+  // While dragging, the scale stays put so the line visibly stretches or shrinks; on release it re-fits to the edge.
+  const scaleMin = drag.current ? Math.max(drag.current.scale, minutes * 1.02) : Math.max(minutes * FIT, 20);
   const base = H - 8;
   const y = (pct: number) => base - (Math.min(pct, 125) / 125) * (H - 24);
   const pxPerMin = (VB_W - 14) / scaleMin;
   const { pts, end } = linePoints(w.segments, 0, pxPerMin, y);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const dragging = useRef(false);
-  const toMinutes = (clientX: number) => {
-    const r = svgRef.current!.getBoundingClientRect();
-    return ((clientX - r.left) / r.width) * VB_W / pxPerMin;
-  };
   const onKey = (e: React.KeyboardEvent) => {
     const k = e.key;
     if (k === "ArrowRight" || k === "ArrowUp") onDrag(minutes + DURATION.step);
@@ -205,7 +204,7 @@ function ProfileLine({ w, minutes, max, scaleMin, onDrag, onDragState }: { w: Wo
   let x = 0;
   return (
     <div className="relative mt-4">
-      <svg ref={svgRef} viewBox={`0 0 ${VB_W} ${H}`} className="block w-full" style={{ height: H }} role="img" aria-label={profileLabel(w)}>
+      <svg viewBox={`0 0 ${VB_W} ${H}`} className="block w-full" style={{ height: H }} role="img" aria-label={profileLabel(w)}>
         <g className="bu-draw">
           {w.segments.map((s, i) => {
             const width = s.min * pxPerMin;
@@ -231,19 +230,19 @@ function ProfileLine({ w, minutes, max, scaleMin, onDrag, onDragState }: { w: Wo
         style={{ left: `calc(${(end / VB_W) * 100}% - 22px)`, top: base - 22 }}
         onKeyDown={onKey}
         onPointerDown={(e) => {
-          dragging.current = true;
+          drag.current = { x: e.clientX, m0: minutes, scale: scaleMin };
           (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
           onDragState(true);
         }}
         onPointerMove={(e) => {
-          if (dragging.current) onDrag(toMinutes(e.clientX));
+          if (drag.current) onDrag(drag.current.m0 + (e.clientX - drag.current.x) * MIN_PER_PX);
         }}
         onPointerUp={() => {
-          dragging.current = false;
+          drag.current = null;
           onDragState(false);
         }}
         onPointerCancel={() => {
-          dragging.current = false;
+          drag.current = null;
           onDragState(false);
         }}
       />
@@ -295,6 +294,7 @@ function WeekGoal({ kasseien }: { kasseien: number }) {
           <line key={v} x1={X(v)} x2={X(v)} y1={6} y2={22} stroke="var(--t-color-text-muted)" strokeWidth="var(--t-line-thin)" />
         ))}
       </svg>
+      <p className="t-caption text-muted">Volle lijn is gereden, stippels zijn vandaag.</p>
       <p className="mt-1 flex items-baseline gap-2">
         <span className="t-number">{WEEK.done}</span>
         <span className="t-body text-muted">
@@ -329,7 +329,7 @@ export function Week() {
       pts.push([x0, base], [x0 + col - 12, base]);
       return;
     }
-    const segs = d.category === "lange-rit" ? buildWorkout("lange-rit", d.minutes).segments : buildWorkout(d.category, d.minutes).segments;
+    const segs = buildWorkout(d.category, d.minutes).segments;
     const scale = 0.35 + (0.65 * dayLoad(d)) / maxLoad; // height follows the day's load
     const total = segs.reduce((s, g) => s + g.min, 0);
     const { pts: p } = linePoints(segs, x0, (col - 12) / total, (pct) => base - (Math.min(pct, 125) / 125) * (H - 14) * scale);
@@ -368,7 +368,8 @@ export function Week() {
             <span className={`flex-1 t-body ${d.category === "rust" ? "text-muted" : ""}`}>
               {d.name} {d.key ? <span className="key-star" aria-label="sleutelsessie">★</span> : null}
             </span>
-            <span className="t-caption text-muted">{d.status === "vandaag" ? "vandaag" : d.status === "gereden" ? "gereden" : d.category === "rust" ? "" : minutesLabel(d.minutes)}</span>
+            <span className="t-caption text-muted">{d.category === "rust" ? "" : minutesLabel(d.minutes)}
+              {d.status === "vandaag" ? ", vandaag" : d.status === "gereden" ? ", gereden" : ""}</span>
           </li>
         ))}
       </ul>
@@ -406,16 +407,20 @@ export function Voortgang() {
       <section className="mt-2" aria-label="Trainingsbasis naar je doel">
         <FitnessChart variant="blauw-uur" height={240} />
       </section>
-      <section className="mt-6 grid grid-cols-2 gap-4" aria-label="Conditiescore">
-        <div>
-          <p className="t-number">{SCORE.performance}</p>
-          <p className="t-caption text-muted">prestatie</p>
-        </div>
-        <div>
-          <p className="t-number">
-            {SCORE.base} <span className="t-body text-muted">→ {SCORE.goalScore}</span>
-          </p>
-          <p className="t-caption text-muted">trainingsbasis → doelscore</p>
+      <section className="mt-4" aria-labelledby="score-h">
+        <h2 id="score-h" className="t-label">Conditiescore</h2>
+        <p className="t-caption text-muted">op je eigen schaal van 0 tot 100</p>
+        <div className="mt-2 grid grid-cols-2 gap-4">
+          <div>
+            <p className="t-number">{SCORE.performance}</p>
+            <p className="t-caption text-muted">prestatie</p>
+            <ScoreLine value={SCORE.performance} fill="var(--t-color-line)" thick={2} />
+          </div>
+          <div>
+            <p className="t-number">{SCORE.base}</p>
+            <p className="t-caption text-muted">basis, doelscore {SCORE.goalScore}</p>
+            <ScoreLine value={SCORE.base} goal={SCORE.goalScore} fill="var(--t-color-line)" mark="var(--t-color-z2)" thick={2} />
+          </div>
         </div>
       </section>
       <p className="mt-3 t-body">
@@ -438,8 +443,8 @@ export function Voortgang() {
         <div>
           <p className="t-label">Vermogenscurve</p>
           <p className="t-caption text-muted">5 s tot 60 min</p>
-          <Spark series={[POWER_CURVE.now, POWER_CURVE.d90, POWER_CURVE.season]} strokeVar={["var(--t-color-line)", "var(--t-color-text-muted)", "var(--t-color-z2)"]} label="Vermogenscurve: nu, 90 dagen geleden en je beste van het seizoen" />
-          <p className="t-caption text-muted">nu, 90 d (gestreept), seizoen</p>
+          <PowerCurve now={POWER_CURVE.now} d90={POWER_CURVE.d90} season={POWER_CURVE.season} labels={POWER_CURVE.labels} stroke="var(--t-color-line)" />
+          <p className="t-caption text-muted">streepjes: 90 dagen geleden</p>
         </div>
       </section>
       <section className="mt-8" aria-labelledby="bu-goal">

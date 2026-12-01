@@ -9,7 +9,11 @@ const require = createRequire(import.meta.url);
 const PORT = 3217;
 const BASE = `http://localhost:${PORT}`;
 const built = existsSync(".next/BUILD_ID");
-const skip = !built && "no build";
+const skip = false;
+
+test("a production build exists (run `npm run build` first)", () => {
+  assert.ok(built, "no .next/BUILD_ID: the E2E tests need `npm run build`");
+});
 let server, browser;
 
 before(async () => {
@@ -40,7 +44,7 @@ const text = async (p) => (await p.locator("main").innerText()).toLowerCase();
 const BANNED = ["gemist", "je moet", "achterstand", "streak", "uitgerust", "binnen", "vrij", "bereik", "trainingspunten", "check-in"];
 const smallTargets = (p) =>
   p.locator("main a, main button, main summary, main [role=slider], nav a").evaluateAll((els) =>
-    els.filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 44).map((e) => e.textContent || e.getAttribute("aria-label")),
+    els.filter((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && (r.height < 44 || r.width < 44); }).map((e) => e.textContent || e.getAttribute("aria-label")),
   );
 
 for (const dir of ["clubmakker", "rugnummer", "blauw-uur"]) {
@@ -58,6 +62,10 @@ for (const dir of ["clubmakker", "rugnummer", "blauw-uur"]) {
     for (const w of BANNED) assert.ok(!new RegExp(`\\b${w}\\b`).test(t), `banned word: ${w}`);
     assert.equal(await p.getByTestId("duration").getAttribute("aria-valuetext"), "60 minuten");
     assert.deepEqual(await smallTargets(p), []);
+    // "kassei" is explained one tap further
+    assert.ok(!t.includes("1 kassei = 1 trainingspunt"));
+    await p.getByRole("button", { name: /kassei/i }).click();
+    assert.match(await p.locator("main").innerText(), /1 kassei = 1 trainingspunt/);
     await p.context().close();
   });
 
@@ -65,12 +73,14 @@ for (const dir of ["clubmakker", "rugnummer", "blauw-uur"]) {
     const p = await open(`/s0/${dir}/vandaag?min=30`);
     for (const a of await p.getByTestId("alternative").all()) assert.match((await a.getAttribute("aria-label")) ?? "", /Kies/);
     assert.match(await p.locator("main").innerText(), /iets anders, 30 min/i);
+    assert.equal(await p.getByTestId("duration").getAttribute("aria-valuetext"), "30 minuten");
+    assert.match(await p.getByTestId("hero").innerText(), /sweetspot/i);
     await p.getByRole("button", { name: "5 minuten korter" }).click();
     await p.getByRole("button", { name: "5 minuten korter" }).click();
     assert.equal(await p.getByTestId("duration").getAttribute("aria-valuetext"), "20 minuten");
     assert.match(await p.getByTestId("hero").innerText(), /past niet in 20 min/i);
     await p.getByTestId("duration").focus();
-    await p.keyboard.press(dir === "clubmakker" ? "ArrowRight" : "ArrowRight");
+    await p.keyboard.press("ArrowRight");
     assert.equal(await p.getByTestId("duration").getAttribute("aria-valuetext"), "25 minuten");
     await p.context().close();
   });
@@ -111,8 +121,13 @@ for (const dir of ["clubmakker", "rugnummer", "blauw-uur"]) {
   test(`${dir}: Voortgang shows goal, training base 45 → 60, freshness chart and evaluation`, { skip }, async () => {
     const p = await open(`/s0/${dir}/voortgang`);
     const t = await text(p);
-    for (const w of ["ronde van vlaanderen-cyclo", "25", "45", "doel 60", "trainingsbasis (ctl)", "vermoeidheid (atl)", "frisheid (tsb)", "hoe evalueren we je conditie?", "248 w"]) assert.ok(t.includes(w), w);
+    for (const w of ["ronde van vlaanderen-cyclo", "za 3 april", "45", "doel 60", "conditiescore", "prestatie", "doelscore 95", "trainingsbasis (ctl)", "vermoeidheid (atl)", "frisheid (tsb)", "hoe evalueren we je conditie?", "248 w", "vermogenscurve", "langste rit 3u10", "oude kwaremont", "frisheid op 3 april"]) assert.ok(t.includes(w), w);
+    assert.match(t, /25\s+(dagen|nog)|nog 25 dagen/, "25 days to go");
     assert.ok(!t.includes("+6%"), "no +6% cards");
+    assert.equal(await p.getByTestId("fresh-band").count(), 1, "freshness band on the goal day");
+    assert.equal(await p.getByTestId("goal-mark").count(), 1, "goal score as a line");
+    for (const w of BANNED) assert.ok(!new RegExp(`\\b${w}\\b`).test(t), `banned word: ${w}`);
+    assert.deepEqual(await smallTargets(p), []);
     await p.context().close();
   });
 
@@ -137,6 +152,9 @@ test("clubmakker: palette page shows B-original next to the adjusted palette", {
   const p = await open(`/s0/clubmakker/palet`);
   const sig = await p.locator('[data-palette="compare"]').evaluate((e) => getComputedStyle(e).getPropertyValue("--t-color-signature").trim());
   assert.equal(sig.toUpperCase(), "#B8400D");
+  const own = await p.locator('[data-dir="clubmakker"]').first().evaluate((e) => getComputedStyle(e).getPropertyValue("--t-color-signature").trim());
+  assert.equal(own.toUpperCase(), "#E4570A");
+  assert.deepEqual(await smallTargets(p), []);
   assert.match(await p.locator("main").innerText(), /Bijgestuurd/);
   await p.context().close();
 });

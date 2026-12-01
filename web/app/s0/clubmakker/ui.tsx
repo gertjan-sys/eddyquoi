@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FitnessChart, Spark } from "../charts";
+import { FitnessChart, PowerCurve, Spark } from "../charts";
 import {
   BLOCK,
   DURATION,
@@ -273,6 +273,7 @@ export function WeekGoal({ kasseien, dragging, live = false }: { kasseien: numbe
           {WEEK.goalHigh}
         </span>
       </div>
+      <p className="t-caption text-muted">Zwart is gereden, oranje is vandaag.</p>
       <p className="mt-2 flex items-center gap-2 t-body">
         <span>
           <span className="t-number">{WEEK.done}</span> van {WEEK.goalLow}–{WEEK.goalHigh} kasseien
@@ -383,10 +384,11 @@ export function Voortgang() {
 
       <section className="mt-5 rounded-card bg-surface p-5" aria-labelledby="cm-score">
         <h2 id="cm-score" className="t-title">
-          Je conditie
+          Je conditiescore
         </h2>
+        <p className="t-caption text-muted">op je eigen schaal van 0 tot 100</p>
         <ScoreBar label="Prestatie" value={SCORE.performance} />
-        <ScoreBar label="Trainingsbasis" value={SCORE.base} goal={SCORE.goalScore} />
+        <ScoreBar label="Basis" value={SCORE.base} goal={SCORE.goalScore} />
         <p className="mt-3 t-body">
           Voor de Ronde-cyclo ({GOAL.km} km, ± {GOAL.expectedHours}) mik je op een trainingsbasis van {GOAL.ctlGoal}. Jij zit nu op {GOAL.ctlNow}.
         </p>
@@ -421,8 +423,8 @@ export function Voortgang() {
         <div>
           <h2 className="t-label text-muted">Vermogenscurve</h2>
           <p className="mt-1 t-caption">5 s tot 60 min</p>
-          <Spark series={[POWER_CURVE.now, POWER_CURVE.d90, POWER_CURVE.season]} strokeVar={["var(--t-color-text)", "var(--t-color-text-muted)", "var(--t-color-z2)"]} label="Vermogenscurve: nu, 90 dagen geleden en je beste van het seizoen" />
-          <p className="t-caption text-muted">nu, 90 d (gestreept), seizoen</p>
+          <PowerCurve now={POWER_CURVE.now} d90={POWER_CURVE.d90} season={POWER_CURVE.season} labels={POWER_CURVE.labels} stroke="var(--t-color-text)" />
+          <p className="t-caption text-muted">streepjes: 90 dagen geleden</p>
         </div>
       </section>
 
@@ -482,7 +484,7 @@ export function Palet() {
     </div>
   );
   return (
-    <Shell dir="clubmakker" active="vandaag" navClass="cm-nav">
+    <Shell dir="clubmakker" active={null} navClass="cm-nav">
       <h1 className="pt-2 t-title">Palet: B-origineel naast bijgestuurd</h1>
       <p className="mt-1 t-body text-muted">Links het crème papier en terracotta uit B. Rechts het minder gele papier en het signaaloranje van een fluohesje.</p>
       <div className="mt-4 grid grid-cols-2 gap-3">

@@ -1,5 +1,7 @@
 import { FITNESS, FITNESS_GOAL_DAY, FRESH_BAND, GOAL } from "./model";
 
+const CAP = { fontSize: "var(--t-type-caption)" } as const;
+
 type Variant = "clubmakker" | "rugnummer" | "blauw-uur";
 
 /**
@@ -35,17 +37,23 @@ export function FitnessChart({ variant, height = 220 }: { variant: Variant; heig
       <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" style={{ height: H }} role="img" aria-label={`Trainingsbasis nu ${GOAL.ctlNow}, gepland tot ${GOAL.ctlGoal} vóór de taper, ${Math.round(FITNESS_GOAL_DAY.ctl)} op ${GOAL.date} met frisheid +${Math.round(FITNESS_GOAL_DAY.tsb)}.`}>
         {/* goal line */}
         <line x1={0} x2={W} y1={goalY} y2={goalY} stroke="var(--t-color-text)" strokeWidth={1} strokeDasharray={variant === "rugnummer" ? undefined : "2 3"} />
-        <text x={4} y={goalY - 5} fill="var(--t-color-text)" fontSize="11">doel {GOAL.ctlGoal}</text>
+        <text x={4} y={goalY - 5} fill="var(--t-color-text)" style={CAP}>doel {GOAL.ctlGoal}</text>
         {/* today marker */}
         <line x1={x(todayIdx)} x2={x(todayIdx)} y1={top - 6} y2={H - bottom} stroke="var(--t-color-track)" strokeWidth={1} />
-        <text x={x(todayIdx) - 4} y={H - 8} fill="var(--t-color-text-muted)" fontSize="11" textAnchor="end">vandaag</text>
-        <text x={W} y={H - 8} fill="var(--t-color-text-muted)" fontSize="11" textAnchor="end">{GOAL.date.replace("za ", "")}</text>
-        <text x={0} y={H - 8} fill="var(--t-color-text-muted)" fontSize="11">12 weken terug</text>
-        {/* freshness band on the goal day */}
-        <rect x={W - 10} y={yT(FRESH_BAND.high)} width={10} height={yT(FRESH_BAND.low) - yT(FRESH_BAND.high)} fill="var(--t-color-success)" opacity={0.25} />
+        <text x={x(todayIdx) - 4} y={H - 8} fill="var(--t-color-text-muted)" style={CAP} textAnchor="end">vandaag</text>
+        <text x={W} y={H - 8} fill="var(--t-color-text-muted)" style={CAP} textAnchor="end">{GOAL.date.replace("za ", "")}</text>
+        <text x={0} y={H - 8} fill="var(--t-color-text-muted)" style={CAP}>12 weken terug</text>
+        <defs>
+          <clipPath id={`clip-${variant}`}>
+            <rect x={0} y={top - 10} width={W} height={mainH + 10} />
+          </clipPath>
+        </defs>
+        {/* freshness band on the goal day: the last week, +5 to +20 */}
+        <rect x={x(last - 6)} y={yT(FRESH_BAND.high)} width={x(last) - x(last - 6)} height={yT(FRESH_BAND.low) - yT(FRESH_BAND.high)} fill="var(--t-color-success)" opacity={0.22} data-testid="fresh-band" />
+        <text x={W} y={tsbMid - tsbH / 2 - 4} fill="var(--t-color-text)" style={CAP} textAnchor="end">start: frisheid +{Math.round(FITNESS_GOAL_DAY.tsb)}, in de goede zone</text>
         <line x1={0} x2={W} y1={tsbMid} y2={tsbMid} stroke="var(--t-color-track)" strokeWidth={1} />
         {/* fatigue */}
-        <g opacity={0.55}>
+        <g opacity={0.55} clipPath={`url(#clip-${variant})`}>
           <path d={path((p) => p.atl, y, 0, todayIdx)} fill="none" stroke="var(--t-color-text-muted)" strokeWidth={1} />
           <path d={path((p) => p.atl, y, todayIdx, last)} fill="none" stroke="var(--t-color-text-muted)" strokeWidth={1} strokeDasharray="2 3" />
         </g>
@@ -56,8 +64,8 @@ export function FitnessChart({ variant, height = 220 }: { variant: Variant; heig
         <path d={path((p) => p.ctl, y, 0, todayIdx)} fill="none" stroke={ctlColor} strokeWidth={main} strokeLinejoin="round" />
         <path d={path((p) => p.ctl, y, todayIdx, last)} fill="none" stroke={ctlColor} strokeWidth={main} strokeDasharray="5 4" strokeLinejoin="round" />
         <circle cx={x(todayIdx)} cy={y(GOAL.ctlNow)} r={4} fill={ctlColor} />
-        <text x={x(todayIdx) + 7} y={y(GOAL.ctlNow) + 15} fill="var(--t-color-text)" fontSize="12" fontWeight={700}>{GOAL.ctlNow}</text>
-        <text x={W - 2} y={yT(FITNESS_GOAL_DAY.tsb) - 8} fill="var(--t-color-text)" fontSize="11" textAnchor="end">fris +{Math.round(FITNESS_GOAL_DAY.tsb)}</text>
+        <text x={x(todayIdx) + 7} y={y(GOAL.ctlNow) + 15} fill="var(--t-color-text)" style={CAP} fontWeight={700}>{GOAL.ctlNow}</text>
+
       </svg>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 t-caption text-muted">
         <span>
@@ -103,6 +111,44 @@ export function Spark({ series, height = 40, strokeVar = "var(--t-color-text)", 
           strokeLinejoin="round"
         />
       ))}
+    </svg>
+  );
+}
+
+/** Power curve: now (solid, thick), 90 days ago (dashed), season best (dotted), labels at the right end. */
+export function PowerCurve({ now, d90, season, labels, stroke = "var(--t-color-text)" }: { now: number[]; d90: number[]; season: number[]; labels: string[]; stroke?: string }) {
+  const W = 170;
+  const H = 70;
+  const all = [...now, ...d90, ...season];
+  const lo = Math.min(...all);
+  const hi = Math.max(...all);
+  const n = now.length;
+  const X = (i: number) => 2 + (i / (n - 1)) * (W - 60);
+  const Y = (v: number) => 8 + (1 - Math.sqrt((v - lo) / (hi - lo))) * (H - 16);
+  const line = (s: number[]) => s.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const rows = [
+    { s: season, dash: "1 3", w: 1.5, name: "seizoen" },
+    { s: d90, dash: "4 3", w: 1.2, name: "90 d" },
+    { s: now, dash: undefined, w: 2.5, name: "nu" },
+  ];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" style={{ height: H }} role="img" aria-label="Vermogenscurve van 5 seconden tot 60 minuten: nu, 90 dagen geleden en je beste van het seizoen">
+      {rows.map((r) => (
+        <polyline key={r.name} points={line(r.s)} fill="none" stroke={stroke} strokeWidth={r.w} strokeDasharray={r.dash} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+      <text x={X(n - 1) + 4} y={Y(season[n - 1]) - 4} fill="var(--t-color-text-muted)" style={CAP}>seizoen</text>
+      <text x={X(n - 1) + 4} y={Y(now[n - 1]) + 12} fill="var(--t-color-text)" style={CAP}>nu</text>
+    </svg>
+  );
+}
+
+/** Score component on the rider's own scale (0–100) with the goal score as a line. */
+export function ScoreLine({ value, goal, fill = "var(--t-color-text)", mark = "var(--t-color-text)", thick = 4 }: { value: number; goal?: number; fill?: string; mark?: string; thick?: number }) {
+  return (
+    <svg viewBox="0 0 100 14" preserveAspectRatio="none" className="mt-1 block w-full" style={{ height: 14 }} aria-hidden>
+      <rect x={0} y={7 - thick / 2} width={100} height={thick} fill="var(--t-color-track)" />
+      <rect x={0} y={7 - thick / 2} width={value} height={thick} fill={fill} />
+      {goal ? <rect x={Math.min(goal, 99)} y={0} width={1} height={14} fill={mark} data-testid="goal-mark" /> : null}
     </svg>
   );
 }

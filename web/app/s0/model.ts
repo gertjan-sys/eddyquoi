@@ -92,7 +92,21 @@ export function buildWorkout(category: Exclude<Category, "rust">, minutes: numbe
     }
     segments.push({ min: cool, pct: 50, kind: "uitrijden" });
     detail = `${best.reps}×${best.len} min`;
-  } else if (category === "duur" || category === "lange-rit") {
+  } else if (category === "lange-rit") {
+    // Z2 with the goal block at the end: 2 climbs on tempo (requirements r2 §1.2).
+    const warm = 10;
+    const cool = 8;
+    const climbs = 2 * 8 + 6;
+    segments = [
+      { min: warm, pct: 55, kind: "opwarmen" },
+      { min: minutes - warm - cool - climbs, pct: 66, kind: "duur" },
+      { min: 8, pct: 88, kind: "blok" },
+      { min: 6, pct: 60, kind: "herstel" },
+      { min: 8, pct: 88, kind: "blok" },
+      { min: cool, pct: 50, kind: "uitrijden" },
+    ];
+    detail = `${minutesLabel(minutes)} met 2 klimblokken`;
+  } else if (category === "duur") {
     const warm = clamp(Math.round(minutes * 0.12), 3, 10);
     const cool = clamp(Math.round(minutes * 0.08), 2, 8);
     segments = [
@@ -196,8 +210,7 @@ export const WEEK_DAYS: Day[] = [
   { short: "za", num: 13, category: "herstel", name: "Herstel", minutes: 30, status: "gepland" },
   { short: "zo", num: 14, category: "lange-rit", name: "Lange rit met 2 klimblokken", minutes: 150, key: true, status: "gepland" },
 ];
-export const dayLoad = (d: Day) =>
-  d.category === "rust" ? 0 : d.category === "lange-rit" ? Math.round(d.minutes * 0.9) : buildWorkout(d.category, d.minutes).kasseien;
+export const dayLoad = (d: Day) => (d.category === "rust" ? 0 : buildWorkout(d.category, d.minutes).kasseien);
 
 // --- Progress (screen 24) --------------------------------------------------------------------------
 export const SCORE = {

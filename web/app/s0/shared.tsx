@@ -12,7 +12,7 @@ const NEXT: Record<Theme, Theme> = { auto: "light", light: "dark", dark: "auto" 
 const THEME_LABEL: Record<Theme, string> = { auto: "systeem", light: "licht", dark: "donker" };
 
 /** Page frame: tokens scope (data-dir), theme switch, bottom navigation. */
-export function Shell({ dir, active, children, navClass = "" }: { dir: DirKey; active: Screen; children: React.ReactNode; navClass?: string }) {
+export function Shell({ dir, active, children, navClass = "" }: { dir: DirKey; active: Screen | null; children: React.ReactNode; navClass?: string }) {
   const [theme, setTheme] = useState<Theme>("auto");
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("theme");
@@ -49,7 +49,7 @@ export function Shell({ dir, active, children, navClass = "" }: { dir: DirKey; a
   );
 }
 
-function BottomNav({ dir, active, className }: { dir: DirKey; active: Screen; className: string }) {
+function BottomNav({ dir, active, className }: { dir: DirKey; active: Screen | null; className: string }) {
   const items: { key: Screen; label: string }[] = [
     { key: "vandaag", label: "Vandaag" },
     { key: "week", label: "Week" },

@@ -13,6 +13,7 @@ const rules = [
   [/\brgba?\(|\bhsla?\(|\boklch\(/, "raw colour function"],
   [/className=[^>]*\b[a-z-]+-\[[^\]]+\]/, "Tailwind arbitrary value"],
   [/className=[^>]*\b\d+(px|rem)\b/, "raw size in class"],
+  [/fontSize=["{]\d/, "raw font size in SVG (use the caption token)"],
 ];
 const problems = [];
 for (const f of files) {

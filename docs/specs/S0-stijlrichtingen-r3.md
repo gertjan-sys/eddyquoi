@@ -23,7 +23,7 @@ Input: `docs/design/S0-stijlrichtingen-ronde3.md` (HOE) en `docs/design/B-mvp-de
 - AC3 Given een alternatief, When ik erop tik, Then wordt het de hero · E2E
 - AC4 Given de weekdoel-component, Then toont ze "240 van 280–380 kasseien" met het effect van de gekozen training en een uitleg van "kassei" één tik verder · E2E + unit
 - AC5 Given Week, Then 7 dagen (8–14 maart), "Rust" in plaats van "Vrij", sleutelsessies met ★ en één knop "Pas je week aan" · E2E
-- AC6 Given Voortgang, Then doel + "over 25 dagen", conditiescore met doelscore, trainingsbasis/vermoeidheid/frisheid tot de doeldag met taper en frisheidsband, "Hoe evalueren we je conditie?", drempelvermogen + vermogenscurve, 3 doelregels, geen "+6%"-kaarten · E2E
+- AC6 Given Voortgang, Then doel + "25 dagen" te gaan, conditiescore met doelscore, trainingsbasis/vermoeidheid/frisheid tot de doeldag met taper en frisheidsband, "Hoe evalueren we je conditie?", drempelvermogen + vermogenscurve, 3 doelregels, geen "+6%"-kaarten · E2E
 - AC7 Given elke richting, Then één signatuur-microinteractie ≤ 300 ms die 0 ms wordt bij "minder beweging" · E2E
 - AC8 Given de tokens, Then elk tekstpaar ≥ 4,5:1 en elke vorm ≥ 3:1 in light én dark, fonts SIL OFL, en de pagina's gebruiken alleen tokens · unit + lint
 - AC9 Given alle schermen, Then tapdoelen ≥ 44 px en geen verboden woorden (gemist, je moet, achterstand, streak, uitgerust, binnen, vrij, bereik, trainingspunten, check-in) · E2E

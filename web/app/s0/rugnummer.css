@@ -9,7 +9,7 @@
 .rn-number { touch-action: pan-y; cursor: ew-resize; }
 .rn-step { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; font-family: var(--t-font-display); font-size: var(--t-type-title); font-weight: 800; color: var(--t-color-text); background: transparent; border: 2px solid var(--t-color-text); }
 .rn-today { background: var(--t-color-primary-fill); color: var(--t-color-on-primary); }
-.rn-preview { background: var(--t-color-text-muted); }
+.rn-preview { background: transparent; border: 2px dashed var(--t-color-text); }
 
 /* Signature: odometer. One strip of 0–9 per digit, height = 1 line; each step slides 120 ms. */
 .rn-odo { display: inline-flex; letter-spacing: -0.01em; }

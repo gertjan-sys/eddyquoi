@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FitnessChart, Spark } from "../charts";
+import { FitnessChart, PowerCurve, ScoreLine, Spark } from "../charts";
 import {
   BLOCK,
   DURATION,
@@ -251,7 +251,8 @@ function WeekGoal({ kasseien }: { kasseien: number }) {
           <span key={v} className="absolute -top-2 -bottom-2 w-0.5 bg-ink" style={{ left: pctOf(v) }} />
         ))}
       </div>
-      <p className="mt-3 t-body" data-testid="week-line">
+      <p className="mt-3 t-caption text-muted">Vol is gereden, gestreept is vandaag.</p>
+      <p className="mt-1 t-body" data-testid="week-line">
         {weekLine(kasseien)} Je klimblok staat nog open.
       </p>
       <p className="t-caption text-muted">
@@ -275,7 +276,7 @@ export function Week() {
         {WEEK_DAYS.map((d) => {
           const today = d.status === "vandaag";
           return (
-            <li key={d.num} className={`flex min-h-16 items-center gap-4 ${today ? "rn-today px-2" : ""}`} aria-current={today ? "date" : undefined}>
+            <li key={d.num} className={`-mx-2 flex min-h-16 items-center gap-4 px-2 ${today ? "rn-today" : ""}`} aria-current={today ? "date" : undefined}>
               <span className={`w-14 t-number ${d.category === "rust" && !today ? "text-muted" : ""}`}>{d.num}</span>
               <span className="min-w-0 flex-1">
                 <span className={`block t-label ${d.category === "rust" && !today ? "text-muted" : ""}`}>
@@ -332,17 +333,20 @@ export function Voortgang() {
         <FitnessChart variant="rugnummer" height={200} />
       </section>
       <hr className="rn-rule mt-4" />
-      <section className="mt-4 grid grid-cols-2 gap-4" aria-label="Conditiescore">
-        <div>
-          <p className="t-number">{SCORE.performance}</p>
-          <p className="t-caption">prestatie</p>
-        </div>
-        <div>
-          <p className="t-number">
-            {SCORE.base}
-            <span className="t-body text-muted"> / {SCORE.goalScore}</span>
-          </p>
-          <p className="t-caption">trainingsbasis / doelscore</p>
+      <section className="mt-4" aria-labelledby="score-h">
+        <h2 id="score-h" className="t-label">Conditiescore</h2>
+        <p className="t-caption">op je eigen schaal van 0 tot 100</p>
+        <div className="mt-2 grid grid-cols-2 gap-4">
+          <div>
+            <p className="t-number">{SCORE.performance}</p>
+            <p className="t-caption">prestatie</p>
+            <ScoreLine value={SCORE.performance} />
+          </div>
+          <div>
+            <p className="t-number">{SCORE.base}</p>
+            <p className="t-caption">basis, doelscore {SCORE.goalScore}</p>
+            <ScoreLine value={SCORE.base} goal={SCORE.goalScore}  />
+          </div>
         </div>
       </section>
       <p className="mt-3 t-body">
@@ -365,8 +369,8 @@ export function Voortgang() {
         <div>
           <p className="t-label">Vermogenscurve</p>
           <p className="t-caption text-muted">5 s tot 60 min</p>
-          <Spark series={[POWER_CURVE.now, POWER_CURVE.d90, POWER_CURVE.season]} strokeVar={["var(--t-color-text)", "var(--t-color-text-muted)", "var(--t-color-z1)"]} label="Vermogenscurve: nu, 90 dagen geleden en je beste van het seizoen" />
-          <p className="t-caption text-muted">nu, 90 d (gestreept), seizoen</p>
+          <PowerCurve now={POWER_CURVE.now} d90={POWER_CURVE.d90} season={POWER_CURVE.season} labels={POWER_CURVE.labels} stroke="var(--t-color-text)" />
+          <p className="t-caption text-muted">streepjes: 90 dagen geleden</p>
         </div>
       </section>
       <hr className="rn-rule mt-6" />

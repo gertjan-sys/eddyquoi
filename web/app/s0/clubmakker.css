@@ -24,8 +24,8 @@
 /* Signature: the preview segment. Dragging = stippled outline that follows the slider without delay; release = clicks solid (200 ms ease-out). */
 .cm-preview { border-radius: 0 var(--t-radius-control) var(--t-radius-control) 0; transform-origin: left center; }
 .cm-preview-drag { background: transparent; border: 2px dashed var(--t-color-signature); transition: none; }
-.cm-preview-set { background: var(--t-color-signature); border: 2px solid var(--t-color-signature); transition: width var(--t-motion-signature) var(--t-ease-signature), background-color var(--t-motion-signature) var(--t-ease-signature); animation: cm-click var(--t-motion-signature) var(--t-ease-signature); }
-.cm-preview-static { background: var(--t-color-signature); border: 2px solid var(--t-color-signature); }
+.cm-preview-set { background: var(--t-color-signature); border: 2px dashed var(--t-color-text); transition: width var(--t-motion-signature) var(--t-ease-signature), background-color var(--t-motion-signature) var(--t-ease-signature); animation: cm-click var(--t-motion-signature) var(--t-ease-signature); }
+.cm-preview-static { background: var(--t-color-signature); border: 2px dashed var(--t-color-text); }
 @keyframes cm-click { 0% { transform: scaleY(1.4); } 100% { transform: scaleY(1); } }
 
 [data-dir="clubmakker"] .toast { background: var(--t-color-primary-fill); color: var(--t-color-on-primary); border-radius: var(--t-radius-control); text-align: center; }
