@@ -97,7 +97,7 @@ for (const dir of DIRS) {
     // the second block of Sweetspot 3×10 (warm-up 14 of 60 min) sits at ~30% of the time axis
     const horizontal = box.width >= box.height;
     await p.mouse.click(horizontal ? box.x + box.width * 0.3 : box.x + box.width / 2, horizontal ? box.y + box.height / 2 : box.y + box.height * 0.3);
-    const strip = await p.getByTestId("block-strip").first().innerText();
+    const strip = await p.getByTestId("block-strip").first().locator("p").first().innerText(); // visible line only, not the VoiceOver list
     assert.match(strip, /Blok 2 van 7 · 10 min · 220–235 W · sweetspot/);
     assert.match(strip, /Z4/);
     // keyboard walks through the blocks

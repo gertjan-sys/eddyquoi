@@ -1,0 +1,73 @@
+/* Kalender: only tokens. A fine 1 px grid carries the structure; colour lives in glyphs and zones. */
+[data-dir="kalender"] .ka-nav { border-top: var(--t-rule-weight) solid var(--t-color-line); }
+[data-dir="kalender"] .nav-mark { display: block; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--t-color-text-muted); }
+[data-dir="kalender"] .nav-mark-on { background: var(--t-color-signature); border-color: var(--t-color-signature); }
+[data-dir="kalender"] .toast { background: var(--t-color-primary-fill); color: var(--t-color-on-primary); border-radius: var(--t-radius-control); text-align: center; }
+[data-dir="kalender"] .ka-star { color: var(--t-color-signature); }
+
+.ka-step { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--t-radius-control); border: var(--t-rule-weight) solid var(--t-color-text); background: var(--t-color-surface); color: var(--t-color-text); font-family: var(--t-font-number); font-size: var(--t-type-title); }
+
+/* The evening as a timeline */
+.ka-day { margin-left: 0; }
+.ka-hour { height: 0; border-top: var(--t-rule-weight) solid var(--t-color-line); }
+.ka-hour-label { position: absolute; left: 0; top: 2px; font-family: var(--t-font-number); }
+.ka-block { left: 52px; right: 0; background: var(--t-color-surface); border: var(--t-rule-weight) solid var(--t-color-line); border-left: 3px solid var(--t-color-signature); border-radius: var(--t-radius-row); overflow: hidden; }
+.ka-start { left: 0; font-family: var(--t-font-number); color: var(--t-color-text); font-weight: 500; }
+.ka-segs { left: 0; right: auto; width: 150px; } /* narrower than tall at 60 min: time runs down */
+.ka-seg { right: 0; display: flex; align-items: center; }
+.ka-seg[data-active="true"] .ka-seg-label { color: var(--t-color-text); font-weight: 500; }
+.ka-seg-bar { border-radius: 0 var(--t-radius-row) var(--t-radius-row) 0; border-bottom: 1px solid var(--t-color-surface); }
+.ka-seg[data-active="true"] .ka-seg-bar { box-shadow: inset 0 0 0 2px var(--t-color-text); }
+.ka-seg-label { position: absolute; left: 160px; white-space: nowrap; text-align: left; color: var(--t-color-text-muted); font-family: var(--t-font-number); }
+.ka-handle { left: 52px; right: 0; height: 44px; touch-action: none; cursor: ns-resize; }
+.ka-handle:focus-visible { outline-offset: -2px; }
+.ka-grip { display: block; width: 44px; height: 6px; border-radius: var(--t-radius-control); background: var(--t-color-signature); margin-top: 22px; }
+.ka-end { position: absolute; left: -52px; top: 24px; font-family: var(--t-font-number); color: var(--t-color-signature); font-weight: 500; }
+
+.ka-why { padding: 12px 16px; background: var(--t-color-surface); border-radius: var(--t-radius-card); border: var(--t-rule-weight) solid var(--t-color-line); }
+
+.ka-list { border: var(--t-rule-weight) solid var(--t-color-line); border-radius: var(--t-radius-card); background: var(--t-color-surface); overflow: hidden; }
+.ka-list > li + li { border-top: var(--t-rule-weight) solid var(--t-color-line); }
+
+.ka-preview { background: repeating-linear-gradient(90deg, var(--t-color-signature) 0 6px, transparent 6px 8px); }
+.ka-info { display: inline-flex; align-items: center; justify-content: center; }
+
+/* Week strip */
+.ka-strip { border: var(--t-rule-weight) solid var(--t-color-line); border-radius: var(--t-radius-card); background: var(--t-color-surface); overflow: hidden; }
+.ka-strip > li + li { border-left: var(--t-rule-weight) solid var(--t-color-line); }
+.ka-strip-on { background: var(--t-color-bg); box-shadow: inset 0 -3px 0 var(--t-color-signature); }
+.ka-detail { border: var(--t-rule-weight) solid var(--t-color-line); border-radius: var(--t-radius-card); background: var(--t-color-surface); }
+.ka-mini { width: 96px; }
+.ka-mini-time { position: absolute; left: 0; top: -2px; font-family: var(--t-font-number); }
+.ka-mini-col { left: 46px; right: 0; top: 0; bottom: 0; border-left: 2px solid var(--t-color-signature); }
+.ka-option { border: var(--t-rule-weight) solid var(--t-color-text); border-radius: var(--t-radius-control); }
+
+/* Season grid: rows = weeks, tint = block */
+.ka-grid-head { grid-template-columns: 72px repeat(7, 1fr); padding-bottom: 4px; }
+.ka-grid { border-top: var(--t-rule-weight) solid var(--t-color-line); animation: ka-grow var(--t-motion-signature) var(--t-ease-signature) both; transform-origin: top center; }
+.ka-grid:focus-visible { outline-offset: 2px; }
+@keyframes ka-grow { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.ka-week { grid-template-columns: 72px repeat(7, 1fr); border-bottom: var(--t-rule-weight) solid var(--t-color-line); }
+.ka-week-label { padding-left: 6px; }
+.ka-cell { height: 100%; }
+.ka-cell + .ka-cell { border-left: var(--t-rule-weight) solid var(--t-color-line); }
+.ka-cell-cursor { box-shadow: inset 0 0 0 2px var(--t-color-text); }
+.ka-ph-basis { background: transparent; }
+.ka-ph-herstel { background: var(--t-color-track); }
+.ka-ph-opbouw { background: color-mix(in srgb, var(--t-color-z2) 10%, transparent); }
+.ka-ph-specifiek { background: color-mix(in srgb, var(--t-color-z5) 12%, transparent); }
+.ka-ph-taper { background: color-mix(in srgb, var(--t-color-signature) 12%, transparent); }
+
+/* Signature: tap a day, the grid zooms into that day's timeline (280 ms); reduced motion = 0 ms. */
+.ka-zoom { background: var(--t-color-surface); border: var(--t-rule-weight) solid var(--t-color-line); border-radius: var(--t-radius-card); animation: ka-zoom var(--t-motion-signature) var(--t-ease-signature) both; }
+@keyframes ka-zoom { from { transform: scale(0.12); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.ka-section { border-top: var(--t-rule-weight) solid var(--t-color-line); padding-top: 24px; }
+
+/* Shared pieces in the Kalender look */
+[data-dir="kalender"] .phase-block { border-radius: var(--t-radius-row); }
+[data-dir="kalender"] .sheet { border-radius: var(--t-radius-card); }
+[data-dir="kalender"] .lt-jump { border-radius: var(--t-radius-row); font-family: var(--t-font-number); }
+[data-dir="kalender"] .ka-plan-row { border: var(--t-rule-weight) solid var(--t-color-line); }
+[data-dir="kalender"] .zone-chip { font-family: var(--t-font-number); }
+.ka-mini-wide { width: 170px; }
