@@ -388,7 +388,6 @@ export function PhaseStrip({ className = "", today = 0 }: { className?: string; 
   const current = PHASES.findIndex((p) => today >= p.from && today <= p.to);
   const [open, setOpen] = useState<number>(current);
   const sel = PHASES[open];
-  const pos = ((today - first + 0.5) / span) * 100;
   const at = (e: React.PointerEvent) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const d = first + Math.floor(((e.clientX - r.left) / r.width) * span);
@@ -431,15 +430,15 @@ export function PhaseStrip({ className = "", today = 0 }: { className?: string; 
             return (
               <li
                 key={p.key}
-                style={{ flexGrow: Math.max(days, 3), flexBasis: 0 }}
-                className={`phase-block motion-tap flex min-h-11 min-w-0 items-end justify-center overflow-hidden px-0.5 pb-1 t-caption ${i === current ? "phase-on" : ""} ${p.key === "doel" ? "phase-goal" : ""} ${open === i ? "phase-open" : ""}`}
+                style={{ flexGrow: i === current ? Math.max(days, 22) : Math.max(days, 3), flexBasis: 0 }}
+                className={`phase-block motion-tap relative flex min-h-11 min-w-0 items-end justify-center px-0.5 pb-1 t-caption ${i === current ? "phase-on" : ""} ${p.key === "doel" ? "phase-goal" : ""} ${open === i ? "phase-open" : ""}`}
               >
-                <span className="truncate">{days >= 12 ? p.short : p.key === "doel" ? "★" : p.short.slice(0, 1)}</span>
+                <span className="max-w-full truncate">{days >= 20 || i === current ? p.short : p.key === "doel" ? "★" : p.short.slice(0, 1)}</span>
+                {i === current ? <span aria-hidden className="phase-here absolute -bottom-2 h-2 w-0.5" style={{ left: `${((today - p.from + 0.5) / days) * 100}%` }} /> : null}
               </li>
             );
           })}
         </ol>
-        <span aria-hidden className="phase-here absolute -bottom-2 h-2 w-0.5" style={{ left: `${pos}%` }} />
       </div>
       <p className="mt-3 t-caption text-muted">
         <span className="text-ink">je bent hier</span> · {PHASES[current].name}, week 2 van 2 · tik op een blok

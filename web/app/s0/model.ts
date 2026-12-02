@@ -413,7 +413,7 @@ function simulate(scaleBack: number, scaleFwd: number) {
     let load = WEEK_PATTERN[dow] * 50 * ramp * (planned ? scaleFwd : scaleBack);
     if (isRecoveryWeek(d)) load *= 0.55;
     if (d >= -8 && d <= -1) load *= 0.7; // MOCK: first week after the recovery week, kept light ("je bent uitgerust")
-    if (d === B_GOAL.day) load = 160;
+    if (d === B_GOAL.day) load = 110;
     if (taper) load *= d === GOAL.daysLeft ? 0 : 0.45;
     ctl += (load - ctl) * kC;
     atl += (load - atl) * kA;

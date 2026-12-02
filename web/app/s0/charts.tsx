@@ -42,14 +42,21 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
   const first = FITNESS[0].day;
   const last = FITNESS[FITNESS.length - 1].day;
   const n = last - first;
-  const x = (d: number) => ((d - first) / n) * (W - 8) + 4;
+  // Piecewise time axis: the 12 weeks behind you get 56% of the width, the 25 days ahead (taper, B- and A-goal) 44%.
+  // What is coming is where the decisions are, so it gets room (r4 §2.3: readability on 390 px first).
+  const PAST = 0.56;
+  const x = (d: number) => 4 + (W - 8) * (d <= 0 ? ((d - first) / -first) * PAST : PAST + (d / last) * (1 - PAST));
+  const dayAtX = (px: number) => {
+    const f = (px - 4) / (W - 8);
+    return Math.round(f <= PAST ? first + (f / PAST) * -first : ((f - PAST) / (1 - PAST)) * last);
+  };
   const phaseY = 0;
   const phaseH = 20;
   const evY = 34; // centre of the events lane
   const mainTop = 52;
   const mainH = compact ? 110 : 132;
-  const yMin = 20;
-  const yMax = 75;
+  const yMin = 25;
+  const yMax = 72;
   const y = (v: number) => mainTop + mainH - ((v - yMin) / (yMax - yMin)) * mainH;
   const tsbTop = mainTop + mainH + 10;
   const tsbH = 64;
@@ -63,16 +70,22 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
       .map((p, k) => `${k ? "L" : "M"}${x(p.day).toFixed(1)},${yf(sel_(p)).toFixed(1)}`)
       .join(" ");
   const p = FITNESS.find((q) => q.day === sel)!;
+  // Fatigue is drawn as a 3-day mean so the line reads as a trend; the readout shows the exact value of the day.
+  const atlSmooth = (q: (typeof FITNESS)[number]) => {
+    const i = q.day - first;
+    const win = FITNESS.slice(Math.max(0, i - 1), i + 2);
+    return win.reduce((a, b) => a + b.atl, 0) / win.length;
+  };
   const event = PR_MOMENTS.find((m) => m.day === sel);
   const goal = GOALS.find((g) => g.day === sel);
   const ph = phaseAt(sel);
   const taper = PHASES.find((q) => q.key === "taper")!;
   const months = FITNESS.filter((q) => dayOfMonth(q.day) === 1);
-  const barW = Math.max(1, (W - 8) / n - 0.8);
+  const barW = (d: number) => Math.max(1, x(d + 0.5) - x(d - 0.5) - 0.8);
 
   const pick = (e: React.PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const d = Math.round(first + ((e.clientX - r.left) / r.width) * n);
+    const d = dayAtX(((e.clientX - r.left) / r.width) * W);
     setSel(Math.max(first, Math.min(last, d)));
   };
   const down = useRef(false);
@@ -143,13 +156,18 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
         }}
         onPointerUp={() => (down.current = false)}
       >
+        <defs>
+          <clipPath id="lt-clip">
+            <rect x={0} y={mainTop - 6} width={W} height={mainH + 10} />
+          </clipPath>
+        </defs>
         {/* lane 1: the blocks of the plan */}
         {PHASES.map((q) => {
           const x0 = x(Math.max(first, q.from - 0.5));
           const x1 = x(Math.min(last, q.to + 0.5));
           const on = sel >= q.from && sel <= q.to;
           const now = 0 >= q.from && 0 <= q.to;
-          const wide = x1 - x0 > 44;
+          const wide = x1 - x0 > 8 + q.short.length * 6.5;
           return (
             <g key={q.key}>
               <rect x={x0 + 0.5} y={phaseY} width={Math.max(1, x1 - x0 - 1)} height={phaseH} rx={3} fill={now ? skin.accent : "var(--t-color-track)"} opacity={on || now ? 1 : 0.9} />
@@ -183,8 +201,10 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
           doel {GOAL.ctlGoal}
         </text>
         {/* fatigue (thin) and base (thick); solid = gereden, dashed = gepland */}
-        <path d={path((q) => q.atl, y, first, 0)} fill="none" stroke={skin.fatigue} strokeWidth={1.2} />
-        <path d={path((q) => q.atl, y, 0, last)} fill="none" stroke={skin.fatigue} strokeWidth={1.2} strokeDasharray="2 3" />
+        <g opacity={0.6} clipPath="url(#lt-clip)">
+          <path d={path(atlSmooth, y, first, 0)} fill="none" stroke={skin.fatigue} strokeWidth={1} />
+          <path d={path(atlSmooth, y, 0, last)} fill="none" stroke={skin.fatigue} strokeWidth={1} strokeDasharray="2 3" />
+        </g>
         <path d={path((q) => q.ctl, y, first, 0)} fill="none" stroke={skin.base} strokeWidth={skin.main} strokeLinejoin="round" strokeLinecap="round" />
         <path d={path((q) => q.ctl, y, 0, last)} fill="none" stroke={skin.base} strokeWidth={skin.main} strokeDasharray="5 4" strokeLinejoin="round" />
         {/* freshness: bars around zero, the good zone on the goal day */}
@@ -192,26 +212,26 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
         {FITNESS.map((q) => (
           <rect
             key={q.day}
-            x={x(q.day) - barW / 2}
+            x={x(q.day) - barW(q.day) / 2}
             y={q.tsb >= 0 ? yT(q.tsb) : tsbZero}
-            width={barW}
+            width={barW(q.day)}
             height={Math.max(0.5, Math.abs(yT(q.tsb) - tsbZero))}
             fill={skin.fresh}
             opacity={q.planned ? 0.45 : 0.9}
           />
         ))}
         <line x1={4} x2={W - 4} y1={tsbZero} y2={tsbZero} stroke="var(--t-color-text-muted)" strokeWidth={1} />
-        <text x={W - 4} y={tsbTop + 8} textAnchor="end" style={CAP} fill="var(--t-color-text-muted)">
-          fris
+        <text x={6} y={tsbTop + 8} style={CAP} fill="var(--t-color-text-muted)">
+          fris ↑
         </text>
-        <text x={W - 4} y={tsbTop + tsbH} textAnchor="end" style={CAP} fill="var(--t-color-text-muted)">
-          moe
+        <text x={6} y={tsbTop + tsbH} style={CAP} fill="var(--t-color-text-muted)">
+          moe ↓
         </text>
         {/* axis: months, today */}
         {months.map((q) => (
           <g key={q.day}>
             <line x1={x(q.day)} x2={x(q.day)} y1={tsbTop + tsbH + 2} y2={tsbTop + tsbH + 6} stroke="var(--t-color-text-muted)" strokeWidth={1} />
-            <text x={x(q.day) + 3} y={axisY} style={CAP} fill="var(--t-color-text-muted)">
+            <text x={x(q.day) + 3} y={axisY} style={CAP} fill="var(--t-color-text-muted)" textAnchor={x(q.day) > W - 30 ? "end" : "start"}>
               {MONTH_SHORT[monthOf(q.day)]}
             </text>
           </g>
@@ -232,11 +252,9 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
         <span>volle lijn = gereden, streepjes = gepland</span>
       </figcaption>
       {/* Tap targets for the events (≥ 44 px), under the chart: jump to the day. */}
-      <ul className="mt-2 flex flex-wrap gap-2" aria-label="Spring naar">
-        {[...PR_MOMENTS.map((m) => ({ day: m.day, label: `PR ${m.date}` })), ...GOALS.map((g) => ({ day: g.day, label: `${g.prio}-doel` })), { day: 0, label: "Vandaag" }]
-          .sort((a, b) => a.day - b.day)
-          .map((j) => (
-            <li key={j.label}>
+      <ul className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Spring naar">
+        {[{ day: 0, label: "Vandaag" }, ...[...GOALS].reverse().map((g) => ({ day: g.day, label: `${g.prio}-doel` })), ...[...PR_MOMENTS].reverse().map((m) => ({ day: m.day, label: `PR ${m.date}` }))].map((j) => (
+            <li key={j.label} className="shrink-0">
               <button type="button" onClick={() => setSel(j.day)} aria-pressed={sel === j.day} className={`lt-jump min-h-11 px-3 t-caption ${sel === j.day ? "lt-jump-on" : ""}`}>
                 {j.label}
               </button>
@@ -321,14 +339,16 @@ export function PowerSpider({ now = "var(--t-color-signature)", season = "var(--
   const k = POWER_PROFILE.axes.length;
   const ang = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / k;
   const pt = (i: number, f: number) => [c + Math.cos(ang(i)) * R * f, c + Math.sin(ang(i)) * R * f] as const;
-  const shape = (vals: number[]) => vals.map((v, i) => pt(i, (v / POWER_PROFILE.goal[i]) * 0.8)).map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)},${b.toFixed(1)}`).join(" ") + " Z";
+  // Radius shows the gap to the goal, amplified so a 5% gap is visible: goal = 0.75, −10% = 0.5, +10% = 1.
+  const rad = (ratio: number) => Math.max(0.12, Math.min(1.05, 0.75 + (ratio - 1) * 2.5));
+  const shape = (vals: number[]) => vals.map((v, i) => pt(i, rad(v / POWER_PROFILE.goal[i]))).map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)},${b.toFixed(1)}`).join(" ") + " Z";
   const sel = axis === null ? null : { name: POWER_PROFILE.axes[axis], now: POWER_PROFILE.now[axis], pr: POWER_PROFILE.season[axis], goal: POWER_PROFILE.goal[axis], date: POWER_PROFILE.prDate[axis] };
   return (
     <figure className={`m-0 ${className}`} data-testid="spider">
       <div className="relative mx-auto" style={{ maxWidth: S }}>
         <svg viewBox={`0 0 ${S} ${S}`} className="block w-full" role="img" aria-label={`Vermogensprofiel: ${POWER_PROFILE.axes.map((a, i) => `${a} nu ${POWER_PROFILE.now[i]} W, beste ${POWER_PROFILE.season[i]} W, doel ${POWER_PROFILE.goal[i]} W`).join("; ")}`}>
-          {[0.4, 1].map((f) => (
-            <path key={f} d={shape(POWER_PROFILE.goal.map((g) => (g * f) / 0.8))} fill="none" stroke="var(--t-color-track)" strokeWidth={1} />
+          {[0.9, 1.1].map((f) => (
+            <path key={f} d={shape(POWER_PROFILE.goal.map((g) => g * f))} fill="none" stroke="var(--t-color-track)" strokeWidth={1} />
           ))}
           {POWER_PROFILE.axes.map((_, i) => {
             const [a, b] = pt(i, 1);
@@ -365,6 +385,7 @@ export function PowerSpider({ now = "var(--t-color-signature)", season = "var(--
         )}
       </p>
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 t-caption text-muted">
+        <span className="w-full">Elke as is geschaald op je doel: waar je vorm onder de stippellijn blijft, ligt nog werk. De dunne ringen: 10% onder en 10% boven je doel.</span>
         <span>
           <Swatch kind="fill" color={now} /> nu (90 dagen)
         </span>

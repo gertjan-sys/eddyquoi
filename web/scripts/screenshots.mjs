@@ -1,5 +1,5 @@
-// Screenshot loop (eddy-merk design.md §5): every S0 round-3 screen at 390 px, light + dark.
-// Usage: npm run build && node scripts/screenshots.mjs <outDir> [scale]
+// Screenshot loop (eddy-merk design.md §5): every S0 round-4 screen at 390 px, light + dark.
+// Usage: npm run build && node scripts/screenshots.mjs <outDir> [scale] [dir,dir…]
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -8,6 +8,7 @@ import path from "node:path";
 const require = createRequire(import.meta.url);
 const out = path.resolve(process.argv[2] ?? "screenshots");
 const scale = Number(process.argv[3] ?? 1);
+const only = process.argv[4]?.split(",");
 const PORT = 3219;
 const BASE = `http://localhost:${PORT}`;
 mkdirSync(out, { recursive: true });
@@ -22,13 +23,14 @@ for (let i = 0; i < 60; i++) {
 const { chromium } = require("playwright");
 const browser = await chromium.launch();
 const shots = [];
-for (const dir of ["clubmakker", "rugnummer", "blauw-uur"])
-  for (const [name, url] of [["vandaag-60", "vandaag"], ["vandaag-30", "vandaag?min=30"], ["week", "week"], ["voortgang", "voortgang"], ...(dir === "clubmakker" ? [["palet", "palet"]] : [])])
+for (const dir of ["clubmakker", "blauw-uur", "kalender", "zacht"].filter((d) => !only || only.includes(d)))
+  for (const [name, url] of [["vandaag-60", "vandaag"], ["vandaag-30", "vandaag?min=30"], ["week", "week"], ["voortgang", "voortgang"], ["plan", "plan"]])
     for (const theme of ["light", "dark"]) shots.push({ dir, name, url, theme });
 for (const s of shots) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: scale, colorScheme: s.theme });
   const p = await ctx.newPage();
   const sep = s.url.includes("?") ? "&" : "?";
+  await p.addInitScript(() => { try { localStorage.setItem("eddy-s0-bu-hint", "seen"); } catch {} });
   await p.goto(`${BASE}/s0/${s.dir}/${s.url}${sep}theme=${s.theme}`, { waitUntil: "networkidle" });
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(450);

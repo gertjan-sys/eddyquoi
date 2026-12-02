@@ -1,0 +1,49 @@
+/* Zacht: only tokens. Soft cards, rest as a full choice, the path in a band. No shadows, no gradients. */
+[data-dir="zacht"] .t-display,
+[data-dir="zacht"] .t-title { font-variation-settings: "SOFT" 100; }
+
+[data-dir="zacht"] .za-nav { border-top: var(--t-rule-weight) solid var(--t-color-line); }
+[data-dir="zacht"] .nav-mark { display: block; height: 6px; width: 6px; border-radius: var(--t-radius-control); }
+[data-dir="zacht"] .nav-mark-on { background: var(--t-color-signature); width: 22px; }
+[data-dir="zacht"] .toast { background: var(--t-color-text); color: var(--t-color-bg); border-radius: var(--t-radius-control); text-align: center; }
+[data-dir="zacht"] .key-star { color: var(--t-color-signature); }
+
+/* Duration: a soft pill you drag sideways, with round −/+ */
+.za-step { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: var(--t-radius-control); background: var(--t-color-surface); border: var(--t-rule-weight) solid var(--t-color-line); color: var(--t-color-text); font-size: var(--t-type-title); font-weight: 500; }
+.za-pill { background: var(--t-color-surface); border-radius: var(--t-radius-card); border: var(--t-rule-weight) solid var(--t-color-line); touch-action: pan-y; cursor: ew-resize; user-select: none; padding: 8px 0; }
+.za-pill-drag { border-color: var(--t-color-signature); }
+
+/* Suggestion cards: equal size, the chosen one gets a berry ring (not bigger) */
+.za-card { padding: 16px; background: var(--t-color-surface); border-radius: var(--t-radius-card); border: 2px solid var(--t-color-surface); }
+.za-card-on { border-color: var(--t-color-signature); }
+.za-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--t-radius-control); background: var(--t-color-bg); color: var(--t-color-text); flex: none; }
+.za-check { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--t-radius-control); background: var(--t-color-signature); color: var(--t-color-on-signature); flex: none; }
+.za-panel { padding: 20px; background: var(--t-color-surface); border-radius: var(--t-radius-card); }
+.za-profile { padding: 8px; background: var(--t-color-bg); border-radius: var(--t-radius-row); }
+.za-strip { padding: 0 12px; background: var(--t-color-bg); border-radius: var(--t-radius-row); }
+.za-soft { background: var(--t-color-surface); border-radius: var(--t-radius-control); }
+.za-row { padding: 6px 12px; background: var(--t-color-surface); border-radius: var(--t-radius-row); }
+.za-row-today { box-shadow: inset 0 0 0 2px var(--t-color-signature); }
+
+/* Path legend swatches */
+.za-swatch-band { display: inline-block; width: 16px; height: 10px; border-radius: var(--t-radius-control); background: var(--t-color-band); }
+.za-swatch-line { display: inline-block; width: 16px; height: 3px; border-radius: var(--t-radius-control); background: var(--t-color-signature); }
+
+/* Signature: the stretch from today on draws itself along when you pick (300 ms). Reduced motion: 0 ms, it is just there. */
+.za-draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: za-draw var(--t-motion-signature) var(--t-ease-signature) both; }
+@keyframes za-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Shared pieces, softly */
+[data-dir="zacht"] .phase-block { border-radius: var(--t-radius-row); background: var(--t-color-band); }
+[data-dir="zacht"] .phase-on { background: var(--t-color-signature); color: var(--t-color-on-signature); }
+[data-dir="zacht"] .phase-goal { background: var(--t-color-text); color: var(--t-color-bg); }
+[data-dir="zacht"] .phase-open { box-shadow: inset 0 0 0 2px var(--t-color-text); }
+[data-dir="zacht"] .sheet { border-radius: var(--t-radius-card); border-color: var(--t-color-surface); }
+[data-dir="zacht"] .sheet-option { border-radius: var(--t-radius-row); }
+[data-dir="zacht"] .swap-msg { border-radius: var(--t-radius-row); }
+[data-dir="zacht"] .swap-refused { border-color: var(--t-color-signature); }
+[data-dir="zacht"] .plan-row { border-radius: var(--t-radius-row); }
+[data-dir="zacht"] .lt-jump { border-radius: var(--t-radius-control); }
+[data-dir="zacht"] .lt-jump-on { background: var(--t-color-signature); color: var(--t-color-on-signature); border-color: var(--t-color-signature); }
+[data-dir="zacht"] .spider-axis-on { background: var(--t-color-signature); color: var(--t-color-on-signature); }
+[data-dir="zacht"] .zone-chip { font-weight: 600; }
