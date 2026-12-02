@@ -18,7 +18,7 @@
 7. **3:1 en 2:1** zijn praktijk uit handboeken, niet vergeleken in studies. 2:1 voor 40+ steunt op narratieve reviews over trager herstel: een optie, geen regel. [P]/[H]
 8. **Herstelweek −30–50% volume met behoud van intensiteit** volgt het taperprincipe (meta-analyse). [P] (extrapolatie van taper naar herstelweek)
 9. **Een FTP-test aan het einde van de herstelweek** is verdedigbaar: na een belastingsblok herstelt de prestatie binnen 1–2 weken lagere belasting. [P]
-10. **Veiligheid:** maximale pogingen bij 35–60-jarigen vragen screening vóór deelname (ACSM, Riebe 2015), niet alleen een disclaimer. [C]
+10. **Veiligheid:** wie maximale pogingen plant voor mensen die zelden maximaal rijden, hoort vóór deelname te screenen (ACSM-algoritme, Riebe 2015), niet alleen een disclaimer te tonen. [C] voor het principe van screening vóór deelname · [P]/[H] voor de poort en de uitwerking in Eddy (spec §8). Riebe 2015 gebruikt leeftijd bewust niet meer als criterium; de screening hangt aan activiteit, ziekte en symptomen.
 11. **Waar Gertjans input niet overeind blijft:** zie §7.
 
 ---
@@ -158,7 +158,7 @@ Opgenomen in `07b_reviewpakket_fysioloog.md` (max 15 vragen).
 - Oliveira PS, Boppre G, Fonseca H. Comparison of polarized versus other types of endurance training intensity distribution on athletes' endurance performance: a systematic review with meta-analysis. *Sports Med* 2024;54(8):2071–2083.
 - Rosenblat MA, Perrotta AS, Vicenzino B. Polarized vs. threshold training intensity distribution on endurance sport performance: a systematic review and meta-analysis of randomized controlled trials. *J Strength Cond Res* 2019;33(12):3491–3500.
 - Rosenblat MA, Watt JA, Arnold JI, et al. Which training intensity distribution intervention will produce the greatest improvements in maximal oxygen uptake and time-trial performance in endurance athletes? A systematic review and network meta-analysis of individual participant data. *Sports Med* 2025;55(3):655–673.
-- Sánchez-Jiménez JL, Salas-Montoro JA, Mateo-March M, et al. Is intensity the most important factor in determining the amount of prior work accumulated that affects cyclists' acute durability? A systematic review. *Eur J Appl Physiol* 2025.
+- Sánchez-Jiménez JL, Salas-Montoro JA, Mateo-March M, et al. Is intensity the most important factor in determining the amount of prior work accumulated that affects cyclists' acute durability? A systematic review. *Eur J Appl Physiol* 2025. *(volume en DOI nog aan te vullen; niet geverifieerd vanuit deze omgeving)*
 - Jeukendrup A. A step towards personalized sports nutrition: carbohydrate intake during exercise. *Sports Med* 2014;44(Suppl 1):S25–S33.
 - Wang Z, Wang YT, Gao W, Zhong Y. Effects of tapering on performance in endurance athletes: a systematic review and meta-analysis. *PLoS One* 2023;18(5):e0282838.
 
@@ -179,14 +179,14 @@ Opgenomen in `07b_reviewpakket_fysioloog.md` (max 15 vragen).
 **Primaire studies**
 - Aubry A, Hausswirth C, Louis J, Coutts AJ, Le Meur Y. Functional overreaching: the key to peak performance during the taper? *Med Sci Sports Exerc* 2014;46(9):1769–1777.
 - Barsumyan A, Soost C, Burchard R. Enhanced durability predicts success in amateur road cycling: evidence of power output declines. *Front Sports Act Living* 2025;7:1530162.
-- Barsumyan A, Soost C, Burchard R. Durability as an independent parameter of endurance performance in cycling. *BMC Sports Sci Med Rehabil* 2025.
+- Barsumyan A, Soost C, Burchard R. Durability as an independent parameter of endurance performance in cycling. *BMC Sports Sci Med Rehabil* 2025. *(volume en DOI nog aan te vullen; niet geverifieerd vanuit deze omgeving)*
 - Borszcz FK, Tramontin AF, Costa VP. Is the functional threshold power interchangeable with the maximal lactate steady state in trained cyclists? *Int J Sports Physiol Perform* 2019;14(8):1029–1035.
 - Clark IE, Vanhatalo A, Thompson C, et al. Dynamics of the power-duration relationship during prolonged endurance exercise and influence of carbohydrate ingestion. *J Appl Physiol* 2019;127(3):726–736.
 - Foster C, Florhaug JA, Franklin J, et al. A new approach to monitoring exercise training. *J Strength Cond Res* 2001;15(1):109–115.
 - Festa L, Tarperi C, Skroce K, La Torre A, Schena F. Effects of different training intensity distribution in recreational runners. *Front Sports Act Living* 2020;1:70.
-- Evans G, Chorley A, Highton J. Durability of the major determinants of endurance performance is not different after 15 kJ·kg−1 of moderate or heavy exercise. *Eur J Sport Sci* 2025.
+- Evans G, Chorley A, Highton J. Durability of the major determinants of endurance performance is not different after 15 kJ·kg−1 of moderate or heavy exercise. *Eur J Sport Sci* 2025. *(volume en DOI nog aan te vullen; niet geverifieerd vanuit deze omgeving)*
 - Karsten B, Jobson SA, Hopker J, Stevens L, Beedie C. Validity and reliability of critical power field testing. *Eur J Appl Physiol* 2015;115(1):197–204.
-- Lillo-Beviá JR, Courel-Ibáñez J, Cerezuela-Espejo V, et al. Is the functional threshold power a valid metric to estimate the maximal lactate steady state in cyclists? *J Strength Cond Res* 2022.
+- Lillo-Beviá JR, Courel-Ibáñez J, Cerezuela-Espejo V, et al. Is the functional threshold power a valid metric to estimate the maximal lactate steady state in cyclists? *J Strength Cond Res* 2022. *(volume en DOI nog aan te vullen; niet geverifieerd vanuit deze omgeving)*
 - Muñoz I, Seiler S, Bautista J, et al. Does polarized training improve performance in recreational runners? *Int J Sports Physiol Perform* 2014;9(2):265–272.
 - Rønnestad BR, Hansen J, Vegge G, Tønnessen E, Slettaløkken G. Short intervals induce superior training adaptations compared with long intervals in cyclists: an effort-matched approach. *Scand J Med Sci Sports* 2015;25(2):143–151.
 - Seiler S, Jøranson K, Olesen BV, Hetlelid KJ. Adaptations to aerobic interval training: interactive effects of exercise intensity and total work duration. *Scand J Med Sci Sports* 2013;23(1):74–83.

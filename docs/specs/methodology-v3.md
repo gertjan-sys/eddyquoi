@@ -1,8 +1,8 @@
 # Methodiek: Eddy Training Methodology v3 (ETM v3), voorstel
 Design: n.v.t. (geen scherm; de UI-gevolgen lopen via briefing A van ronde 4)
-Status: **VOORSTEL v0.2** (na de AI-review, `docs/research/07c_ai-review_fysioloog.md`). Wacht op de review van een externe fysioloog (D5). Pas daarna een ADR-017 "Aanvaard", de update van `eddy-training` (kader + scenario's + tests, kader §13) en een bouwslice.
+Status: **VOORSTEL v0.3** (na twee AI-reviews, `docs/research/07c_ai-review_fysioloog.md`). Wacht op de review van een externe fysioloog (D5). Pas daarna een ADR-017 "Aanvaard", de update van `eddy-training` (kader + scenario's + tests, kader §13) en een bouwslice.
 Doel (1 zin, waarde voor de drukke renner): elke renner krijgt een trainingsmix die past bij **zijn uren, zijn doel en zijn fase**, onderbouwd en uitlegbaar, in plaats van één verdeling voor iedereen.
-Modules (later): `methodology` (nieuw pakket met versiebeheerde data, ADR-016) · `planner` · `adapt` · `metrics` · `goals`
+Modules (later): `methodology` (nieuw pakket met versiebeheerde data, **als ADR-016 aanvaard wordt**; anders `planner/config.yaml`) · `planner` · `adapt` · `metrics` · `goals`
 Bronnen: `docs/research/07_methodiek_v3.md` (research met labels), `docs/design/r4-feedback-en-requirements.md` (§1 D6, §2.3, §4, §5.3), `eddy-training` kader v2.1.
 Labels: **[C]** consensus · **[P]** gangbare praktijk / beperkt bewijs · **[H]** eigen keuze. Elk getal hieronder is **config** (ADR-016), geen code. Waar geen bron staat, is het [H].
 
@@ -10,14 +10,14 @@ Labels: **[C]** consensus · **[P]** gangbare praktijk / beperkt bewijs · **[H]
 
 ## 0. ETM v3 in 9 regels
 1. **Geen vaste verdeling meer:** de mix hangt af van het **segment** (uren/week, kader §5ter), de **fase** en de **doelcategorie**.
-2. **Alle segmenten trainen piramidaal** (veel laag, dan midden, weinig hoog); weinig uren krijgen relatief meer midden, het segment Atleet schuift in Opbouw en Specifiek naar polariserend. [P] voor piramidaal bij recreanten (Rosenblat 2025, subgroep) · [H] voor de getallen
+2. **Alle segmenten trainen piramidaal in tijd** (veel laag, dan midden, weinig hoog); weinig uren krijgen relatief meer midden. Het segment Atleet verschuift in Opbouw en Specifiek **in sessies** naar polariserend (meer hoog- dan midden-sleutelsessies), maar blijft in tijd piramidaal (§2.1). [P] voor piramidaal bij recreanten (Rosenblat 2025, subgroep) · [H] voor de getallen
 3. **Plannen in sessies, meten en begrenzen in tijd**, met een vaste telwijze (§1.2).
-4. **Drempel is midden**, niet hoog; de grens midden/hoog ligt op ± 100% FTP. [P]
+4. **Drempel is midden**, niet hoog; de grens midden/hoog ligt op **100% FTP**, overal dezelfde (§1.1). [P]
 5. **Een korte VO2-prikkel vanaf week 1**, begrensd in minuten én in % van de weektijd. Niet "20% van de tijd". [P]
 6. **Duurvermogen is de derde as:** de lange rit krijgt een doel, het vermogen wordt (voorlopig indicatief) gemeten, koolhydraten worden geoefend volgens de ritduur. [P]/[H]
 7. **Stevige dagen zijn begrensd per segment;** een PR-moment vervangt een sleutelsessie, komt er nooit bij.
 8. **3:1 als default, 2:1 als voorstel bij signalen van te weinig herstel;** herstelweek −30–50% volume.
-9. **Veiligheid eerst:** screening vóór deelname en een poort vóór het eerste maximale PR-moment of all-out format (§8). [C] (Riebe et al. 2015)
+9. **Veiligheid eerst:** screening vóór deelname en een poort vóór het eerste maximale PR-moment of all-out format (§8). [C] voor het principe van screening vóór deelname (Riebe et al. 2015) · [H] voor de poort en de uitwerking
 
 ---
 
@@ -29,10 +29,11 @@ Om verwarring te vermijden: het **3-zonemodel** heet altijd **laag / midden / ho
 | 3-zone | Grenzen (default) | Coggan | Label |
 |---|---|---|---|
 | **Laag** | < 75% FTP (voor recreanten conservatief; configureerbaar 70–80%) | C1–C2 | [P] grens · [H] keuze 75% |
-| **Midden** | 75–100% FTP (tempo, sweetspot, drempel) | C3–C4 | [P] |
-| **Hoog** | > 100% FTP | C5–C7 | [P] (FTP ≈ MLSS met ± 9% individuele fout, Borszcz 2019; CP ligt doorgaans boven MLSS, Jones et al. 2019) |
+| **Midden** | 75–100% FTP (tempo, sweetspot, drempel) | C3 + C4 tot 100% | [P] |
+| **Hoog** | > 100% FTP | C4 boven 100% (100–105%) + C5–C7 | [P] (FTP ≈ MLSS met ± 9% individuele fout, Borszcz 2019; CP ligt doorgaans boven MLSS, Jones et al. 2019) |
 
-- **Anker:** de zones hangen aan eFTP. Als eFTP uit het CP-model komt (kader §1), dan **eFTP = 0,96 × CP** als startwaarde, omdat CP boven het maximale metabole evenwicht kan liggen. [H] (open vraag Q2 voor de fysioloog)
+- **Eén grens voor hoog:** overal in v3 (VO2-dosis, guardrails, telwijze, stevige dagen, AC's) betekent "hoog" **tijd boven 100% FTP**. De Coggan-grens C4/C5 (105%) gebruiken we niet om te tellen. Zo telt VO2 4×8 aan 102–105% (#30) zowel als hoog als in de VO2-dosis. [H]
+- **Anker:** de zones hangen aan eFTP. Als eFTP uit het CP-model komt (kader §1), dan **eFTP = 0,96 × CP** als startwaarde, omdat CP boven het maximale metabole evenwicht kan liggen. [H] (vraag 3 voor de fysioloog)
 
 ### 1.2 Telwijze (tijd in zone)
 | Situatie | Hoe tellen | Label |
@@ -53,7 +54,7 @@ Om verwarring te vermijden: het **3-zonemodel** heet altijd **laag / midden / ho
 ---
 
 ## 2. Methodiek per uren-categorie (segmenten van kader §5ter)
-We gebruiken de **5 segmenten van ADR-011** in plaats van Gertjans grenzen (0–5 / 5–10 / 10–15 / 15–20 / 20+): geen bron onderbouwt die grenzen beter (research §7 G3), en de segmenten zijn aanvaard. Mapping: 0–5 u ≈ Starter + Recreant · 5–10 u ≈ Gedreven · 10–15 u = Gevorderd · 15–20 en 20+ ≈ Atleet.
+We gebruiken de **5 segmenten van ADR-011** in plaats van Gertjans grenzen (0–5 / 5–10 / 10–15 / 15–20 / 20+): geen bron onderbouwt die grenzen beter (research §7 G3), en de segmenten zijn aanvaard. Mapping: 0–5 u ≈ Starter + Recreant · 5–10 u ≈ Gedreven · 10–15 u = Gevorderd · 15–20 en 20+ ≈ Atleet. **Meer dan 25 u/week** valt buiten de doelgroep: Eddy plant dan als Atleet met het plafond van 25 u en zegt eerlijk dat een coach beter past. [H]
 
 ### 2.1 Defaults per segment (ambitie "Beter worden", fase Opbouw)
 De tijdbanden zijn **afgeleid uit de geplande sessies** op het midden van de urenband (rekenvoorbeeld onder de tabel), niet omgekeerd. De validatietest van ADR-016 herrekent ze. [H]
@@ -64,7 +65,9 @@ De tijdbanden zijn **afgeleid uit de geplande sessies** op het midden van de ure
 | **Recreant** | 3–6 | piramidaal | 3–5 | 1 midden + 1 hoog | 70–80 / 15–25 / ≤ 6% | 1,5–2,5 u, laag (doelblok pas in Specifiek) | [P] model · [H] getallen |
 | **Gedreven** (kern) | 6–10 | piramidaal | 4–6 | 1 midden + 1 hoog + doelblok in de lange rit | 75–82 / 13–20 / ≤ 5% | 2–3,5 u met een doelblok | [P] model · [H] getallen |
 | **Gevorderd** | 10–15 | piramidaal | 5–8 | 2–3 | 78–85 / 10–16 / 3–6% | 3–4 u | [P]/[H] |
-| **Atleet** | 15–25 | piramidaal (Basis) → polariserend (Opbouw, Specifiek) | 7–12 | 3 | 82–88 / 6–12 / 4–7% | 4–5 u, back-to-back | [P] richting (Seiler & Kjerland 2006; Stöggl & Sperlich 2015) · [H] getallen |
+| **Atleet** | 15–25 | piramidaal (Basis) → in sessies polariserend (Opbouw, Specifiek: 2 hoog + 1 midden) | 7–12 | 3 | 82–88 / 6–12 / 4–7% | 4–5 u, back-to-back | [P] richting (Seiler & Kjerland 2006; Stöggl & Sperlich 2015) · [H] getallen |
+
+**Atleet, sessies versus tijd:** "polariserend" slaat bij Atleet op de **sleutelsessies** (sessie-doelzone, §1.2: 2 hoog, 1 midden), zoals Seiler het model in sessies beschrijft. In tijd blijft midden (6–12%) groter dan hoog (4–7%), omdat werkintervallen hoog kort zijn en lange duurritten ook tempo-stukken bevatten. In tijd is het dus nog piramidaal. Dat is bewust; of een echt polariserende tijdband (hoog > midden) beter is, staat als open punt in het reviewpakket (§7). [H]
 
 **Rekenvoorbeeld (Gedreven, 8 u = 480 min):** midden-sessie 2×20 min = 40 · doelblok lange rit 2×15 = 30 · tempo-afsluiter in een duurrit 10 → midden ≈ 80 min = 17% · VO2 5×4 min = 20 → hoog ≈ 4%. **Recreant 4,5 u (270 min):** sweetspot 2×15 = 30 + tempo 10 → 15%; 30/15 (2×8×30 s) = 8 min → 3%. In **sessies** is dat ± 1 hoog op 4–5, wat overeenkomt met de "20% hoog in sessies" van v2.1; het verschil zit in drempel → midden en meer midden. [H]
 
@@ -75,7 +78,7 @@ De tijdbanden zijn **afgeleid uit de geplande sessies** op het midden van de ure
 ### 2.2 Verschuiving per fase (Recreant en Gedreven; de andere segmenten analoog)
 **VO2-dosis = de kleinste van** de absolute minuten en het percentage van de weektijd. [H]
 
-| Fase | Midden | Hoog (tijd in C5+ per week) | Lange rit | Label |
+| Fase | Midden | Hoog (tijd > 100% FTP per week) | Lange rit | Label |
 |---|---|---|---|---|
 | **Basis** | 1× tempo/sweetspot (2×15–3×15 min) | **1 korte VO2- of neuromusculaire prikkel vanaf week 1**: max **min(12 min, 4% van de weektijd)** (bv. 2×8×30/15 s; of 6–8×10 s sprints in een duurrit) | laag, langer wordend; KH volgens duur (§3.4) | [P] prikkel (Milanović 2015; Rønnestad 2015) · [H] dosis |
 | **Opbouw** | 1× drempel / over-unders | 1× VO2: max **min(20 min, 6%)** | Gedreven: met een doelblok (2×10–2×15 min midden) | [P]/[H] |
@@ -104,6 +107,7 @@ Achterwaarts vanaf het A-doel. [P] structuur (Bompa & Buzzichelli 2019; Issurin 
 - **Lange-ritmomenten** (kader §3.1: 2–3× 90–120 km, 3–6 wk vóór het A-doel) staan **in de fasekalender op week −6 tot −3**, ongeacht de fase waarin die weken vallen, nooit in een herstelweek. [H]
 - **Lange cols / gran fondo ≥ 5 u:** Eddy raadt **≥ 16 weken** aan; bij 12 wk toont de haalbaarheidscheck dat eerlijk. [H]
 - Bij 2:1 worden de blokken 3 weken (2+1). [H]
+- **Na een A-doel:** 1–2 weken herstel (los rijden, geen sleutelsessies) vóór week 1 van het volgende programma. Dat vervangt de aparte fase "Herstel/transitie" van kader §4 (A21). [P] (kader §4) · [H] plaats
 - Zonder doel ("Fitter worden"): rollende blokken van 4 wk Basis/Opbouw; elke 3e blok een drempelblok. [H]
 
 ---
@@ -164,13 +168,13 @@ Volgens ritduur, niet voor iedereen hetzelfde. Algemene info, geen medisch of di
 | **B-doel** | het B-doel zelf is het PR-moment van dat blok | Geen extra maximale dag | [H] |
 
 - **Vervangt R8** (kader §8) gedeeltelijk: "geen maximale inspanning van 3–20 min in 6 wk" plant geen extra poging meer, maar zet het eerstvolgende FTP-moment op "aanbevolen". [H]
-- **Open vraag** (Q8): FTP-moment einde herstelweek of begin volgend blok.
+- **Open vraag** (vraag 10 voor de fysioloog): FTP-moment einde herstelweek of begin volgend blok.
 
 ### 4.1 FTP-pogingen: types en omrekening
 | Type | Omrekening | Onzekerheid | Voor wie (default) | Label |
 |---|---|---|---|---|
 | **CP uit gewone ritten** (beste inspanningen van ≥ 2 duren tussen 3 en 20 min, 90 d) | eFTP = 0,96 × CP (§1.1) | lager als de duren ver uit elkaar liggen en recent zijn | iedereen, als de data volstaan | [P] (Karsten 2015) · [H] factor |
-| **Rampetest** | 0,75 × beste 1 min | overschat bij anaeroob sterke renners | Starter en wie nog nooit een maximale 20 min reed | [P] |
+| **Rampetest** | 0,75 × beste 1 min | overschat bij anaeroob sterke renners | Starter en wie nog nooit een maximale 20 min reed | [P] gangbare praktijk in trainingsplatformen; geen peer-reviewde validatie in onze bronnen (vraag aan de fysioloog) |
 | **20-min-poging** | 0,95 × P20 | ± 9% individueel (Borszcz 2019; grotere bias in Lillo-Beviá et al. 2022); pacing moeilijk voor beginners | Gedreven en hoger, na ≥ 1 eerdere poging | [P] |
 | **10-min-poging** | 0,90 × P10 | groter dan bij 20 min | wie geen 20 min wil; liefst gecombineerd met een 3-min-waarde → 2-punts-CP | [H] |
 
@@ -183,14 +187,14 @@ Volgens ritduur, niet voor iedereen hetzelfde. Algemene info, geen medisch of di
 | **Duurvermogen** (indicatief) | zie hieronder | duurvermogen-poging + lange ritten | < 2 geldige metingen in 12 wk | [P] concept (Maunder 2021) · [H] meting |
 | **Explosiviteit** | beste 15 s · 30 s · 2 min van 90 d, seizoensbeste als referentie | gewone ritten + kort-PR-momenten | geen nieuwe waarde in 6 wk | [P] |
 
-**Duurvermogen, meetmethode v3** [H] (Q6 voor de fysioloog):
+**Duurvermogen, meetmethode v3** [H] (vraag 7 voor de fysioloog):
 1. **Persoonlijke arbeidsdrempel D:** het 75e percentiel van de kJ/kg van de eigen ritten ≥ 90 min in de laatste 12 wk, begrensd tussen 8 en 20 kJ/kg. Zo haalt elke renner D in zijn eigen lange ritten. (Ter info: een Recreant aan ± 1,8 W/kg rijdt in 2,5 u ± 16 kJ/kg.) [H]
 2. **Primair, gestandaardiseerd:** de **duurvermogen-poging**: een duurblok in C2 tot D, dan **10 min maximaal**. Behoud = P10 vermoeid ÷ P10 fris, met als referentie een frisse 10-min-waarde van **≤ 4 wk oud** (FTP-moment of gewone rit), bij dezelfde eFTP-periode. [H]
 3. **Secundair, uit gewone ritten:** dezelfde verhouding met de beste 10 min **na D in dezelfde rit**; alleen als indicator, want parcours en wil spelen mee. [H]
 4. **Waarom 10 min:** een compromis tussen gevoeligheid en haalbaarheid. In de literatuur dalen zowel 5 als 20 min na ± 1.000 kJ bij goed getrainde amateurs met ± 10%; in één kleine studie onderscheidde alleen 20 min succesvolle van minder succesvolle renners (Barsumyan 2025, beide studies). 10 min ligt bovendien op een as van het vermogensprofiel. [H]
 5. **Tonen:** tot de fysioloog oordeelt **als indicatie** ("je hield 93% vast na 14 kJ/kg"), niet als score met een harde doelwaarde. Aanvullend: langste rit van 6 wk (u en kJ/kg) en decoupling (Pw:HR). [H]/[P]
 
-- **Vermogensprofiel (spinnenweb):** assen 15 s · 30 s · 2 · 5 · 10 · 20 min; "nu (90 d)", "beste dit seizoen" en een stippellijn "wat je doel vraagt" (§3.3). [P]
+- **Vermogensprofiel (spinnenweb):** assen 15 s · 30 s · 2 · 5 · 10 · 20 min; "nu (90 d)", "beste dit seizoen" en een stippellijn "wat je doel vraagt" (§3.3). [P] (vermogensprofiel: Allen, Coggan & McGregor 2019) · [H] keuze van de assen
 - **Validatie:** golden tests per vermogen; eFTP en piekwaarden ≤ 2% van Intervals.icu (kader §1). [P]
 
 ---
@@ -252,7 +256,7 @@ Gewijzigd t.o.v. v0.1: #12 en #40 hoog · #30 "VO2 6×2" vervangen door "VO2 4×
 | A2 | Basis 75/15/10, Opbouw 70/10/20 | Per segment, met een **VO2-dosis in minuten én %** | Research §3 | kader §3 |
 | A3 | Drempel telt als hoog (sleutelsessie "Z3") | **Drempel = midden**; grens midden/hoog op 100% FTP | Zonelogica; FTP ≈ MLSS met marge | kader §2, §3, §5bis, §11 |
 | A4 | Open vraag "sessies of tijd?" | **Plannen in sessies, meten en begrenzen in tijd**, met een vaste telwijze (§1.2) | Research §1.3 | kader §3, `STATUS.md` |
-| A5 | Intensieve dag = Z3-dag; Recreant "1 stevig" | **Stevige dag** incl. midden en lange rit met doelblok; max per segment (Recreant **2**, Gedreven 3); PR vervangt, komt er niet bij | Midden is ook vermoeiend; Recreant krijgt 1 midden + 1 hoog | kader §5bis, §5ter, §11, R4 |
+| A5 | Intensieve dag = Z3-dag; stevig per segment: Starter 0–1 · Recreant 1 · Gedreven 2 · Gevorderd 2–3 · Atleet 3 | **Stevige dag** incl. midden en lange rit met doelblok; max per segment: Starter **2** · Recreant **2** · Gedreven **3** · Gevorderd **3** · Atleet **4** (§1.3); PR vervangt, komt er niet bij | Midden en een lange rit met doelblok tellen nu mee als stevig, dus het maximum stijgt mee; de echte hoog-dosis daalt (§2.2) | kader §5bis, §5ter, §11, R4 · **ADR-011** |
 | A6 | Guardrail alleen op hoog-tijd | + **midden ≤ 35%** | Meer midden vraagt een plafond | kader §11, §5ter |
 | A7 | Duurvermogen alleen in "Beter dan ooit" en in de haalbaarheidscheck | **Derde as** voor iedereen: doel, indicatieve meting, lange rit met doel, duur-modifier per doel | Research §2 | kader §3.1, §5ter, §12 |
 | A8 | Herstelratio per ambitie (2:1 of 3:1 volgens leeftijd) | **3:1 default**, 2:1 als voorstel bij R2/R3-signalen of op vraag | Research §4 | kader §4, §5ter |
@@ -266,7 +270,12 @@ Gewijzigd t.o.v. v0.1: #12 en #40 hoog · #30 "VO2 6×2" vervangen door "VO2 4×
 | A16 | Alleen een gezondheidsdisclaimer | **Screening vóór deelname** + **poort** vóór maximale inspanningen (§8) | Riebe et al. 2015 | kader (intro), §9, §11 |
 | A17 | KH 60–90 g/u bij > 2,5 u (kader §7) | KH **volgens ritduur** ook in training (§3.4) | Jeukendrup 2014 | kader §7, §3.1 |
 | A18 | HR-modus: dezelfde training in HR-zones | HR-modus telt per sessie + sessie-RPE; bètablokkers → RPE (§8) | HR-vertraging, medicatie | kader §2, §10 |
+| A20 | Lange rit 2–3 u (± ≤ 70 km) voor iedereen (kader §3.1) | Lange rit **per segment**: Starter 60–90 min · Recreant 1,5–2,5 u · Gedreven 2–3,5 u · Gevorderd 3–4 u · Atleet 4–5 u (§2.1) | Duurvermogen als derde as; de lange rit schaalt mee met de uren | kader §3.1 |
+| A21 | Fase **Herstel/transitie** na het doel (1–2 wk, kader §4) | Valt weg als aparte fase in de programma's van 12/16/20 wk (§2.4); na een A-doel start Eddy met 1–2 weken herstel vóór het volgende programma (Basis week 1) | Eenvoudiger fasekalender; het herstel na een doel blijft | kader §4 |
+| A22 | Compensatie stopt bij "max 3 Z3-sessies, Z3-tijd ≤ ± 10%" (kader §5ter, §11; **ADR-011**) | Compensatie stopt bij hoog ≤ 10%, **midden ≤ 35%** en de max stevige dagen per segment (§2.1, §1.3) | Drempel telt niet meer als hoog | kader §5ter, §11 · **ADR-011** |
 | A19 | Laag < 75–80% FTP | Laag < **75%** (configureerbaar 70–80%) | Verborgen midden-tijd bij recreanten vermijden | kader §2 |
+
+**Conflict met een aanvaarde ADR:** A5, A14 en A22 wijzigen regels die **ADR-011** (Aanvaard) vastlegt: de stevige dagen per segment, de grenzen van de gedeeltelijke compensatie en `feasibility.base_if`. Dat gebeurt alleen als ADR-017 aanvaard wordt; tot dan geldt ADR-011. ADR-017 vermeldt dit.
 
 **Ongewijzigd:** kernmetrics (§1), Coggan-zonegrenzen, A/B/C-doelen (§5), ramp per segment × ambitie (§5ter), paceplan (§7), R1–R7, R9–R10, doelscore-formule (§12bis).
 
@@ -293,13 +302,13 @@ Gewijzigd t.o.v. v0.1: #12 en #40 hoog · #30 "VO2 6×2" vervangen door "VO2 4×
 - **Woon-werk:** telt in de tijdverdeling volgens §1.2; IF ≥ 0,85 = stevige dag.
 - **Segmentwissel midden in een blok:** pas bij het begin van het volgende blok.
 
-**Bekend risico buiten scope:** wielrennende masters hebben een verhoogd risico op lage botdichtheid en spiermassaverlies; ETM v3 bevat geen kracht- of botbelastende training. Dat staat als vraag bij de fysioloog (Q14). [P]
+**Bekend risico buiten scope:** wielrennende masters hebben een verhoogd risico op lage botdichtheid en spiermassaverlies; ETM v3 bevat geen kracht- of botbelastende training. Dat staat als vraag bij de fysioloog (vraag 15). [P]
 
 ---
 
 ## 9. Acceptatiecriteria (voor de latere bouwslice; nu toetsbaar als scenario)
 - AC1 Given een Gedreven renner (8 u/wk, 5 sessies, Beter worden, Opbouw), When de week gepland wordt, Then bevat ze 1 midden- en 1 hoog-sleutelsessie en een lange rit met doelblok (3 stevige dagen, nooit 3 op rij), en ligt de geplande tijd in midden tussen 13 en 20% en in hoog ≤ 5%. · scenario
-- AC2 Given een Recreant van 3 u/wk in week 1 van Basis, When de week gepland wordt, Then is er precies 1 hoog-prikkel met ≤ 7 min in C5+ (= min(12 min, 4% van 180 min)). · scenario
+- AC2 Given een Recreant van 3 u/wk in week 1 van Basis, When de week gepland wordt, Then is er precies 1 hoog-prikkel met ≤ 7 min boven 100% FTP (= min(12 min, 4% van 180 min)), en telt een interval aan 102% mee in die 7 min. · scenario
 - AC3 Given drempelsessies op ma en di, When de renner op wo een VO2-sessie wil zetten, Then weigert de guardrail ("3 stevige dagen op rij"). · scenario
 - AC4 Given een Recreant met 3 sessies en een FTP-moment op dag 6 van de herstelweek, When de week gepland wordt, Then vervangt de FTP-poging de midden-sessie en zijn er max 2 stevige dagen. · scenario
 - AC5 Given een duurvermogen-poging met P10 vermoeid 238 W na D en een frisse P10 van 250 W van 3 wk oud, When de metrics rekenen, Then is het behoud 95,2% (indicatief). Met een frisse P10 van 5 wk oud: "onzeker". · unit

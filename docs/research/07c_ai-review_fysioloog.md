@@ -72,3 +72,26 @@ De reviewer vond **geen blogs of fora als onderbouwing**: de whitelist wordt ger
 
 ## 4. Vragen die de reviewer miste voor de menselijke fysioloog
 Alle 10 zijn opgenomen in het reviewpakket, binnen het maximum van 15 vragen (samengevoegd waar nodig): zone-anker en grenzen (Q2) · telwijze en HR/bètablokkers (Q3) · stevige dagen bij 3–4 sessies (Q4) · screening en poort (Q10) · gran fondo met korte lange ritten (Q12) · gepaarde duurvermogenmeting en haalbare D (Q6) · KH-dosis en darmtraining (Q7) · kracht/bot bij masters en vrouwen (Q14) · Q6 en Q13 herschreven zonder foute premisse en met segment/historiek.
+
+> De vraagnummers hierboven horen bij reviewpakket v0.2. In v0.3 is het pakket herschreven tot 15 enkelvoudige vragen; de onderwerpen blijven, de nummers zijn verschoven.
+
+## 5. Tweede AI-review (v0.2 → v0.3)
+> ⚠ **AI-review, geen vervanging van een fysioloog.**
+
+**Datum:** 02/12/2026 · **Gereviewd:** spec v0.2, research, reviewpakket v0.2, ADR-015–017 (commit `7dc5895`), door een verse reviewer-agent. Doel: de verwerking van de eerste review nakijken, want die was zelf nog niet nagelezen.
+**Oordeel:** groen met opmerkingen; geen blokkerende punten. Alle vijf opdrachtonderdelen geleverd; de skill `eddy-training` is niet gewijzigd.
+
+| # | Ernst | Bevinding (kort) | Verwerking in v0.3 |
+|---|---|---|---|
+| 1 | I | Hoog = > 100% FTP, maar gemapt op C5–C7 (vanaf 106%) en de VO2-dosis telde "C5+": VO2 4×8 aan 102–105% telde als hoog maar niet in de dosis | Spec §1.1: één grens, hoog = tijd > 100% FTP overal; mapping "C4 boven 100% + C5–C7"; §2.2 en AC2 tellen "> 100% FTP" |
+| 2 | I | ADR-017 noemde het conflict met de aanvaarde ADR-011 niet (stevige dagen, compensatiegrenzen, `base_if`) | ADR-017: expliciete alinea "Conflict met een aanvaarde ADR: ADR-011"; spec §7 idem |
+| 3 | I | Afwijkingentabel onvolledig: A5 miste 3 van de 5 segmenten; lange rit per segment en het wegvallen van Herstel/transitie ontbraken | Spec §7: A5 volledig, nieuwe A20 (lange rit), A21 (Herstel/transitie, met een regel in §2.4), A22 (compensatiegrenzen) |
+| 4 | I | Atleet "polariserend" maar de tijdband is piramidaal | Spec §0 en §2.1: polariserend **in sessies**, piramidaal in tijd, met uitleg; vraag 1 aan de fysioloog |
+| 5 | I | Reviewpakket: 15 vragen met ± 35 deelvragen, verwijst naar repo-paden | Pakket v0.3: losstaand, 15 enkelvoudige vragen, bibliotheek en bronnen als bijlage, ook als pdf |
+| 6 | I | De verwerking van review 1 was door niemand nagekeken | Deze review; v0.3 krijgt nog een korte controle door een verse reviewer vóór Gertjan de PR mergt |
+| 7 | K | [C] dekte ook de eigen poort en een leeftijdsframing (Riebe 2015 schrapte leeftijd net als criterium) | Research §0.10 en spec §0.9: [C] alleen voor het principe, [P]/[H] voor de uitwerking, leeftijd weg |
+| 8 | K | Rampetest (0,75) en vermogensprofiel zonder bron | Rampetest: "[P] gangbare praktijk, geen peer-reviewde validatie in onze bronnen"; vermogensprofiel: Allen, Coggan & McGregor 2019 |
+| 9 | K | 4 bronnen zonder volume of DOI | Gemarkeerd als "nog aan te vullen" in research §9 (niet te verifiëren vanuit de werkomgeving) |
+| 10 | K | ADR-015 D1 (Aanvaard) bevat aannames van Claude | Gemarkeerd als "voorstel van Claude, nog niet expliciet bevestigd door Gertjan" |
+| 11 | K | Spec noemt de module `methodology` terwijl ADR-016 Voorgesteld is | Spec-kop: "als ADR-016 aanvaard wordt" |
+| 12 | K | > 25 u/week valt in geen segment | Spec §2: regel toegevoegd (plannen als Atleet met plafond 25 u) |
