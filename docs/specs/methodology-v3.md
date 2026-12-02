@@ -81,7 +81,7 @@ De tijdbanden zijn **afgeleid uit de geplande sessies** op het midden van de ure
 | Fase | Midden | Hoog (tijd > 100% FTP per week) | Lange rit | Label |
 |---|---|---|---|---|
 | **Basis** | 1× tempo/sweetspot (2×15–3×15 min) | **1 korte VO2- of neuromusculaire prikkel vanaf week 1**: plafond **min(12 min, 4% van de weektijd)**, opbouwend: week 1–2 max 6 min, week 3–4 max 9 min, daarna 12 min. Vóór de veiligheidspoort (§8) alleen **submaximale** vormen (30/15 op ± 105–115%, 6×8–10 s krachtig, niet all-out) | laag, langer wordend; KH volgens duur (§3.4) | [P] prikkel (Milanović 2015; Rønnestad 2015) · [H] dosis |
-| **Opbouw** | 1× drempel / over-unders | 1× VO2: max **min(20 min, 6%)** | Gedreven: met een doelblok (2×10–2×15 min midden) | [P]/[H] |
+| **Opbouw** | 1× drempel / over-unders | 1× VO2: max **min(20 min, 6%)** | Gedreven: om de week een doelblok (2×8 → 2×15 min midden) | [P]/[H] |
 | **Specifiek** | volgens de doelcategorie (§3) | volgens de doelcategorie, max **min(35 min, 8%)** | de meest doelgelijke sessie van de week; lange-ritmomenten (§2.4) | [P]/[H] |
 | **Herstelweek** | geen lange blokken | 1–2 korte prikkels; **met een FTP-poging: max 1 extra korte prikkel** | korter, laag | [P] (Bosquet 2007, extrapolatie) |
 | **Taper** | kort, op doelvermogen | korte openers | geen lange rit in de laatste 5–7 d | [C] taperprincipe voor getrainde atleten · [P] voor recreanten (extrapolatie) |
@@ -127,7 +127,7 @@ De categorie wordt **voorgesteld** uit het doelprofiel (kader §6, `routes`) en 
 
 **Controle met de voorbeelden** (golden tests in `goals`): Ronde-cyclo (korte hellingen, 5–7 u) → Korte hellingen, duurvermogen 1 plaats hoger · Luik-Bastenaken-Luik (klimmen van 10–25 min) → Heuvelachtig, duurvermogen hoger · Marmotte, Ötztaler, Maratona → Lange cols · een vlakke rit van 5 u → Heuvelachtig, duurvermogen hoger. [H]
 
-### 3.2 Mix in de fase Specifiek (Gedreven; andere segmenten schalen mee met §2.1)
+### 3.2 Mix in de fase Specifiek (Gedreven; andere segmenten schalen mee met §2.1, altijd binnen de midden-guardrail van hun segment, bv. ≤ 20% bij > 10 u)
 Voor **Starter en Recreant** (max 2 stevige dagen) vervangt het doelblok van de lange rit in Specifiek de midweekse midden-sessie; de midweek houdt de hoog-sessie en duur. [H]
 | Categorie | Midden-sessie | Hoog-sessie | Lange rit | Basisvolgorde vermogens | Tijd laag / midden / hoog | Label |
 |---|---|---|---|---|---|---|
@@ -169,7 +169,7 @@ Eddy noemt een doel **"niet verantwoord haalbaar"** als minstens één regel gel
 ---
 
 ## 4. PR-momenten (r4 §4.2, na review)
-**Regels:** per blok van 4 wk **2 PR-momenten**: één **FTP-moment** en één **kort-PR-moment** (welke duren, volgt uit de fase) · een PR-moment **vervangt** een sleutelsessie van die week (§1.3), komt er nooit bij · overslaan = één tik, geen schuld · de maximale inspanning zelf duurt max 30 min · een nieuwe FTP wordt altijd **voorgesteld** (kader §9) · **records uit gewone ritten tellen ook** (R7), een PR-moment is een uitnodiging (Karsten 2015) · **eerst de poort van §8**. [P]/[H]
+**Regels:** per blok van 4 wk **2 PR-momenten**: één **FTP-moment** en één **kort-PR-moment** (welke duren, volgt uit de fase) · een PR-moment **vervangt** een sleutelsessie van die week (§1.3), komt er nooit bij · overslaan = één tik, geen schuld · de maximale inspanning zelf duurt max 30 min · een nieuwe FTP wordt altijd **voorgesteld** (kader §9) · **records uit gewone ritten tellen ook** (R7), een PR-moment is een uitnodiging (Karsten 2015) · **eerst de poort van §8**; vóór de poort wordt een ⚠-PR-moment overgeslagen of vervangen door een submaximale variant (bv. 3×15 s krachtig, niet all-out). [P]/[H]
 
 | Moment | Welke PR's | Waarom | Label |
 |---|---|---|---|
@@ -184,7 +184,7 @@ Eddy noemt een doel **"niet verantwoord haalbaar"** als minstens één regel gel
 ### 4.1 FTP-pogingen: types en omrekening
 | Type | Omrekening | Onzekerheid | Voor wie (default) | Label |
 |---|---|---|---|---|
-| **CP uit gewone ritten** (≥ **3** maximale inspanningen in 90 d, waarvan ≥ 1 van 3–5 min en ≥ 1 van 12–20 min) | eFTP = 0,96 × CP (§1.1) | alleen bruikbaar als de fit klopt: SEE(CP) ≤ 5% en W′ 6–30 kJ; een update verandert eFTP met hoogstens ±5%; anders de laatste test-eFTP, gemarkeerd "onzeker" | iedereen, als de data volstaan | [P] (Karsten 2015) · [H] factor en kwaliteitsregels (07d) |
+| **CP uit gewone ritten** (≥ **3** maximale inspanningen in 90 d, waarvan ≥ 1 van 3–5 min en ≥ 1 van 12–20 min) | eFTP = 0,96 × CP (§1.1) | alleen bruikbaar als de fit klopt: SEE(CP) ≤ 5% en W′ 6–30 kJ; een update verandert eFTP met hoogstens ±5%; anders de laatste test-eFTP, gelabeld *CP zwak* | iedereen, als de data volstaan | [P] (Karsten 2015) · [H] factor en kwaliteitsregels (07d) |
 | **Rampetest ⚠** (maximaal, dus **pas na de poort**, §8) | 0,75 × beste 1 min, alleen bij één vast protocol (start 100 W, +20 W/min; +15 W/min voor lichte renners) | overschat bij anaeroob sterke renners, onderschat diesels; uitkomst "voorlopig", na 4–6 wk vervangen door CP-eFTP; < 1,5 of > 4,5 W/kg bij een Starter: laten bevestigen | Starter na de poort, wie nog nooit een maximale 20 min reed | [P] gangbare praktijk; geen peer-reviewde validatie in onze bronnen · [H] protocol (07d) |
 | **Submaximale schatting** (vóór de poort) | 20 min op RPE 6–7 ("stevig maar beheerst") × 0,90, of uit HR | groot; altijd "voorlopig" | iedereen vóór de poort zonder bruikbare CP | [H] (07d) |
 | **20-min-poging** | 0,95 × P20 | ± 9% individueel (Borszcz 2019; grotere bias in Lillo-Beviá et al. 2022); pacing moeilijk voor beginners | Gedreven en hoger, na ≥ 1 eerdere poging | [P] |
@@ -227,7 +227,7 @@ Verdeling volgens r4 §4.1. Elke training schaalt van haar minimumduur tot 120 m
 | 7 | Duur met tempo-afsluiter | Duur | laag | C2, laatste 10 min C3 | duurvermogen |
 | 8 | Duur lage cadans | Duur | laag | C2 + 4×5 min 60–70 rpm | cols |
 | 9 | Lange duurrit met voeding | Lange rit | laag | C2, KH volgens duur (§3.4) | alle |
-| 10 | Lange rit + doelblok op het einde | Lange rit | midden | C2, in het laatste uur 2×10–2×15 min sweetspot | duurvermogen, Gedreven+ |
+| 10 | Lange rit + doelblok op het einde | Lange rit | midden | C2, in het laatste uur 2×8 → 2×15 min sweetspot (om de week) | duurvermogen, Gedreven+ |
 | 11 | Lange rit klimmen op doelvermogen | Lange rit | midden | C2 + klimmen op paceplanvermogen | cols |
 | 12 | Lange rit met herhaalde aanzetten | Lange rit | **hoog** | C2 + 6–10 × 1–2 min boven drempel in de laatste 90 min | klassiekers |
 | 13 | Tempo 2×20 | Tempo/Sweetspot | midden | 2×20 min C3 | Basis |
@@ -270,8 +270,8 @@ Gewijzigd t.o.v. v0.1: #12 en #40 hoog · #30 "VO2 6×2" vervangen door "VO2 4×
 | A2 | Basis 75/15/10, Opbouw 70/10/20 | Per segment, met een **VO2-dosis in minuten én %** | Research §3 | kader §3 |
 | A3 | Drempel telt als hoog (sleutelsessie "Z3") | **Drempel = midden**; grens midden/hoog op 100% FTP | Zonelogica; FTP ≈ MLSS met marge | kader §2, §3, §5bis, §11 |
 | A4 | Open vraag "sessies of tijd?" | **Plannen in sessies, meten en begrenzen in tijd**, met een vaste telwijze (§1.2) | Research §1.3 | kader §3, `STATUS.md` |
-| A5 | Intensieve dag = Z3-dag; stevig per segment: Starter 0–1 · Recreant 1 · Gedreven 2 · Gevorderd 2–3 · Atleet 3 | **Stevige dag** incl. midden en lange rit met doelblok; max per segment: Starter **2** · Recreant **2** · Gedreven **3** · Gevorderd **3** · Atleet **4** (§1.3); PR vervangt, komt er niet bij | Midden en een lange rit met doelblok tellen nu mee als stevig, dus het maximum stijgt mee; de echte hoog-dosis daalt (§2.2) | kader §5bis, §5ter, §11, R4 · **ADR-011** |
-| A6 | Guardrail alleen op hoog-tijd | + **midden ≤ 35%** | Meer midden vraagt een plafond | kader §11, §5ter |
+| A5 | Intensieve dag = Z3-dag; stevig per segment: Starter 0–1 · Recreant 1 · Gedreven 2 · Gevorderd 2–3 · Atleet 3 | **Stevige dag** incl. midden en lange rit met doelblok; max per segment: Starter **2** · Recreant **2** · Gedreven **3** · Gevorderd **3** · Atleet **4** (§1.3); Starter en Recreant **nooit 2 op rij** (kader §11: max 2 op rij); PR vervangt, komt er niet bij | Midden en een lange rit met doelblok tellen nu mee als stevig, dus het maximum stijgt mee; de echte hoog-dosis daalt (§2.2) | kader §5bis, §5ter, §11, R4 · **ADR-011** |
+| A6 | Guardrail alleen op hoog-tijd | + midden ≤ **35/25/20%** volgens de uren en midden + hoog ≤ 40% | Meer midden vraagt een plafond | kader §11, §5ter |
 | A7 | Duurvermogen alleen in "Beter dan ooit" en in de haalbaarheidscheck | **Derde as** voor iedereen: doel, indicatieve meting, lange rit met doel, duur-modifier per doel | Research §2 | kader §3.1, §5ter, §12 |
 | A8 | Herstelratio per ambitie (2:1 of 3:1 volgens leeftijd) | **3:1 default**, 2:1 als voorstel bij R2/R3-signalen of op vraag | Research §4 | kader §4, §5ter |
 | A9 | Pogingen via R8 en een kalibratieweek | **2 PR-momenten per blok**, typen + omrekening (§4.1) | r4 §4.2 + research §5 | kader §8 (R8), §9 |
@@ -287,7 +287,7 @@ Gewijzigd t.o.v. v0.1: #12 en #40 hoog · #30 "VO2 6×2" vervangen door "VO2 4×
 | A19 | Laag < 75–80% FTP | Laag < **75%** (configureerbaar 70–80%) | Verborgen midden-tijd bij recreanten vermijden | kader §2 |
 | A20 | Lange rit 2–3 u (± ≤ 70 km) voor iedereen (kader §3.1) | Lange rit **per segment**: Starter 60–90 min · Recreant 1,5–2,5 u · Gedreven 2–3,5 u · Gevorderd 3–4 u · Atleet 4–5 u (§2.1) | Duurvermogen als derde as; de lange rit schaalt mee met de uren | kader §3.1 |
 | A21 | Fase **Herstel/transitie** na het doel (1–2 wk, kader §4) | Valt weg als aparte fase in de programma's van 12/16/20 wk (§2.4); na een A-doel start Eddy met 1–2 weken herstel vóór het volgende programma (Basis week 1) | Eenvoudiger fasekalender; het herstel na een doel blijft | kader §4 |
-| A22 | Compensatie stopt bij "max 3 Z3-sessies, Z3-tijd ≤ ± 10%" (kader §5ter, §11; **ADR-011**) | Compensatie stopt bij hoog ≤ 10%, **midden ≤ 35%** en de max stevige dagen per segment (§2.1, §1.3) | Drempel telt niet meer als hoog | kader §5ter, §11 · **ADR-011** |
+| A22 | Compensatie stopt bij "max 3 Z3-sessies, Z3-tijd ≤ ± 10%" (kader §5ter, §11; **ADR-011**) | Compensatie stopt bij hoog ≤ 10%, midden ≤ **35/25/20%** volgens de uren en midden + hoog ≤ 40% en de max stevige dagen per segment (§2.1, §1.3) | Drempel telt niet meer als hoog | kader §5ter, §11 · **ADR-011** |
 
 **Conflict met een aanvaarde ADR:** A5, A14 en A22 wijzigen regels die **ADR-011** (Aanvaard) vastlegt: de stevige dagen per segment, de grenzen van de gedeeltelijke compensatie en `feasibility.base_if`. Dat gebeurt alleen als ADR-017 aanvaard wordt; tot dan geldt ADR-011. ADR-017 vermeldt dit.
 
@@ -306,9 +306,8 @@ Gewijzigd t.o.v. v0.1: #12 en #40 hoog · #30 "VO2 6×2" vervangen door "VO2 4×
 
 **HR-modus (geen vermogensmeter)** [P]/[H]:
 - Zones uit **LTHR** (veldtest: 30 min gelijkmatig maximaal, gemiddelde HR van de laatste 20 min; Friel 2018; **pas na de poort**) of uit een bekende waarde; vóór de poort uit RPE.
-- **Bètablokkers en calciumantagonisten** (zoals verapamil of diltiazem): RPE-modus, met dezelfde poort.
+- **Bètablokkers en calciumantagonisten** (zoals verapamil of diltiazem): HR-zones zijn ongeldig → RPE-modus, met dezelfde poort.
 - Tellen per **sessie-doelzone + sessie-RPE** (Foster et al. 2001), niet per tijd in HR-zone.
-- **Bètablokkers:** HR-zones zijn ongeldig → RPE-modus.
 - Hoog-trainingen in HR-modus: begrensd in **aantal herhalingen** (bv. max 2 sets 30/15), niet in HR-tijd.
 - De 3 vermogens zijn niet beschikbaar; Voortgang toont belasting, langste rit en sessie-RPE-trend.
 
@@ -319,23 +318,23 @@ Gewijzigd t.o.v. v0.1: #12 en #40 hoog · #30 "VO2 6×2" vervangen door "VO2 4×
 - **Woon-werk:** telt in de tijdverdeling volgens §1.2; IF ≥ 0,85 = stevige dag.
 - **Segmentwissel midden in een blok:** pas bij het begin van het volgende blok.
 
-**Bekend risico buiten scope:** wielrennende masters hebben een verhoogd risico op lage botdichtheid en spiermassaverlies; ETM v3 bevat geen kracht- of botbelastende training. Dat staat als vraag bij de fysioloog (vraag 15). [P]
+**Bekend risico buiten scope:** wielrennende masters hebben een verhoogd risico op lage botdichtheid en spiermassaverlies; ETM v3 bevat geen kracht- of botbelastende training. Zie "Niet in dit voorstel" (krachtmodule als volgende uitbreiding). [P]
 
 ---
 
 ## 9. Acceptatiecriteria (voor de latere bouwslice; nu toetsbaar als scenario)
 - AC1 Given een Gedreven renner (8 u/wk, 5 sessies, Beter worden, Opbouw), When de week gepland wordt, Then bevat ze 1 midden- en 1 hoog-sleutelsessie, en in een week met doelblok (om de week) een lange rit met doelblok (3 stevige dagen, nooit 3 op rij), en ligt de geplande tijd in midden tussen 13 en 20% (≤ 25% guardrail) en in hoog ≤ 5%. · scenario
-- AC2 Given een Recreant van 3 u/wk in week 1 van Basis, When de week gepland wordt, Then is er precies 1 hoog-prikkel met ≤ 7 min boven 100% FTP (= min(12 min, 4% van 180 min)), en telt een interval aan 102% mee in die 7 min. · scenario
-- AC3 Given drempelsessies op ma en di, When de renner op wo een VO2-sessie wil zetten, Then weigert de guardrail ("3 stevige dagen op rij"). · scenario
+- AC2 Given een Recreant van 3 u/wk in week 1 van Basis, When de week gepland wordt, Then is er precies 1 submaximale hoog-prikkel (vóór de poort) met ≤ 6 min boven 100% FTP (= min(6 min opbouw, 12 min, 4% van 180 min)), en telt een interval aan 102% mee in die 6 min. · scenario
+- AC3 Given een Gedreven renner met drempelsessies op ma en di, When de renner op wo een VO2-sessie wil zetten, Then weigert de guardrail ("3 stevige dagen op rij"). · scenario
 - AC4 Given een Recreant met 3 sessies en een FTP-moment op dag 6 van de herstelweek, When de week gepland wordt, Then vervangt de FTP-poging de midden-sessie en zijn er max 2 stevige dagen. · scenario
 - AC5 Given een duurvermogen-poging met P5 vermoeid 238 W na D en een frisse P5 van 250 W van 3 wk oud, When de metrics rekenen, Then is het behoud 95,2% (indicatief). Met een frisse P5 van 5 wk oud: "onzeker". · unit
 - AC5b Given een duurrit van 120 min in C2 met VI 1,05 en W/slag 1,60 in de eerste helft (na 15 min) en 1,54 in de tweede, When de metrics rekenen, Then is de ontkoppeling 3,75% (< 5%, indicatief). · unit
 - AC6 Given een taper vóór een A-doel, When PR-momenten gepland worden, Then is er geen. · scenario
 - AC7 Given R3 ging 2× af in het lopende blok terwijl de belasting volgens plan was, When het volgende blok gepland wordt, Then stelt Eddy 2:1 voor en verandert er niets zonder bevestiging. Given 2× "Drukke week" zonder R2/R3, Then geen voorstel. · scenario
 - AC8 Given een renner zonder afgeronde screening, When het menu wordt opgebouwd, Then verschijnt geen ⚠-training (ook geen rampetest of LTHR-test), is de eFTP CP uit ritten of een submaximale schatting met het label "voorlopig", en zijn de hoog-vormen submaximaal. · scenario
+- AC9 Given de GPX's van de Ronde-cyclo, Luik-Bastenaken-Luik en de Marmotte, When `goals` de categorie toewijst, Then: Korte hellingen (duur +1) · Heuvelachtig (duur +1) · Lange cols. · golden
 - AC10 Given een Recreant met een stevige sessie op dinsdag, When hij woensdag een sweetspot-sessie wil, Then weigert de guardrail ("geen 2 stevige dagen op rij voor Recreant"). · scenario
 - AC11 Given een Marmotte-doel met een haalbare weektijd van 4,5 u, When de haalbaarheid wordt berekend, Then is het oordeel "niet verantwoord haalbaar" met een alternatief. · scenario
-- AC9 Given de GPX's van de Ronde-cyclo, Luik-Bastenaken-Luik en de Marmotte, When `goals` de categorie toewijst, Then: Korte hellingen (duur +1) · Heuvelachtig (duur +1) · Lange cols. · golden
 Nieuwe scenario's SC-16 e.v. komen in `references/scenarios.md` **na** de fysioloog-review (kader §13).
 
 ## AI-niveau en kost
