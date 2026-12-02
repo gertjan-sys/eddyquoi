@@ -76,7 +76,7 @@ De tijdbanden zijn **afgeleid uit de geplande sessies** op het midden van de ure
 - **Compensatie (kader §5ter):** eerst langere midden-blokken in de geplande sessies, dan een extra sleutelsessie; stop aan de eerste guardrail, nu ook de midden-guardrail en de max stevige dagen. [H]
 
 ### 2.2 Verschuiving per fase (Recreant en Gedreven; de andere segmenten analoog)
-**VO2-dosis = de kleinste van** de absolute minuten en het percentage van de weektijd. [H]
+**VO2-dosis = de kleinste van** de absolute minuten en het percentage van de weektijd. Omdat "hoog" overal tijd > 100% FTP is, begrenst die dosis alle hoog-tijd. De **minutengrens geldt voor Starter, Recreant en Gedreven**; bij **Gevorderd en Atleet geldt alleen het percentage** (anders botst ze met hun tijdband, bv. Atleet 4–7% bij 15 u = ≥ 36 min). [H]
 
 | Fase | Midden | Hoog (tijd > 100% FTP per week) | Lange rit | Label |
 |---|---|---|---|---|
@@ -270,10 +270,10 @@ Gewijzigd t.o.v. v0.1: #12 en #40 hoog · #30 "VO2 6×2" vervangen door "VO2 4×
 | A16 | Alleen een gezondheidsdisclaimer | **Screening vóór deelname** + **poort** vóór maximale inspanningen (§8) | Riebe et al. 2015 | kader (intro), §9, §11 |
 | A17 | KH 60–90 g/u bij > 2,5 u (kader §7) | KH **volgens ritduur** ook in training (§3.4) | Jeukendrup 2014 | kader §7, §3.1 |
 | A18 | HR-modus: dezelfde training in HR-zones | HR-modus telt per sessie + sessie-RPE; bètablokkers → RPE (§8) | HR-vertraging, medicatie | kader §2, §10 |
+| A19 | Laag < 75–80% FTP | Laag < **75%** (configureerbaar 70–80%) | Verborgen midden-tijd bij recreanten vermijden | kader §2 |
 | A20 | Lange rit 2–3 u (± ≤ 70 km) voor iedereen (kader §3.1) | Lange rit **per segment**: Starter 60–90 min · Recreant 1,5–2,5 u · Gedreven 2–3,5 u · Gevorderd 3–4 u · Atleet 4–5 u (§2.1) | Duurvermogen als derde as; de lange rit schaalt mee met de uren | kader §3.1 |
 | A21 | Fase **Herstel/transitie** na het doel (1–2 wk, kader §4) | Valt weg als aparte fase in de programma's van 12/16/20 wk (§2.4); na een A-doel start Eddy met 1–2 weken herstel vóór het volgende programma (Basis week 1) | Eenvoudiger fasekalender; het herstel na een doel blijft | kader §4 |
 | A22 | Compensatie stopt bij "max 3 Z3-sessies, Z3-tijd ≤ ± 10%" (kader §5ter, §11; **ADR-011**) | Compensatie stopt bij hoog ≤ 10%, **midden ≤ 35%** en de max stevige dagen per segment (§2.1, §1.3) | Drempel telt niet meer als hoog | kader §5ter, §11 · **ADR-011** |
-| A19 | Laag < 75–80% FTP | Laag < **75%** (configureerbaar 70–80%) | Verborgen midden-tijd bij recreanten vermijden | kader §2 |
 
 **Conflict met een aanvaarde ADR:** A5, A14 en A22 wijzigen regels die **ADR-011** (Aanvaard) vastlegt: de stevige dagen per segment, de grenzen van de gedeeltelijke compensatie en `feasibility.base_if`. Dat gebeurt alleen als ADR-017 aanvaard wordt; tot dan geldt ADR-011. ADR-017 vermeldt dit.
 
