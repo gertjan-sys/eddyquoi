@@ -92,7 +92,7 @@ Alle 10 zijn opgenomen in het reviewpakket, binnen het maximum van 15 vragen (sa
 | 7 | K | [C] dekte ook de eigen poort en een leeftijdsframing (Riebe 2015 schrapte leeftijd net als criterium) | Research §0.10 en spec §0.9: [C] alleen voor het principe, [P]/[H] voor de uitwerking, leeftijd weg |
 | 8 | K | Rampetest (0,75) en vermogensprofiel zonder bron | Rampetest: "[P] gangbare praktijk, geen peer-reviewde validatie in onze bronnen"; vermogensprofiel: Allen, Coggan & McGregor 2019 |
 | 9 | K | 4 bronnen zonder volume of DOI | Gemarkeerd als "nog aan te vullen" in research §9 (niet te verifiëren vanuit de werkomgeving) |
-| 10 | K | ADR-015 D1 (Aanvaard) bevat aannames van Claude | Gemarkeerd als "voorstel van Claude, nog niet expliciet bevestigd door Gertjan" |
+| 10 | K | ADR-015 D1 (Aanvaard) bevat aannames van Claude | Gemarkeerd als voorstel van Claude; daarna bevestigd door Gertjan op 02/12/2026 (positieve communicatie, geen negatief oordeel over het lichaam) |
 | 11 | K | Spec noemt de module `methodology` terwijl ADR-016 Voorgesteld is | Spec-kop: "als ADR-016 aanvaard wordt" |
 | 12 | K | > 25 u/week valt in geen segment | Spec §2: regel toegevoegd (plannen als Atleet met plafond 25 u) |
 
