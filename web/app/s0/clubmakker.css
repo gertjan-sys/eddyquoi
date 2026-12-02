@@ -33,3 +33,6 @@
 /* Palette comparison page */
 .cm-compare-swatch { height: 40px; border-radius: var(--t-radius-row); border: var(--t-rule-weight) solid var(--t-color-line); }
 [data-dir="clubmakker"] .key-star { color: var(--t-color-signature); }
+[data-dir="clubmakker"] .phase-block { border-radius: var(--t-radius-control); }
+[data-dir="clubmakker"] .zone-chip { font-weight: 700; }
+.cm-ticks { margin: 0 67px; } /* 44 px button + 8 px gap + 15 px half thumb */

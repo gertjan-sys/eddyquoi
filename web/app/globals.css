@@ -1,8 +1,10 @@
 @import "tailwindcss";
 @import "./s0/tokens.generated.css";
 @import "./s0/clubmakker.css";
-@import "./s0/rugnummer.css";
 @import "./s0/blauw-uur.css";
+@import "./s0/kalender.css";
+@import "./s0/zacht.css";
+@import "./s0/common.css";
 
 /* Only tokens from docs/design-system.md exist as utilities: Tailwind's default palette, fonts, sizes, radii and shadows are switched off. */
 @theme inline {
@@ -26,6 +28,10 @@
   --color-z1: var(--t-color-z1);
   --color-z2: var(--t-color-z2);
   --color-z3: var(--t-color-z3);
+  --color-z4: var(--t-color-z4);
+  --color-z5: var(--t-color-z5);
+  --color-z6: var(--t-color-z6);
+  --color-band: var(--t-color-band);
   --color-success: var(--t-color-success);
   --color-pin: var(--t-color-pin);
   --color-transparent: transparent;

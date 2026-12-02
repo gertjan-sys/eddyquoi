@@ -1,0 +1,36 @@
+/* Shared S0 r4 pieces, only tokens. Concepts restyle them in their own CSS. */
+
+/* Profile: the whole profile is the tap/swipe target (r4 §2.1). Vertical page scroll stays possible. */
+.profile-hit { touch-action: pan-y; cursor: pointer; }
+.profile-hit:focus-visible { outline-offset: 4px; }
+
+/* Phase strip (Week, r4 §2.2) */
+.phase-block { background: var(--t-color-track); color: var(--t-color-text); border-radius: var(--t-radius-row); }
+.phase-on { background: var(--t-color-signature); color: var(--t-color-on-signature); }
+.phase-open { box-shadow: inset 0 -3px 0 var(--t-color-text); }
+.phase-goal { background: var(--t-color-text); color: var(--t-color-bg); }
+.phase-here { background: var(--t-color-text); }
+
+/* Sheets: Wissel, bibliotheek */
+.sheet { margin-top: 12px; padding: 16px; background: var(--t-color-surface); border: var(--t-rule-weight) solid var(--t-color-line); border-radius: var(--t-radius-card); }
+.sheet-option { border: var(--t-rule-weight) solid var(--t-color-line); border-radius: var(--t-radius-row); background: var(--t-color-bg); }
+.sheet-chip { border: var(--t-rule-weight) solid var(--t-color-line); border-radius: var(--t-radius-control); }
+.sheet-chip-on { background: var(--t-color-primary-fill); color: var(--t-color-on-primary); border-color: var(--t-color-primary-fill); }
+.swap-msg { margin-top: 12px; padding: 8px 12px; border-radius: var(--t-radius-row); background: var(--t-color-surface); border: var(--t-rule-weight) solid var(--t-color-line); }
+.swap-refused { border-color: var(--t-color-text); }
+
+.plan-row { padding: 8px 16px; background: var(--t-color-surface); border-radius: var(--t-radius-row); }
+
+/* Drag to swap */
+.drag-handle { touch-action: none; cursor: grab; }
+.drag-over { outline: 2px dashed var(--t-color-signature); outline-offset: -2px; }
+.drag-from { opacity: 0.5; }
+
+/* Load timeline scrub (Voortgang, r4 §2.3) */
+.lt-hit { touch-action: pan-y; cursor: crosshair; }
+.lt-hit:focus-visible { outline-offset: 2px; }
+.lt-readout { min-height: 96px; }
+.lt-jump { border: var(--t-rule-weight) solid var(--t-color-line); border-radius: var(--t-radius-control); background: transparent; }
+.lt-jump-on { background: var(--t-color-text); color: var(--t-color-bg); border-color: var(--t-color-text); }
+.spider-axis { border-radius: var(--t-radius-control); background: var(--t-color-bg); color: var(--t-color-text); }
+.spider-axis-on { background: var(--t-color-text); color: var(--t-color-bg); }

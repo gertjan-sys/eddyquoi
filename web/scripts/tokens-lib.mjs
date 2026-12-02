@@ -69,9 +69,10 @@ export const UI_PAIRS = [
   ["signature", "bg", "signatuur als vorm op achtergrond"],
   ["signature", "track", "gevuld deel op lege baan"],
   ["primary", "bg", "primaire knop (vlak of omtrek)"],
-  ["z1", "surface", "Z1 rustig"],
-  ["z2", "surface", "Z2 duur"],
-  ["z3", "surface", "Z3 stevig"],
+  ...["Z1 herstel", "Z2 duur", "Z3 tempo", "Z4 drempel", "Z5 VO2max", "Z6–7 anaeroob"].flatMap((label, i) => [
+    [`z${i + 1}`, "surface", `${label} op kaart`],
+    [`z${i + 1}`, "bg", `${label} op achtergrond`],
+  ]),
 ];
 // Pairs that may stay below 3:1 because they are pure decoration (documented, not tested).
-export const DECORATION = [["line", "bg", "scheidingslijn / sliderbaan (de knop en het getal dragen de bediening)"], ["pin", "bg", "speldengaatjes (decoratie)"], ["track", "bg", "lege baan (vorm wordt gedragen door de rand/het gevulde deel)"]];
+export const DECORATION = [["line", "bg", "scheidingslijn / sliderbaan (de knop en het getal dragen de bediening)"], ["track", "bg", "lege baan (vorm wordt gedragen door de rand/het gevulde deel)"]];

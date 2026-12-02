@@ -3,8 +3,8 @@ import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Eddy · S0 stijlrichtingen ronde 3",
-  description: "Drie stijlrichtingen voor Eddy (Clubmakker, Rugnummer, Blauw uur), om naast elkaar op je gsm te bekijken.",
+  title: "Eddy · S0 concepten ronde 4",
+  description: "Vier concepten voor Eddy (Clubmakker, Blauw uur, Kalender, Zacht), om naast elkaar op je gsm te bekijken.",
   robots: { index: false, follow: false },
 };
 

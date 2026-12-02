@@ -1,79 +1,74 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { FitnessChart, PowerCurve, Spark } from "../charts";
-import {
-  BLOCK,
-  DURATION,
-  EFTP,
-  EVAL_LINES,
-  GOAL,
-  GOAL_FACTS,
-  KASSEI_INFO,
-  POWER_CURVE,
-  SCORE,
-  TODAY,
-  WEEK,
-  WEEK_DAYS,
-  minutesLabel,
-  stepsOf,
-  weekLine,
-  weekPct,
-  type Workout,
-} from "../model";
+import { Abilities, LoadTimeline, PowerSpider } from "../charts";
+import { BLOCK, DURATION_VALUES, GOAL, GOAL_FACTS, ABILITY_INFO, KASSEI_INFO, TODAY, WEEK, minutesLabel, weekLine, weekPct, type Workout } from "../model";
 import {
   BlockProfile,
+  BlockStrip,
   CategoryIcon,
   Disclosure,
   EXPORT_TARGETS,
+  LibrarySheet,
+  PhaseStrip,
+  PlanScreen,
   Shell,
+  StepButton,
+  SwapMessage,
+  SwapPicker,
   Toast,
+  WhyToday,
   ZoneLegend,
   profileLabel,
+  useBlocks,
   useExport,
   useInitialMinutes,
+  useSwap,
   useTodayState,
 } from "../shared";
 
 const SCALE = 420; // bar scale in kasseien (a bit above the week goal top)
 const pctOf = (k: number) => `${(Math.min(k, SCALE) / SCALE) * 100}%`;
+const NAV = "cm-nav";
 
 /* ------------------------------------------------------------------ Vandaag */
 export function Vandaag() {
   const initial = useInitialMinutes();
-  if (initial === null) return <Shell dir="clubmakker" active="vandaag" navClass="cm-nav">{null}</Shell>;
+  if (initial === null) return <Shell dir="clubmakker" active="vandaag" navClass={NAV}>{null}</Shell>;
   return <VandaagInner initial={initial} />;
 }
 
 function VandaagInner({ initial }: { initial: number }) {
   const s = useTodayState(initial);
   const ex = useExport();
-  const [longer, setLonger] = useState(initial > DURATION.max);
   const w = s.hero;
+  const b = useBlocks(w);
+  const idx = DURATION_VALUES.indexOf(s.minutes);
   return (
-    <Shell dir="clubmakker" active="vandaag" navClass="cm-nav">
+    <Shell dir="clubmakker" active="vandaag" navClass={NAV}>
       <h1 className="sr-only">Vandaag</h1>
       <section aria-label="Hoeveel tijd heb je?" className="pt-2">
         <div className="flex items-baseline justify-between">
           <p className="t-label text-muted">
             {TODAY.weekday} {TODAY.date}
           </p>
-          <p className="t-title tnum" aria-hidden>
+          <p className="t-title tnum" aria-hidden data-testid="minutes">
             {minutesLabel(s.minutes)}
           </p>
         </div>
         <div className="mt-1 flex items-center gap-2">
-          <button type="button" className="cm-step press motion-tap" aria-label="5 minuten korter" onClick={() => s.setMinutes(s.minutes - DURATION.step)}>
+          <StepButton dir={-1} onStep={s.step} className="cm-step press motion-tap">
             −
-          </button>
+          </StepButton>
+          {/* The range runs over the allowed values (5 min steps to 2 h, then 15 min), so slider, +/− and number are one value. */}
           <input
             type="range"
             className="cm-range flex-1"
-            min={DURATION.min}
-            max={longer ? DURATION.longerMax : DURATION.max}
-            step={DURATION.step}
-            value={s.minutes}
-            list="cm-snaps"
+            min={0}
+            max={DURATION_VALUES.length - 1}
+            step={1}
+            value={idx}
             aria-label="Duur van je training"
             aria-valuetext={`${s.minutes} minuten`}
             data-testid="duration"
@@ -81,57 +76,51 @@ function VandaagInner({ initial }: { initial: number }) {
             onPointerUp={() => s.setDragging(false)}
             onPointerCancel={() => s.setDragging(false)}
             onKeyUp={() => s.setDragging(false)}
-            onChange={(e) => s.setMinutes(Number(e.target.value))}
+            onChange={(e) => s.setMinutes(DURATION_VALUES[Number(e.target.value)])}
           />
-          <button type="button" className="cm-step press motion-tap" aria-label="5 minuten langer" onClick={() => s.setMinutes(s.minutes + DURATION.step)}>
+          <StepButton dir={1} onStep={s.step} className="cm-step press motion-tap">
             +
-          </button>
+          </StepButton>
         </div>
-        <datalist id="cm-snaps">
-          {DURATION.snaps.map((v) => (
-            <option key={v} value={v} />
+        <div className="cm-ticks relative h-5 t-caption text-muted" aria-hidden>
+          {[30, 60, 120, 240, 360].map((v) => (
+            <span key={v} className="absolute -translate-x-1/2 tnum" style={{ left: `${(DURATION_VALUES.indexOf(v) / (DURATION_VALUES.length - 1)) * 100}%` }}>
+              {v < 120 ? v : `${v / 60}u`}
+            </span>
           ))}
-        </datalist>
-        {!longer ? (
-          <button type="button" className="mt-1 inline-flex min-h-11 items-center t-label text-muted underline underline-offset-4" onClick={() => setLonger(true)}>
-            Langer dan 2 uur?
-          </button>
-        ) : (
-          <p className="mt-1 min-h-11 t-caption text-muted">Tot 6 uur, voor je lange rit.</p>
-        )}
+        </div>
+        {s.minutes > 120 ? <p className="t-caption text-muted">Boven 2 uur: duur of een lange rit. Houd −/+ ingedrukt om sneller te gaan.</p> : null}
       </section>
 
-      <article className="mt-2 rounded-card bg-surface p-5" aria-labelledby="cm-hero-name" data-testid="hero">
+      <article className="mt-3 rounded-card bg-surface p-5" aria-labelledby="cm-hero-name" data-testid="hero">
         <p className="flex items-center gap-2 t-label text-muted">
           <CategoryIcon category={w.category} size={20} />
-          {w.key ? <span>Sleutelsessie <span className="key-star" aria-hidden>★</span></span> : <span>{s.isRecommended ? "Past vandaag" : "Jouw keuze"}</span>}
+          {w.key ? (
+            <span>
+              Sleutelsessie <span className="key-star" aria-hidden>★</span>
+            </span>
+          ) : (
+            <span>{s.isRecommended ? "Past vandaag" : "Jouw keuze"}</span>
+          )}
         </p>
         <h2 id="cm-hero-name" className="mt-2 t-display">
           {w.name}
           <span className="block">{w.detail}</span>
         </h2>
         <div className="mt-4">
-          <BlockProfile segments={w.segments} height={76} gap={2} label={profileLabel(w)} />
-          <ZoneLegend w={w} className="mt-2" />
+          <div className="profile-hit" {...b.aria} {...b.handlers}>
+            <BlockProfile segments={w.segments} height={84} gap={2} active={b.active} label={profileLabel(w)} />
+          </div>
+          <BlockStrip blocks={b.blocks} active={b.active} className="cm-strip mt-2" />
+          <ZoneLegend w={w} className="mt-1" />
         </div>
         <dl className="mt-4 grid grid-cols-3 gap-2">
           <Fig label="duur" value={minutesLabel(w.minutes)} />
           <Fig label="kasseien" value={String(w.kasseien)} />
           <Fig label="van je weekdoel" value={`${weekPct(w.kasseien)}%`} />
         </dl>
-        {s.isRecommended ? (
-          <Disclosure className="mt-3 border-t border-line" summaryClass="t-body" summary={<>Waarom deze? {s.today.why[0]}</>}>
-            <ul className="mb-2 flex flex-col gap-1 t-body text-muted">
-              {s.today.why.slice(1).map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          </Disclosure>
-        ) : null}
-        <Disclosure className="border-t border-line" summaryClass="t-body" summary="Stappen">
-          <Steps w={w} />
-        </Disclosure>
-        <div className="mt-3 flex items-center gap-2">
+        {s.isRecommended ? <WhyToday why={s.today.why} className="mt-4 border-t border-line pt-3" /> : null}
+        <div className="mt-4 flex items-center gap-2">
           <button type="button" data-testid="primary" onClick={ex.send} className="press motion-tap flex min-h-12 flex-1 items-center justify-center rounded-control bg-primary-fill px-5 t-label text-on-primary">
             Stuur naar je toestel
           </button>
@@ -161,7 +150,7 @@ function VandaagInner({ initial }: { initial: number }) {
       </section>
 
       <WeekGoal kasseien={w.kasseien} dragging={s.dragging} live />
-      <Toast text={ex.toast} className="cm-toast" />
+      <Toast text={ex.toast} />
     </Shell>
   );
 }
@@ -177,22 +166,6 @@ function Fig({ label, value }: { label: string; value: string }) {
         </span>
       </dd>
     </div>
-  );
-}
-
-function Steps({ w }: { w: Workout }) {
-  return (
-    <table className="mb-3 w-full t-caption">
-      <tbody>
-        {stepsOf(w).map((r, i) => (
-          <tr key={i} className="border-b border-line last:border-0">
-            <td className="py-1.5">{r.label}</td>
-            <td className="py-1.5 text-right tnum">{r.min} min</td>
-            <td className="py-1.5 text-right tnum text-muted">{r.pct}%</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 
@@ -243,7 +216,7 @@ function AltRow({ w, onPick }: { w: Workout; onPick: () => void }) {
   );
 }
 
-/** Signature: the week-goal bar. The dashed preview follows the slider and snaps solid on release (200 ms, ease-out). */
+/** Signature: the week-goal bar. The dashed preview follows the duration and snaps solid on release (200 ms, ease-out). */
 export function WeekGoal({ kasseien, dragging, live = false }: { kasseien: number; dragging: boolean; live?: boolean }) {
   const [info, setInfo] = useState(false);
   return (
@@ -257,6 +230,8 @@ export function WeekGoal({ kasseien, dragging, live = false }: { kasseien: numbe
         {kasseien > 0 ? (
           <div
             data-testid="preview"
+            data-signature
+            key={live ? kasseien : undefined}
             className={`cm-preview absolute inset-y-0 ${dragging ? "cm-preview-drag" : live ? "cm-preview-set" : "cm-preview-static"}`}
             style={{ left: pctOf(WEEK.done), width: `calc(${pctOf(kasseien)})` }}
           />
@@ -284,7 +259,7 @@ export function WeekGoal({ kasseien, dragging, live = false }: { kasseien: numbe
       </p>
       {info ? <p className="mt-1 t-caption text-muted">{KASSEI_INFO}</p> : null}
       <p className="mt-1 t-body" data-testid="week-line">
-        {kasseien > 0 ? weekLine(kasseien) : `Nog ${WEEK.goalLow - WEEK.done} kasseien tot je weekdoel.`} Je klimblok staat nog open.
+        {weekLine(kasseien)}
       </p>
       <p className="mt-2 flex flex-wrap items-center gap-x-3 t-caption text-muted">
         <span>
@@ -304,14 +279,23 @@ export function WeekGoal({ kasseien, dragging, live = false }: { kasseien: numbe
 /* ------------------------------------------------------------------ Week */
 export function Week() {
   const [open, setOpen] = useState(false);
+  const sw = useSwap();
+  const [replace, setReplace] = useState<string | null>(null);
+  const ex = useExport();
+  const replaceDay = sw.days.find((d) => d.short === replace);
   return (
-    <Shell dir="clubmakker" active="week" navClass="cm-nav">
-      <h1 className="pt-2 t-title">Deze week</h1>
-      <p className="t-caption text-muted">
-        {BLOCK.name}, week {BLOCK.week} van {BLOCK.of}, 8 tot 14 maart
-      </p>
-      <ol className="mt-4 grid grid-cols-7 gap-1" aria-label="Dagen van deze week">
-        {WEEK_DAYS.map((d) => (
+    <Shell dir="clubmakker" active="week" navClass={NAV}>
+      <div className="flex items-baseline justify-between pt-2">
+        <h1 className="t-title">Deze week</h1>
+        <Link href="/s0/clubmakker/plan" className="inline-flex min-h-11 items-center t-label underline underline-offset-4">
+          Plan aanpassen
+        </Link>
+      </div>
+      <p className="t-caption text-muted">8 tot 14 maart, {GOAL.daysLeft} dagen tot je doel</p>
+      <PhaseStrip className="mt-4" />
+
+      <ol className="mt-6 grid grid-cols-7 gap-1" aria-label="Dagen van deze week">
+        {sw.days.map((d) => (
           <li key={d.num} className="flex flex-col items-center gap-1">
             <span className="t-caption text-muted">{d.short}</span>
             <span
@@ -329,13 +313,18 @@ export function Week() {
           </li>
         ))}
       </ol>
-      <ul className="mt-6">
-        {WEEK_DAYS.map((d) => (
-          <li key={d.num} className={`flex min-h-16 items-center gap-3 ${d.category === "rust" ? "text-muted" : ""}`}>
-            <span className="w-12 t-label">
+      <p className="mt-4 t-caption text-muted">Sleep een training op een andere dag om te wisselen, of tik op Wissel.</p>
+      <ul className="mt-1">
+        {sw.days.map((d) => (
+          <li
+            key={d.num}
+            data-day={d.short}
+            className={`flex min-h-16 items-center gap-2 ${d.category === "rust" ? "text-muted" : ""} ${sw.over === d.short && sw.dragFrom !== d.short ? "drag-over" : ""} ${sw.dragFrom === d.short ? "drag-from" : ""}`}
+          >
+            <span className="w-11 t-label">
               {d.short} <span className="tnum">{d.num}</span>
             </span>
-            <span className="cm-dot">
+            <span className={`cm-dot ${d.status !== "gereden" ? "drag-handle" : ""}`} {...(d.status !== "gereden" ? sw.dragProps(d.short) : {})} aria-hidden>
               <CategoryIcon category={d.category} size={20} />
             </span>
             <span className="min-w-0 flex-1">
@@ -347,10 +336,35 @@ export function Week() {
                 {d.status === "vandaag" ? ", vandaag" : d.status === "gereden" ? ", gereden" : ""}
               </span>
             </span>
+            {d.status !== "gereden" ? (
+              <span className="flex">
+                <button type="button" className="cm-mini min-h-11 min-w-11 px-1 t-caption underline underline-offset-4" data-testid={`swap-${d.short}`} onClick={() => sw.startPick(d.short)}>
+                  Wissel
+                </button>
+                {d.category !== "rust" ? (
+                  <button type="button" className="cm-mini min-h-11 min-w-11 px-1 t-caption underline underline-offset-4" data-testid={`replace-${d.short}`} onClick={() => setReplace(d.short)}>
+                    Vervang
+                  </button>
+                ) : null}
+              </span>
+            ) : null}
           </li>
         ))}
       </ul>
-      <WeekGoal kasseien={55} dragging={false} />
+      {sw.picking ? <SwapPicker from={sw.picking} days={sw.days} onPick={sw.pick} onCancel={() => sw.startPick(null)} /> : null}
+      <SwapMessage message={sw.message} onClose={sw.clear} />
+      {replaceDay ? (
+        <LibrarySheet
+          day={replaceDay}
+          onClose={() => setReplace(null)}
+          onPick={(n) => {
+            setReplace(null);
+            ex.say(`${n} staat nu op ${replaceDay.short} ${replaceDay.num}.`);
+          }}
+        />
+      ) : null}
+
+      <WeekGoal kasseien={56} dragging={false} />
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="press motion-tap mt-6 flex min-h-12 w-full items-center justify-center rounded-control bg-primary-fill t-label text-on-primary" data-testid="primary">
         Pas je week aan
       </button>
@@ -365,6 +379,7 @@ export function Week() {
           ))}
         </ul>
       ) : null}
+      <Toast text={ex.toast} />
     </Shell>
   );
 }
@@ -372,60 +387,46 @@ export function Week() {
 /* ------------------------------------------------------------------ Voortgang */
 export function Voortgang() {
   return (
-    <Shell dir="clubmakker" active="voortgang" navClass="cm-nav">
+    <Shell dir="clubmakker" active="voortgang" navClass={NAV}>
       <h1 className="pt-2 t-display">{GOAL.name}</h1>
       <p className="mt-1 t-body text-muted">
-        {GOAL.km} km, {GOAL.date}
+        {GOAL.km} km, {GOAL.date} · A-doel
       </p>
       <p className="mt-3 flex items-baseline gap-2">
         <span className="t-hero">{GOAL.daysLeft}</span>
         <span className="t-body">dagen te gaan</span>
       </p>
 
-      <section className="mt-5 rounded-card bg-surface p-5" aria-labelledby="cm-score">
-        <h2 id="cm-score" className="t-title">
-          Je conditiescore
+      <section className="mt-5 rounded-card bg-surface p-5" aria-labelledby="cm-abil">
+        <h2 id="cm-abil" className="t-title">
+          Je 3 vermogens
         </h2>
-        <p className="t-caption text-muted">op je eigen schaal van 0 tot 100</p>
-        <ScoreBar label="Prestatie" value={SCORE.performance} />
-        <ScoreBar label="Basis" value={SCORE.base} goal={SCORE.goalScore} />
-        <p className="mt-3 t-body">
-          Voor de Ronde-cyclo ({GOAL.km} km, ± {GOAL.expectedHours}) mik je op een trainingsbasis van {GOAL.ctlGoal}. Jij zit nu op {GOAL.ctlNow}.
-        </p>
-      </section>
-
-      <section className="mt-8" aria-labelledby="cm-fit">
-        <h2 id="cm-fit" className="t-title">
-          Naar {GOAL.date.replace("za ", "")}
-        </h2>
-        <p className="mt-1 t-body">Je bouwt op tot {GOAL.ctlGoal}, de laatste week rij je fris naar de start.</p>
-        <div className="mt-3">
-          <FitnessChart variant="clubmakker" />
-        </div>
-        <Disclosure className="mt-2 border-t border-line" summaryClass="t-body" summary="Hoe evalueren we je conditie?">
+        <p className="t-caption text-muted">nu, en wat je doel vraagt</p>
+        <Abilities className="mt-4" />
+        <Disclosure className="mt-3 border-t border-line" summaryClass="t-body" summary="Hoe meten we dit?">
           <ul className="mb-2 flex flex-col gap-1 t-body text-muted">
-            {EVAL_LINES.map((l) => (
+            {ABILITY_INFO.map((l) => (
               <li key={l}>{l}</li>
             ))}
           </ul>
         </Disclosure>
       </section>
 
-      <section className="mt-6 grid grid-cols-2 gap-6" aria-label="Drempelvermogen en vermogenscurve">
-        <div>
-          <h2 className="t-label text-muted">Drempelvermogen</h2>
-          <p className="mt-1">
-            <span className="t-number">{EFTP.watts} W</span> <span className="t-caption text-muted">{EFTP.wkg} W/kg</span>
-          </p>
-          <Spark series={[EFTP.trend]} strokeVar="var(--t-color-text)" label={`Drempelvermogen: ${EFTP.change}`} />
-          <p className="t-caption text-muted">{EFTP.change}</p>
+      <section className="mt-8" aria-labelledby="cm-fit">
+        <h2 id="cm-fit" className="t-title">
+          Naar 3 april
+        </h2>
+        <p className="mt-1 t-body">Je bouwt op tot {GOAL.ctlGoal}, de laatste week rij je fris naar de start.</p>
+        <div className="mt-3">
+          <LoadTimeline skin={{ base: "var(--t-color-signature)", fresh: "var(--t-color-z2)", accent: "var(--t-color-signature)" }} />
         </div>
-        <div>
-          <h2 className="t-label text-muted">Vermogenscurve</h2>
-          <p className="mt-1 t-caption">5 s tot 60 min</p>
-          <PowerCurve now={POWER_CURVE.now} d90={POWER_CURVE.d90} season={POWER_CURVE.season} labels={POWER_CURVE.labels} stroke="var(--t-color-text)" />
-          <p className="t-caption text-muted">streepjes: 90 dagen geleden</p>
-        </div>
+      </section>
+
+      <section className="mt-8" aria-labelledby="cm-spider">
+        <h2 id="cm-spider" className="t-title">
+          Je vermogensprofiel
+        </h2>
+        <PowerSpider className="mt-2" />
       </section>
 
       <section className="mt-8" aria-labelledby="cm-goal">
@@ -442,55 +443,7 @@ export function Voortgang() {
   );
 }
 
-function ScoreBar({ label, value, goal }: { label: string; value: number; goal?: number }) {
-  return (
-    <div className="mt-4">
-      <div className="flex items-baseline justify-between">
-        <span className="t-label">{label}</span>
-        <span className="t-number">{value}</span>
-      </div>
-      <div className="relative mt-1 h-3" aria-hidden>
-        <div className="absolute inset-0 rounded-control bg-track" />
-        <div className="absolute inset-y-0 left-0 rounded-control bg-ink" style={{ width: `${value}%` }} />
-        {goal ? <span className="absolute -top-1.5 -bottom-1.5 w-1 rounded-control bg-sig" style={{ left: `${goal}%` }} data-testid="goal-mark" /> : null}
-      </div>
-      {goal ? <p className="mt-1 text-right t-caption text-muted">doelscore {goal}</p> : null}
-    </div>
-  );
+export function Plan() {
+  return <PlanScreen dir="clubmakker" navClass={NAV} />;
 }
 
-/* ------------------------------------------------------------------ Palet: B-origineel naast bijgestuurd */
-export function Palet() {
-  const sw = ["bg", "surface", "text", "text-muted", "signature"] as const;
-  const Col = ({ title, note, compare }: { title: string; note: string; compare?: boolean }) => (
-    <div data-palette={compare ? "compare" : undefined} className="rounded-card bg-canvas p-3 text-ink cm-pop">
-      <h2 className="t-label">{title}</h2>
-      <p className="t-caption text-muted">{note}</p>
-      <ul className="mt-3 grid grid-cols-1 gap-2">
-        {sw.map((k) => (
-          <li key={k} className="flex items-center gap-2 t-caption">
-            <span className="cm-compare-swatch w-16" style={{ background: `var(--t-color-${k})` }} />
-            {k}
-          </li>
-        ))}
-      </ul>
-      <div className="mt-4 rounded-card bg-surface p-3">
-        <p className="t-title">Sweetspot</p>
-        <div className="mt-2 h-3 rounded-control bg-track">
-          <div className="h-3 w-2/3 rounded-control bg-sig" />
-        </div>
-        <p className="mt-2 flex min-h-11 items-center justify-center rounded-control bg-primary-fill t-label text-on-primary">Stuur</p>
-      </div>
-    </div>
-  );
-  return (
-    <Shell dir="clubmakker" active={null} navClass="cm-nav">
-      <h1 className="pt-2 t-title">Palet: B-origineel naast bijgestuurd</h1>
-      <p className="mt-1 t-body text-muted">Links het crème papier en terracotta uit B. Rechts het minder gele papier en het signaaloranje van een fluohesje.</p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <Col title="B-origineel" note="terracotta op crème" compare />
-        <Col title="Bijgestuurd" note="signaaloranje op papier" />
-      </div>
-    </Shell>
-  );
-}

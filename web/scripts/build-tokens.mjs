@@ -10,9 +10,11 @@ const out = path.resolve(here, "../app/s0/tokens.generated.css");
 // next/font exposes each family as a CSS variable (see app/fonts.ts).
 const FONT_VAR = {
   Archivo: "--font-archivo",
-  "Big Shoulders": "--font-big-shoulders",
-  "Atkinson Hyperlegible Next": "--font-atkinson-next",
   Sora: "--font-sora",
+  "Instrument Sans": "--font-instrument-sans",
+  "DM Mono": "--font-dm-mono",
+  Fraunces: "--font-fraunces",
+  Figtree: "--font-figtree",
 };
 
 const decl = (obj, prefix) => Object.entries(obj).map(([k, v]) => `  --${prefix}-${k}: ${v};`);

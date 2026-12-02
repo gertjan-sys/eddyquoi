@@ -1,9 +1,11 @@
-// Sample data and deterministic helpers for the S0 round-3 direction pages.
+// Sample data and deterministic helpers for the S0 round-4 concept pages.
 // Throwaway presentation code: the real rules live later in backend planner/adapt (eddy-training).
-// Same data in all three directions (docs/design/S0-stijlrichtingen-ronde3.md).
+// Same sample data in all four concepts (docs/design/r4-feedback-en-requirements.md, round 3 data).
+// Everything marked MOCK is sample data for the screens, not a training rule (r4 brief, point 5).
 
-export type Zone = 1 | 2 | 3;
+export type Zone = 1 | 2 | 3 | 4 | 5 | 6;
 export type Category = "herstel" | "duur" | "sweetspot" | "vo2max" | "drempel" | "lange-rit" | "rust";
+export type Ridable = Exclude<Category, "rust">;
 export type Segment = { min: number; pct: number; kind: "opwarmen" | "blok" | "herstel" | "uitrijden" | "duur" };
 export type Workout = {
   id: Category;
@@ -13,13 +15,29 @@ export type Workout = {
   minutes: number;
   segments: Segment[];
   kasseien: number;
-  key: boolean; // sleutelsessie ⭐
+  key: boolean; // sleutelsessie ★
 };
 
 // --- Config (would be planner/config.yaml) ---------------------------------------------------------
-export const DURATION = { min: 10, max: 120, step: 5, snaps: [30, 45, 60, 75, 90, 120], longerMax: 360 } as const;
+// r4 §2.1: one value from 10 min to 6 h; step 5 min up to 120, then 15 min. Long press repeats faster.
+export const DURATION = { min: 10, max: 360, stepLow: 5, stepHigh: 15, highFrom: 120, repeatDelay: 380, repeatEvery: 90, repeatFast: 40 } as const;
+/** Every value the duration can take, in order (10, 15, …, 120, 135, …, 360). */
+export const DURATION_VALUES: number[] = (() => {
+  const v: number[] = [];
+  for (let m = DURATION.min; m <= DURATION.highFrom; m += DURATION.stepLow) v.push(m);
+  for (let m = DURATION.highFrom + DURATION.stepHigh; m <= DURATION.max; m += DURATION.stepHigh) v.push(m);
+  return v;
+})();
+/** Nearest allowed value. */
+export const snapDuration = (m: number) => DURATION_VALUES.reduce((best, v) => (Math.abs(v - m) < Math.abs(best - m) ? v : best), DURATION_VALUES[0]);
+/** One step up or down from an allowed value (5 min below 120, 15 min above). */
+export const stepDuration = (m: number, dir: 1 | -1) => {
+  const i = DURATION_VALUES.indexOf(snapDuration(m));
+  return DURATION_VALUES[Math.min(DURATION_VALUES.length - 1, Math.max(0, i + dir))];
+};
+
 // requirements r2 §1.2, [H]
-export const MIN_DURATION: Record<Exclude<Category, "rust">, number> = {
+export const MIN_DURATION: Record<Ridable, number> = {
   herstel: 10,
   duur: 20,
   "lange-rit": 90,
@@ -27,18 +45,25 @@ export const MIN_DURATION: Record<Exclude<Category, "rust">, number> = {
   drempel: 35,
   vo2max: 20,
 };
+// r4 §2.1 / kader §10: above 120 min only Duur and Lange rit.
+export const LONG_ONLY = { above: 120, categories: ["lange-rit", "duur"] as Ridable[] } as const;
+
 export const WEEK = { done: 240, goalLow: 280, goalHigh: 380 } as const;
-export const TODAY = { weekday: "dinsdag", short: "di", date: "9 maart", planned: 60 } as const;
+export const TODAY = { weekday: "dinsdag", short: "di", date: "9 maart", planned: 60, start: "18:30" } as const;
 export const GOAL = {
   name: "Ronde van Vlaanderen-cyclo",
+  short: "Ronde-cyclo",
   km: 140,
   date: "za 3 april",
   daysLeft: 25,
   ctlNow: 45,
   ctlGoal: 60,
   expectedHours: "5u30",
+  category: "Korte hellingen en klassiekers",
 } as const;
-export const BLOCK = { name: "Opbouwblok", week: 2, of: 4, status: "op koers" } as const;
+export const B_GOAL = { name: "Clubklassieker", km: 110, date: "za 20 maart", day: 11 } as const; // MOCK
+export const FTP = 248; // W, sample rider
+export const BLOCK = { name: "Opbouw", week: 2, of: 2, status: "op koers" } as const;
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   herstel: "Herstel",
@@ -50,14 +75,16 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   rust: "Rust",
 };
 
-// Intensity scale, 3 steps (design-system.md "Gedeeld"): Z1 ≤ 55%, Z2 56–75%, Z3 > 75% of threshold.
-export const zoneOf = (pct: number): Zone => (pct <= 55 ? 1 : pct <= 75 ? 2 : 3);
-export const ZONE_LABEL: Record<Zone, string> = { 1: "rustig", 2: "duur", 3: "stevig" };
+// Zones: the common cycling convention (r4 §2.1) [P]. Z6 also covers Z7.
+export const zoneOf = (pct: number): Zone => (pct <= 55 ? 1 : pct <= 75 ? 2 : pct <= 90 ? 3 : pct <= 105 ? 4 : pct <= 120 ? 5 : 6);
+export const ZONE_LABEL: Record<Zone, string> = { 1: "herstel", 2: "duur", 3: "tempo", 4: "drempel", 5: "VO2max", 6: "anaeroob" };
+/** The zone that colours a category glyph (its hardest part). */
+export const CATEGORY_ZONE: Record<Category, Zone> = { rust: 1, herstel: 1, duur: 2, "lange-rit": 2, sweetspot: 4, drempel: 4, vo2max: 5 };
 
 // --- Workout builder ---------------------------------------------------------------------------------
 type IntervalSpec = { pct: number; restPct: number; lengths: number[]; rest: (len: number) => number; maxReps: number };
 const INTERVALS: Partial<Record<Category, IntervalSpec>> = {
-  sweetspot: { pct: 90, restPct: 55, lengths: [8, 10, 12, 15, 20], rest: (l) => (l < 10 ? 4 : 5), maxReps: 4 },
+  sweetspot: { pct: 91, restPct: 55, lengths: [8, 10, 12, 15, 20], rest: (l) => (l < 10 ? 4 : 5), maxReps: 4 },
   drempel: { pct: 100, restPct: 55, lengths: [8, 10, 12, 15], rest: () => 5, maxReps: 4 },
   vo2max: { pct: 115, restPct: 50, lengths: [3, 4], rest: (l) => l, maxReps: 6 },
 };
@@ -69,7 +96,9 @@ export function kasseienOf(segments: Segment[]) {
   return Math.round(segments.reduce((s, g) => s + (g.min / 60) * (g.pct / 100) ** 2 * 100, 0));
 }
 
-export function buildWorkout(category: Exclude<Category, "rust">, minutes: number): Workout {
+export const minutesLabel = (m: number) => (m <= 120 ? `${m} min` : `${Math.floor(m / 60)}u${m % 60 ? String(m % 60).padStart(2, "0") : ""}`);
+
+export function buildWorkout(category: Ridable, minutes: number): Workout {
   const spec = INTERVALS[category];
   let segments: Segment[];
   let detail: string;
@@ -114,10 +143,10 @@ export function buildWorkout(category: Exclude<Category, "rust">, minutes: numbe
       { min: minutes - warm - cool, pct: 68, kind: "duur" },
       { min: cool, pct: 50, kind: "uitrijden" },
     ];
-    detail = `${minutes} min rustig tempo`;
+    detail = `${minutesLabel(minutes)} rustig tempo`;
   } else {
     segments = [{ min: minutes, pct: 48, kind: "duur" }];
-    detail = minutes <= 15 ? `${minutes} min losdraaien` : `${minutes} min heel rustig`;
+    detail = minutes <= 15 ? `${minutes} min losdraaien` : `${minutesLabel(minutes)} heel rustig`;
   }
   return {
     id: category,
@@ -131,35 +160,73 @@ export function buildWorkout(category: Exclude<Category, "rust">, minutes: numbe
   };
 }
 
-// --- Today: recommendation + alternatives for one duration (requirements r2 §3.1) -------------------
-const HERO_ORDER: Exclude<Category, "rust">[] = ["sweetspot", "vo2max", "duur", "herstel"];
-const ALTERNATIVES: Exclude<Category, "rust">[] = ["vo2max", "duur", "herstel"];
+// --- Blocks: tap a block in the profile (r4 §2.1 "Stappen") ------------------------------------------
+export type BlockInfo = { index: number; of: number; min: number; watts: string; zone: Zone; label: string; text: string };
+const wattRange = (pct: number) => {
+  const lo = Math.round((FTP * (pct - 3)) / 100 / 5) * 5;
+  const hi = Math.round((FTP * (pct + 3)) / 100 / 5) * 5;
+  return `${lo}–${hi} W`;
+};
+export function blocksOf(w: Workout): BlockInfo[] {
+  const n = w.segments.length;
+  return w.segments.map((s, i) => {
+    const label =
+      s.kind === "opwarmen" ? "opwarmen" : s.kind === "uitrijden" ? "uitrijden" : s.kind === "herstel" ? "rustig tussendoor" : s.kind === "blok" ? (w.category === "lange-rit" ? "klimblok op tempo" : w.name.toLowerCase()) : w.category === "herstel" ? "heel rustig" : "duur";
+    const watts = wattRange(s.pct);
+    const zone = zoneOf(s.pct);
+    return { index: i + 1, of: n, min: s.min, watts, zone, label, text: `Blok ${i + 1} van ${n} · ${s.min} min · ${watts} · ${label}` };
+  });
+}
+
+// --- Today: recommendation + alternatives for one duration (requirements r2 §3.1, r4 §2.1) ---------
+const HERO_ORDER: Ridable[] = ["sweetspot", "vo2max", "duur", "herstel"];
+const ALTERNATIVES: Ridable[] = ["vo2max", "duur", "herstel"];
 
 export type Today = {
   minutes: number;
   recommended: Workout;
   alternatives: Workout[];
-  why: string[];
+  /** [why today, what it does for your goal, one more reason one tap further] (r4 §2.1, D1). MOCK text. */
+  why: [string, string, string?];
   keyFits: boolean;
 };
 
-const fits = (c: Exclude<Category, "rust">, minutes: number) => minutes >= MIN_DURATION[c];
+const fits = (c: Ridable, minutes: number) => minutes >= MIN_DURATION[c] && (minutes <= LONG_ONLY.above || LONG_ONLY.categories.includes(c));
+
+// MOCK: "waarom vandaag" per category for the sample rider (goal category: korte hellingen en klassiekers).
+export const WHY: Record<Ridable, [string, string, string?]> = {
+  sweetspot: [
+    "Je bent uitgerust: vandaag kan er iets stevigs bij.",
+    "Deze sessie traint herhaald hard rijden net onder je drempel. Daarmee kom je frisser over de Kwaremont en de Paterberg.",
+    "Zondag rij je je lange rit, dus vandaag mag het stevig.",
+  ],
+  vo2max: [
+    "Je bent uitgerust: korte, harde blokken passen vandaag.",
+    "Dit traint je explosiviteit: de steile stroken van de Paterberg kosten je minder.",
+  ],
+  duur: [
+    "Rustig rijden telt mee voor je weekdoel en kost je zondag niets.",
+    "Dit traint je duurvermogen: na 100 km heb je nog meer over voor de laatste hellingen.",
+  ],
+  herstel: ["Kort en rustig houdt je benen los voor je lange rit.", "Herstel is ook training: zo haal je meer uit je volgende sleutelsessie."],
+  "lange-rit": [
+    "Je hebt vandaag lang de tijd: dit is je kans op een lange rit.",
+    "Dit traint je duurvermogen: de Ronde-cyclo duurt ± 5u30, en de hellingen komen pas na 100 km.",
+  ],
+  drempel: ["Je bent uitgerust: vandaag kan er iets stevigs bij.", "Dit traint hoe hard je lang kan rijden, de basis voor elke helling."],
+};
 
 export function getToday(minutes: number): Today {
-  const heroCat = HERO_ORDER.find((c) => fits(c, minutes)) ?? "herstel";
+  const order: Ridable[] = minutes > LONG_ONLY.above ? LONG_ONLY.categories : HERO_ORDER;
+  const heroCat = order.find((c) => fits(c, minutes)) ?? "herstel";
   const recommended = buildWorkout(heroCat, minutes);
-  const alternatives = ALTERNATIVES.filter((c) => c !== heroCat && fits(c, minutes)).map((c) => buildWorkout(c, minutes));
+  const altList: Ridable[] = minutes > LONG_ONLY.above ? LONG_ONLY.categories : ALTERNATIVES;
+  const alternatives = altList.filter((c) => c !== heroCat && fits(c, minutes)).map((c) => buildWorkout(c, minutes));
   const keyFits = heroCat === "sweetspot";
-  const why = keyFits
-    ? [
-        "Je klimblok staat nog open deze week.",
-        "Sweetspot bouwt je drempelvermogen op, en dat vraagt de Ronde-cyclo op de hellingen.",
-        "Zondag rij je je lange rit, dus vandaag mag het stevig.",
-      ]
-    : [
-        `Je klimblok past niet in ${minutes} min. Het schuift door naar donderdag.`,
-        heroCat === "herstel" ? "Kort en rustig houdt je benen los voor je lange rit." : "Zo telt deze korte rit toch mee voor je weekdoel.",
-      ];
+  const why: Today["why"] =
+    keyFits || minutes > LONG_ONLY.above
+      ? WHY[heroCat]
+      : [`Je sleutelsessie past niet in ${minutes} min. Ze schuift door naar donderdag.`, WHY[heroCat][1], WHY[heroCat][0]];
   return { minutes, recommended, alternatives, why, keyFits };
 }
 
@@ -174,21 +241,15 @@ export function weekLine(kasseien: number) {
   return `Daarna nog ${WEEK.goalLow - after} kasseien tot je weekdoel.`;
 }
 
-export const minutesLabel = (m: number) => (m <= 120 ? `${m} min` : `${Math.floor(m / 60)}u${m % 60 ? String(m % 60).padStart(2, "0") : ""}`);
-
-export function stepsOf(w: Workout) {
-  const rows: { label: string; min: number; pct: number }[] = [];
-  let blok = 0;
-  for (const s of w.segments) {
-    if (s.kind === "blok") blok++;
-    const label =
-      s.kind === "opwarmen" ? "Opwarmen" : s.kind === "uitrijden" ? "Uitrijden" : s.kind === "herstel" ? "Rustig tussendoor" : s.kind === "blok" ? `Blok ${blok}` : "Rijden";
-    rows.push({ label, min: s.min, pct: s.pct });
-  }
-  return rows;
-}
-
 export const KASSEI_INFO = "1 kassei = 1 trainingspunt. Een uur voluit op je drempel is 100 kasseien; een rustig uur ongeveer 45.";
+
+/** "18:30–19:30" for a start time and a duration (Kalender). */
+export function timeRange(start: string, minutes: number) {
+  const [h, m] = start.split(":").map(Number);
+  const end = h * 60 + m + minutes;
+  const f = (t: number) => `${Math.floor(t / 60) % 24}:${String(t % 60).padStart(2, "0")}`;
+  return `${start}–${f(end)}`;
+}
 
 // --- Week (screen 18) ------------------------------------------------------------------------------
 export type Day = {
@@ -199,7 +260,6 @@ export type Day = {
   minutes: number;
   key?: boolean;
   status: "gereden" | "vandaag" | "gepland";
-  note?: string;
 };
 export const WEEK_DAYS: Day[] = [
   { short: "ma", num: 8, category: "duur", name: "Duur", minutes: 75, status: "gereden" },
@@ -212,35 +272,132 @@ export const WEEK_DAYS: Day[] = [
 ];
 export const dayLoad = (d: Day) => (d.category === "rust" ? 0 : buildWorkout(d.category, d.minutes).kasseien);
 
-// --- Progress (screen 24) --------------------------------------------------------------------------
-export const SCORE = {
-  // Conditiescore components on the rider's own 12-month scale (kader §12). Base: 12-month low 25, top 62. [H]
-  performance: 72,
-  base: 54, // 100 × (45 − 25) / (62 − 25)
-  goalScore: 95, // 100 × (60 − 25) / (62 − 25)
+// MOCK: the swap answers the engine (adapt.guardrails) would give for this sample week. Not a rule in code:
+// a lookup table of outcomes, so the screens can show both an allowed and a refused swap (r4 §2.2).
+const SWAP_REFUSED: Record<string, string> = {
+  "di-wo": "Dan rij je woensdag en donderdag twee stevige dagen na elkaar.",
+  "wo-do": "Dan rij je dinsdag en woensdag twee stevige dagen na elkaar.",
+  "di-vr": "Dan rij je donderdag en vrijdag twee stevige dagen na elkaar.",
+  "di-za": "Dan rij je zaterdag en zondag twee zware dagen na elkaar.",
+  "do-za": "Dan rij je zaterdag en zondag twee zware dagen na elkaar.",
+  "di-zo": "Je lange rit past niet in je dinsdag.",
+  "wo-zo": "Je lange rit past niet in je woensdag.",
+  "do-zo": "Je lange rit past niet in je donderdag.",
+  "vr-zo": "Je lange rit past niet in je vrijdag.",
 };
-export const EFTP = { watts: 248, wkg: "3,4", trend: [236, 237, 239, 238, 241, 242, 241, 244, 245, 246, 247, 248], change: "+12 W in 12 weken" };
-export const POWER_CURVE = {
-  labels: ["5 s", "1 min", "5 min", "20 min", "60 min"],
-  now: [810, 405, 292, 256, 232],
-  d90: [790, 398, 284, 249, 226],
-  season: [860, 430, 300, 262, 238],
+export function swapAnswer(a: string, b: string): { ok: true } | { ok: false; reason: string } {
+  const order = WEEK_DAYS.map((d) => d.short);
+  const [x, y] = [a, b].sort((p, q) => order.indexOf(p) - order.indexOf(q));
+  const da = WEEK_DAYS.find((d) => d.short === x)!;
+  if (da.status === "gereden") return { ok: false, reason: "Maandag is al gereden." };
+  const reason = SWAP_REFUSED[`${x}-${y}`];
+  return reason ? { ok: false, reason } : { ok: true };
+}
+export function swapDays(days: Day[], a: string, b: string): Day[] {
+  const ia = days.findIndex((d) => d.short === a);
+  const ib = days.findIndex((d) => d.short === b);
+  const next = days.map((d) => ({ ...d }));
+  const keep = (d: Day) => ({ short: d.short, num: d.num, status: d.status });
+  next[ia] = { ...days[ib], ...keep(days[ia]) };
+  next[ib] = { ...days[ia], ...keep(days[ib]) };
+  return next;
+}
+
+// --- Plan: blocks to the goal (r4 §2.2), days relative to today (0 = di 9 maart) ---------------------
+export type Phase = { key: string; name: string; short: string; from: number; to: number; what: string };
+// MOCK plan of 18 weeks (Gertjans example names). Monday 8 March = day −1.
+export const PHASES: Phase[] = [
+  { key: "basis", name: "Basis", short: "Basis", from: -85, to: -44, what: "Veel rustige kilometers en wat tempo: de fundering voor alles wat volgt." },
+  { key: "herstel-1", name: "Herstelweek", short: "H", from: -43, to: -37, what: "Minder volume, zodat je lichaam de vorige weken kan verwerken." },
+  { key: "opbouw-1", name: "Opbouw", short: "Opbouw", from: -36, to: -16, what: "Meer werk rond je drempel, elke week een stap zwaarder." },
+  { key: "herstel-2", name: "Herstelweek", short: "H", from: -15, to: -9, what: "Minder volume, zodat je lichaam de vorige weken kan verwerken." },
+  { key: "opbouw-2", name: "Opbouw", short: "Opbouw", from: -8, to: 5, what: "Meer werk rond je drempel, elke week een stap zwaarder." },
+  { key: "specifiek", name: "Specifiek", short: "Specifiek", from: 6, to: 18, what: "Trainingen die op je doel lijken: herhaald hard bergop, met herstel ertussen." },
+  { key: "taper", name: "Taper", short: "T", from: 19, to: 24, what: "Minder volume met korte prikkels, zodat je fris aan de start staat." },
+  { key: "doel", name: "Doel", short: "Doel", from: 25, to: 25, what: `${GOAL.name}, ${GOAL.km} km.` },
+];
+export const phaseAt = (day: number) => PHASES.find((p) => day >= p.from && day <= p.to) ?? PHASES[0];
+
+// MOCK PR moments ("PR time", r4 §4.2): records past, one planned.
+export type PrMoment = { day: number; date: string; what: string; result: string; status: "record" | "poging" | "gepland" };
+export const PR_MOMENTS: PrMoment[] = [
+  { day: -38, date: "30 jan", what: "20 min", result: "nieuw drempelvermogen: 241 W", status: "record" },
+  { day: -34, date: "3 feb", what: "korte PR's", result: "15 s: 840 W, nieuw record", status: "record" },
+  { day: -10, date: "27 feb", what: "20 min", result: "262 W, nieuw drempelvermogen: 248 W", status: "record" },
+  { day: -3, date: "6 maart", what: "korte PR's", result: "2 min: 392 W, nieuw record", status: "record" },
+  { day: 16, date: "do 25 maart", what: "15 min", result: "gepland, overslaan kan altijd", status: "gepland" },
+];
+export const GOALS = [
+  { prio: "A" as const, day: GOAL.daysLeft, name: GOAL.name, short: GOAL.short, date: GOAL.date },
+  { prio: "B" as const, day: B_GOAL.day, name: B_GOAL.name, short: B_GOAL.name, date: B_GOAL.date },
+];
+
+/** "di 9 maart" for a day offset (0 = dinsdag 9 maart). */
+const DOW = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+const MONTHS = ["jan", "feb", "maart", "april", "mei", "juni", "juli", "aug", "sep", "okt", "nov", "dec"];
+export function dayLabel(day: number) {
+  const d = new Date(Date.UTC(2027, 2, 9 + day));
+  return `${DOW[(d.getUTCDay() + 6) % 7]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+export const dayOfMonth = (day: number) => new Date(Date.UTC(2027, 2, 9 + day)).getUTCDate();
+export const monthOf = (day: number) => new Date(Date.UTC(2027, 2, 9 + day)).getUTCMonth();
+export const MONTH_SHORT = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+
+// --- Library (r4 §4.1), MOCK: ± 40 names, distribution from the brief --------------------------------
+export type LibraryItem = { name: string; category: Ridable | "pr"; group: string; min: number };
+const lib = (group: string, category: LibraryItem["category"], min: number, names: string[]) => names.map((name) => ({ name, category, group, min }));
+export const LIBRARY: LibraryItem[] = [
+  ...lib("Herstel", "herstel", 10, ["Losdraaien", "Herstel met cadans", "Heel rustig"]),
+  ...lib("Duur", "duur", 20, ["Duur", "Duur met cadansblokken", "Duur met 3 tempoblokken", "Duur met sprintjes", "Duur, negatieve split"]),
+  ...lib("Lange rit", "lange-rit", 90, ["Lange rit", "Lange rit met 2 klimblokken", "Lange rit met tempo-einde", "Lange rit, voeding oefenen"]),
+  ...lib("Tempo en sweetspot", "sweetspot", 30, ["Sweetspot 3×10 min", "Sweetspot 2×15 min", "Sweetspot 4×8 min", "Tempo 2×20 min", "Sweetspot over-unders", "Sweetspot piramide", "Tempo met cadans"]),
+  ...lib("Drempel", "drempel", 35, ["Drempel 3×8 min", "Drempel 2×12 min", "Drempel 4×6 min", "Over-unders 3×9 min", "Drempel 2×15 min", "Drempel met aanzetten"]),
+  ...lib("VO2max", "vo2max", 20, ["VO2max 5×4 min", "VO2max 6×3 min", "VO2max 30/30", "VO2max 40/20", "VO2max 4×5 min", "VO2max piramide"]),
+  ...lib("Kort en explosief", "vo2max", 20, ["Sprints 8×10 s", "Aanzetten bergop", "Korte hellingen 10×1 min", "Kasseistroken 6×2 min", "Sprint na tempo"]),
+  ...lib("PR-moment", "pr", 25, ["PR 20 min", "PR 10 min", "PR's 15 s, 30 s, 2 min, 5 min", "PR 15 min"]),
+];
+
+// --- Plan aanpassen (r4 §2.2), MOCK -----------------------------------------------------------------
+export const PLAN_SETTINGS = [
+  { key: "doelen", label: "Doelen", value: `A: ${GOAL.short}, 3 april · B: ${B_GOAL.name}, 20 maart` },
+  { key: "uren", label: "Uren per week", value: "6 tot 8 uur" },
+  { key: "ambitie", label: "Ambitie", value: "Gedreven" },
+  { key: "programma", label: "Start en lengte", value: "Gestart op 14 december, 16 weken" },
+] as const;
+
+// --- Progress (screen 24, r4 §2.3) -----------------------------------------------------------------
+// MOCK: the 3 abilities, now and goal (goal derived from the goal category in the real app, §4.4).
+export type Ability = { key: string; name: string; plain: string; start: number; now: number; goal: number; unit: string; nowText: string; goalText: string; detail: string };
+export const ABILITIES: Ability[] = [
+  { key: "drempel", name: "Drempelvermogen", plain: "Hoe hard je lang kan rijden", start: 236, now: 248, goal: 262, unit: "W", nowText: "248 W", goalText: "262 W", detail: "3,4 W/kg, doel 3,6 W/kg" },
+  { key: "duur", name: "Duurvermogen", plain: "Hoe sterk je blijft na uren rijden", start: 86, now: 91, goal: 95, unit: "%", nowText: "91%", goalText: "95%", detail: "Na 2.000 kJ hou je 91% van je frisse 20 min vast · langste rit 3u10" },
+  { key: "explosief", name: "Explosiviteit", plain: "Hoe hard je kan aanzetten", start: 580, now: 610, goal: 640, unit: "W", nowText: "610 W", goalText: "640 W", detail: "Beste 30 s · 15 s 840 W · 2 min 392 W" },
+];
+export const ABILITY_INFO = [
+  "Drempelvermogen schatten we uit je beste inspanningen van 5 tot 60 minuten.",
+  "Duurvermogen vergelijkt je beste 20 minuten na 2.000 kJ met je frisse 20 minuten. Dat meten is nog een hypothese.",
+  "Explosiviteit is je beste 15 s, 30 s en 2 min.",
+  "Je doelwaarden komen uit je doelcategorie: korte hellingen en klassiekers.",
+  "De balk loopt van je begin van het seizoen tot je doel.",
+];
+// MOCK power profile (r4 §2.3.3): axes, now (90 days), season best, what the goal asks, PR dates.
+export const POWER_PROFILE = {
+  axes: ["15 s", "30 s", "2 min", "5 min", "10 min", "20 min"],
+  now: [800, 610, 380, 298, 270, 256],
+  season: [840, 625, 392, 304, 276, 262],
+  goal: [820, 640, 400, 315, 285, 270],
+  prDate: ["3 feb", "3 feb", "6 maart", "6 maart", "14 jan", "27 feb"],
 };
 export const GOAL_FACTS = [
   "Langste rit 3u10 van de ± 5u30 die je doel vraagt.",
-  "Je beste 5 minuten: 292 W. De Oude Kwaremont duurt bij jou ± 4 minuten.",
+  "Je beste 5 minuten: 304 W. De Oude Kwaremont duurt bij jou ± 4 minuten.",
   "Je frisheid op 3 april komt in de goede zone.",
-];
-export const EVAL_LINES = [
-  "Je score heeft 2 delen: prestatie en trainingsbasis.",
-  "Prestatie komt uit je beste inspanningen van de laatste 6 weken (5 tot 60 minuten).",
-  "Trainingsbasis vergelijkt je met je eigen laagste en hoogste punt van de laatste 12 maanden.",
-  "Zijn je beste inspanningen ouder dan 6 weken, dan is de prestatie onzeker en stellen we een poging voor.",
 ];
 
 // Fitness / fatigue / freshness (CTL 42 d, ATL 7 d). 84 days back + 25 days planned to the goal day. Deterministic.
-export type FitnessPoint = { day: number; ctl: number; atl: number; tsb: number; planned: boolean };
+export type FitnessPoint = { day: number; ctl: number; atl: number; tsb: number; load: number; planned: boolean };
 const WEEK_PATTERN = [0.9, 1.3, 0, 1.1, 0, 0.6, 2.4]; // ma..zo relative load
+const isRecoveryWeek = (d: number) => phaseAt(d).name === "Herstelweek";
 
 function simulate(scaleBack: number, scaleFwd: number) {
   let ctl = 34;
@@ -254,10 +411,13 @@ function simulate(scaleBack: number, scaleFwd: number) {
     const taper = d > GOAL.daysLeft - 7;
     const ramp = planned ? 1 : 0.75 + (0.25 * (d + 84)) / 84;
     let load = WEEK_PATTERN[dow] * 50 * ramp * (planned ? scaleFwd : scaleBack);
+    if (isRecoveryWeek(d)) load *= 0.55;
+    if (d >= -8 && d <= -1) load *= 0.7; // MOCK: first week after the recovery week, kept light ("je bent uitgerust")
+    if (d === B_GOAL.day) load = 160;
     if (taper) load *= d === GOAL.daysLeft ? 0 : 0.45;
     ctl += (load - ctl) * kC;
     atl += (load - atl) * kA;
-    pts.push({ day: d, ctl, atl, tsb: ctl - atl, planned });
+    pts.push({ day: d, ctl, atl, tsb: ctl - atl, load, planned });
   }
   return pts;
 }
@@ -276,3 +436,21 @@ const sFwd = solve((s) => Math.max(...simulate(sBack, s).map((p) => p.ctl)), GOA
 export const FITNESS: FitnessPoint[] = simulate(sBack, sFwd);
 export const FITNESS_GOAL_DAY = FITNESS[FITNESS.length - 1];
 export const FRESH_BAND = { low: 5, high: 20 } as const; // [P]
+export const fitnessAt = (day: number) => FITNESS.find((p) => p.day === day) ?? FITNESS[0];
+
+// MOCK season calendar (Kalender grid, Zacht path): one training per day from the week pattern and the phase.
+export type SeasonDay = { day: number; category: Category | "pr" | "doel"; status: "gereden" | "vandaag" | "gepland"; load: number };
+const PATTERN: Category[] = ["duur", "sweetspot", "rust", "vo2max", "rust", "herstel", "lange-rit"];
+const RECOVERY: Category[] = ["rust", "duur", "rust", "duur", "rust", "herstel", "duur"];
+const TAPER: Category[] = ["rust", "sweetspot", "rust", "vo2max", "rust", "herstel", "duur"];
+export const SEASON: SeasonDay[] = FITNESS.map((p) => {
+  const dow = (((p.day + 1) % 7) + 7) % 7;
+  const ph = phaseAt(p.day);
+  let category: SeasonDay["category"] = (ph.name === "Herstelweek" ? RECOVERY : ph.key === "taper" ? TAPER : PATTERN)[dow];
+  if (PR_MOMENTS.some((m) => m.day === p.day)) category = "pr";
+  if (p.day === GOAL.daysLeft || p.day === B_GOAL.day) category = "doel";
+  const status = p.day < 0 ? "gereden" : p.day === 0 ? "vandaag" : "gepland";
+  return { day: p.day, category, status, load: Math.round(p.load) };
+});
+/** Rolling 7-day load (kasseien), for the Zacht path. */
+export const rolling7 = (day: number) => SEASON.filter((s) => s.day > day - 7 && s.day <= day).reduce((a, s) => a + s.load, 0);
