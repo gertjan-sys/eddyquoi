@@ -45,9 +45,9 @@ Wat onze literatuurscan (alleen peer-reviewed en handboeken) zegt:
 De echte verschillen met v2.1: drempel → midden, meer midden (piramidaal), een minutengrens voor hoog, "stevige dagen" die ook midden tellen, duurvermogen als derde as, en screening.
 
 ## 4. Het voorstel (ETM v3) in tabellen
-**4.1 Zones en telwijze.** Laag < 75% FTP · **midden 75–100%** (tempo, sweetspot, drempel) · **hoog > 100%** (overal dezelfde grens; de Coggan-grens van 105% gebruiken we niet om te tellen). Als eFTP uit het CP-model komt: eFTP = 0,96 × CP. We **plannen in sessies** en **meten in tijd**: gestructureerde trainingen tellen per werkinterval; vrije ritten met 30-s-afvlakking, hoog pas vanaf ≥ 60 s aaneengesloten > 100%; zonder vermogen per sessie + sessie-RPE (Foster et al. 2001). Harde grenzen: hoog ≤ 10% en midden ≤ 35% van de weektijd.
+**4.1 Zones en telwijze.** Laag < 75% FTP · **midden 75–100%** (tempo, sweetspot, drempel) · **hoog > 100%** (overal dezelfde grens; de Coggan-grens van 105% gebruiken we niet om te tellen). eFTP = de geschatte FTP die Eddy uit de ritten afleidt; als ze uit het critical-power-model (CP) komt: eFTP = 0,96 × CP. We **plannen in sessies** en **meten in tijd**: gestructureerde trainingen tellen per werkinterval; vrije ritten met 30-s-afvlakking, hoog pas vanaf ≥ 60 s aaneengesloten > 100%; zonder vermogen per sessie + sessie-RPE (Foster et al. 2001). Harde grenzen: hoog ≤ 10% en midden ≤ 35% van de weektijd.
 
-**4.2 Stevige dagen.** Een midden- of hoog-sleutelsessie, een PR-moment, een lange rit met een doelblok (≥ 20 min midden of ≥ 5 min hoog), of een vrije rit met IF ≥ 0,85. Max per week: Starter 2 · Recreant 2 · Gedreven 3 · Gevorderd 3 · Atleet 4, altijd ≤ sessies − 1, max 2 op rij. Een PR-moment **vervangt** een sleutelsessie, komt er nooit bij.
+**4.2 Stevige dagen.** Een midden- of hoog-sleutelsessie, een PR-moment, een lange rit met een doelblok (≥ 20 min midden of ≥ 5 min hoog), of een vrije rit met IF ≥ 0,85 (intensiteitsfactor = genormaliseerd vermogen ÷ FTP). Max per week: Starter 2 · Recreant 2 · Gedreven 3 · Gevorderd 3 · Atleet 4, altijd ≤ sessies − 1, max 2 op rij. Een PR-moment **vervangt** een sleutelsessie, komt er nooit bij.
 
 **4.3 Per segment (ambitie Beter worden, fase Opbouw)**
 
@@ -61,7 +61,7 @@ De echte verschillen met v2.1: drempel → midden, meer midden (piramidaal), een
 
 De tijdbanden zijn afgeleid uit de geplande sessies. Voorbeeld Gedreven 8 u (480 min): sweetspot 2×20 + doelblok 2×15 + tempo-afsluiter 10 = 80 min midden (17%); VO2 5×4 = 20 min hoog (4%).
 
-**4.4 Fasen en herstel.** VO2-dosis (tijd > 100% FTP) = de kleinste van minuten en % weektijd: Basis min(12 min, 4%) vanaf week 1 (bv. 2×8×30/15 s of 6–8 × 10 s sprints in een duurrit) · Opbouw min(20 min, 6%) · Specifiek min(35 min, 8%). Herstelweek −40% punten (−30–50%), 1–2 korte prikkels, FTP-moment op dag 6–7. Taper: doel < 3 u 7 d · 3–5 u 7–10 d · ≥ 5 u of lange cols 10–14 d. Programma's van 12/16/20 weken (lange cols: ≥ 16 wk aanbevolen); 2–3 lange ritten van 90–120 km op week −6 tot −3. **3:1 default**; 2:1 als voorstel bij herhaalde lage frisheid ondanks een belasting volgens plan, niet op leeftijd alleen.
+**4.4 Fasen en herstel.** VO2-dosis (alle tijd > 100% FTP) = de kleinste van minuten en % weektijd (de minutengrens geldt voor Starter, Recreant en Gedreven; Gevorderd en Atleet alleen het %): Basis min(12 min, 4%) vanaf week 1 (bv. 2×8×30/15 s of 6–8 × 10 s sprints in een duurrit) · Opbouw min(20 min, 6%) · Specifiek min(35 min, 8%). Herstelweek −40% punten (−30–50%), 1–2 korte prikkels, FTP-moment op dag 6–7. Taper: doel < 3 u 7 d · 3–5 u 7–10 d · ≥ 5 u of lange cols 10–14 d. Programma's van 12/16/20 weken (lange cols: ≥ 16 wk aanbevolen); 2–3 lange ritten van 90–120 km op week −6 tot −3. **3:1 default**; 2:1 als voorstel bij herhaalde lage frisheid ondanks een belasting volgens plan, niet op leeftijd alleen.
 
 **4.5 Doelcategorieën (fase Specifiek, segment Gedreven).** De categorie volgt uit het klimprofiel; een verwachte duur ≥ 4 u schuift duurvermogen 1 plaats op, ≥ 6 u zet het eerst.
 
@@ -72,7 +72,7 @@ De tijdbanden zijn afgeleid uit de geplande sessies. Voorbeeld Gedreven 8 u (480
 | Lange cols / gran fondo | ≥ 1 klim ≥ 45 min of ≥ 2 klimmen ≥ 30 min | sweetspot 2×20–3×30, VO2 1× per 2 wk | 72–82 / 18–27 / 1–3% | duur > drempel > explosiviteit |
 | Fitter worden | geen doel | wisselend | 75–82 / 13–20 / 3–5% | drempel > explosiviteit = duur |
 
-Koolhydraten op de lange rit volgens duur: niets < 1 u, 30–60 g/u bij 1–2,5 u, tot 60–90 g/u > 2,5 u (Jeukendrup 2014).
+Koolhydraten op de lange rit volgens duur: niets < 1 u, 30–60 g/u bij 1–2,5 u, tot 60–90 g/u > 2,5 u (Jeukendrup 2014). "Darmtraining" (opbouwen tot 90 g/u) alleen voor doelen > 4 u.
 
 **4.6 PR-momenten en de 3 vermogens.** Per blok van 4 weken: 1 **FTP-moment** (dag 6–7 van de herstelweek) en 1 **kort-PR-moment** (week 1 na de herstelweek; duren volgens de fase). Records uit gewone ritten tellen ook.
 
@@ -99,10 +99,10 @@ Eén vraag per nummer. Het verwijzingsnummer wijst naar §4.
 2. **Grens midden/hoog (§4.1).** Is 100% FTP een goede grens tussen midden en hoog voor recreanten, of leg je ze elders? [P]/[H]
 3. **CP als anker (§4.1).** Is eFTP = 0,96 × CP (2-parameter-model, 3–20 min uit gewone ritten) een verdedigbare startwaarde? [H]
 4. **Plafonds (§4.1).** Zijn hoog ≤ 10% en midden ≤ 35% van de weektijd zinvolle harde grenzen? [H]
-5. **Stevige dagen (§4.2).** Is max 2 stevige dagen per week bij 3–4 sessies juist voor 45–60-jarigen, als een lange rit met een sweetspotblok ook als stevig telt? [H]
+5. **Stevige dagen (§4.2).** Is max 2 stevige dagen per week voor de Recreant (3–5 sessies) juist voor 45–60-jarigen, als een lange rit met een sweetspotblok ook als stevig telt? [H]
 6. **VO2 vanaf week 1 (§4.4).** Is min(12 min, 4% van de weektijd) boven 100% FTP in de basisfase een goede dosis? [P]/[H]
 7. **Duurvermogen meten (§4.6).** Is "beste 10 min na een persoonlijke kJ/kg-drempel ÷ frisse 10 min" een bruikbare indicator voor recreanten, of verkies je een andere maat (bv. arbeid boven CP, een andere duur)? [H]
-8. **Duurvermogen trainen (§4.3–4.5).** Is bij 3–6 u/week een lange rit van 1,5–3 u met een doelblok op het einde het beste instrument, of ken je een betere aanpak? [P]/[H]
+8. **Duurvermogen trainen (§4.3–4.5).** Is bij 3–6 u/week een lange rit van 1,5–2,5 u met een doelblok op het einde het beste instrument, of ken je een betere aanpak? [P]/[H]
 9. **Koolhydraten (§4.5).** Is "darmtraining" tot 90 g/u alleen voor doelen > 4 u een goede grens? [P]/[H]
 10. **FTP-moment (§4.6).** Plan je de FTP-test op dag 6–7 van de herstelweek of op dag 1–3 van het volgende blok? [P]/[H]
 11. **Herstelritme (§4.4).** Zou jij leeftijd toch als trigger voor 2:1 nemen, in plaats van alleen signalen van te weinig herstel? [P]/[H]

@@ -95,3 +95,5 @@ Alle 10 zijn opgenomen in het reviewpakket, binnen het maximum van 15 vragen (sa
 | 10 | K | ADR-015 D1 (Aanvaard) bevat aannames van Claude | Gemarkeerd als "voorstel van Claude, nog niet expliciet bevestigd door Gertjan" |
 | 11 | K | Spec noemt de module `methodology` terwijl ADR-016 Voorgesteld is | Spec-kop: "als ADR-016 aanvaard wordt" |
 | 12 | K | > 25 u/week valt in geen segment | Spec §2: regel toegevoegd (plannen als Atleet met plafond 25 u) |
+
+**Controle van v0.3 door een derde verse reviewer-agent** (⚠ AI-review, geen vervanging van een fysioloog): groen met opmerkingen; alle punten hierboven opgelost. Nog verwerkt: de VO2-minutengrens botste met de tijdbanden van Gevorderd en Atleet (nu: minutengrens alleen voor Starter, Recreant en Gedreven; spec §2.2) · in het pakket de darmtrainingsregel in §4.5, vraag 5 per segment, vraag 8 op 1,5–2,5 u, eFTP en IF uitgelegd · A19 terug in volgorde.
