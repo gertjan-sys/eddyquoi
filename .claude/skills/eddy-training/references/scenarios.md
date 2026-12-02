@@ -1,11 +1,11 @@
 # Fysiologie-scenario's (worden golden tests voor planner/adapt)
-Format (sinds v2.1; v3.0 voegt SC-16 t.e.m. SC-31 toe en past SC-03, SC-05, SC-06, SC-07, SC-08 en SC-11 aan voor ETM v3, ADR-017): **ID · titel** · Given / When / Then · Regel(s) · Label. Elk scenario wordt één test in `planner` of `adapt` (of `goals` voor de doelscore). Alle drempels komen uit config; de getallen hieronder zijn de defaults.
+Format (sinds v2.1; v3.0 voegt SC-16 t.e.m. SC-41 toe en past SC-03, SC-05, SC-06, SC-07, SC-08 en SC-11 aan voor ETM v3, ADR-017): **ID · titel** · Given / When / Then · Regel(s) · Label. Elk scenario wordt één test in `planner` of `adapt` (of `goals` voor de doelscore). Alle drempels komen uit config; de getallen hieronder zijn de defaults.
 
 ## SC-01 · Lage frisheid op een VO2-dag (R3)
 *Gewijzigd in v2.1 (ADR-010): de input was "benen 2/5" uit de check-in, die vervalt. Nu TSB.*
-- **Given** CTL 55, TSB −25 (−30 ≤ TSB < −20, de default van `r3_tsb_threshold`; let op: −20 valt in de gewone productieve zone van een build-week, de drempel is een open vraag in `STATUS.md`), dinsdag staat VO2 als sleutelsessie gepland, de week heeft donderdag nog ruimte, gekozen duur 60 min
+- **Given** CTL 55, TSB −25 (−30 ≤ TSB < −20, de default van `r3_tsb_threshold`; let op: −20 valt in de gewone productieve zone van een Opbouw-week, de drempel is een open vraag in `STATUS.md`), dinsdag staat VO2 als sleutelsessie gepland, de week heeft donderdag nog ruimte, gekozen duur 60 min
 - **When** de engine het menu van dinsdag opbouwt
-- **Then** is VO2 niet de aanbevolen training; de aanbeveling is Duur (Z2) 60 min, en VO2 schuift door naar donderdag
+- **Then** is VO2 niet de aanbevolen training; de aanbeveling is Duur (C2) 60 min, en VO2 schuift door naar donderdag
 - **And** VO2 blijft kiesbaar in de alternatieven (de renner kiest zelf), Herstel staat in de lijst
 - **And** de uitleg noemt geen TSB-getal en geen oordeel over het lichaam ("Je hebt deze week al stevig gereden, je VO2-blok past donderdag beter")
 - Regel: kader §8 R3 · Label: [P] actie · [H] TSB-drempel en UI-regel
@@ -59,7 +59,7 @@ Format (sinds v2.1; v3.0 voegt SC-16 t.e.m. SC-31 toe en past SC-03, SC-05, SC-0
 ## SC-06 · Een categorie onder haar minimumduur verschijnt niet
 *Nieuw in v2.1 (ADR-010).*
 *v3.0: "Poging" heet nu "PR-moment".*
-- **Given** de standaard minimumduren (Herstel 10 · Duur 20 · VO2max 20 · Kort & explosief 20 · Tempo/Sweetspot 30 · PR-moment 30 · Drempel 35 · Lange rit 90 min) en een build-week met een openstaande drempelsessie
+- **Given** de standaard minimumduren (Herstel 10 · Duur 20 · VO2max 20 · Kort & explosief 20 · Tempo/Sweetspot 30 · PR-moment 30 · Drempel 35 · Lange rit 90 min) en een Opbouw-week met een openstaande drempelsessie
 - **When** de renner de duur op 15 min zet
 - **Then** bevat het menu alleen Herstel (en Rust); Duur, VO2max, Kort & explosief, Tempo/Sweetspot, PR-moment, Drempel en Lange rit verschijnen niet
 - **And** de uitleg zegt dat de drempelsessie niet in 15 min past en doorschuift ("Je drempelblok past niet in 15 min. Het schuift door naar donderdag.")
@@ -243,7 +243,7 @@ Bron per scenario: `docs/specs/methodology-v3.md` (v0.4), AC-nummers tussen haak
 - **Given** een Marmotte-doel en een haalbare weektijd van 4,5 u
 - **When** de haalbaarheid wordt berekend
 - **Then** is het oordeel "niet verantwoord haalbaar", met een alternatief (bv. een kortere afstand of een later doel)
-- **Given** (variant) 6 u/week, 20 weken, start-CTL 45
+- **Given** (variant) 6 u/week, 20 weken, start-CTL 45, verwachte duur 9 u, de langst haalbare rit vóór week −3 ≥ 60% van 9 u
 - **Then** is het "ambitieus": planbaar, met een waarschuwing
 - Regel: kader §6.3 · Label: [H]
 
@@ -273,3 +273,72 @@ Bron per scenario: `docs/specs/methodology-v3.md` (v0.4), AC-nummers tussen haak
 - **Then** mag de eerste regel "Je bent uitgerust: vandaag kan er iets stevigs bij." zijn, en de tweede regel zegt wat het doet voor het doel
 - **And** de uitleg noemt nooit een TSB-getal, slaap- of rusthartslagwaarden, en geen negatief oordeel over het lichaam
 - Regel: kader §5bis stap 5, §8 · Label: [H]
+
+## SC-32 · Telwijze van een vrije buitenrit
+- **Given** een vrije rit van 2 u met (na 30-s-afvlakking) één stuk van 90 s op 105% FTP, acht stukken van 25 s op 125% FTP, en tien pieken van 15 s op 130% FTP
+- **When** de tijd in zone geteld wordt
+- **Then** telt hoog 90 s + 8 × 25 s = 290 s; de pieken van 15 s tellen als midden
+- Regel: kader §2.2 · Label: [H]
+
+## SC-33 · Midden-guardrail volgens de uren
+- **Given** een Gevorderd renner van 12 u/week (720 min)
+- **When** de planner midden-blokken toevoegt (bv. bij compensatie)
+- **Then** stopt hij bij 144 min midden (20%) en bij 288 min midden + hoog (40%)
+- **Given** (variant) een Recreant van 5 u/week (300 min)
+- **Then** is de midden-grens 105 min (35%)
+- Regel: kader §3.1, §11 · Label: [H]
+
+## SC-34 · Programma, lange-ritmomenten en taper volgens doelduur
+- **Given** een A-doel Marmotte (verwachte duur 9 u) over 16 weken
+- **When** het programma gepland wordt
+- **Then** is het 4 wk Basis · 8 wk Opbouw · 2 wk Specifiek · 2 wk taper (≥ 5 u of lange cols → taper 10–14 d)
+- **And** staan 2–3 lange-ritmomenten (90–120 km) op week −6 tot −3, nooit in een herstelweek
+- **Given** (variant) een doel van 2,5 u
+- **Then** is de taper 7 d
+- Regel: kader §4, §5 · Label: [P] structuur · [H] lengtes
+
+## SC-35 · Koolhydraten volgens ritduur en diabetes
+- **Given** een lange rit van 2 u en een doel van 3,5 u
+- **When** Eddy het voedingsadvies toont
+- **Then** is het 30–60 g/u voor de rit, en start darmtraining opbouwend tot 60 g/u (doel ≥ 3 u), niet tot 90 g/u (doel ≤ 4 u)
+- **Given** (variant) de screening meldt diabetes met medicatie
+- **Then** toont Eddy geen KH-getallen, maar een verwijzing naar de eigen arts of diëtist
+- Regel: kader §7, §12ter · Label: [P] · [H]
+
+## SC-36 · Inhoud van het kort-PR-moment per fase
+- **Given** een kort-PR-moment in week 1 na de herstelweek, na de veiligheidspoort
+- **When** de fase Basis is en er geen FTP-poging was
+- **Then** zijn de PR's 15 s · 30 s · 5 min
+- **When** de fase Specifiek is met doelcategorie Heuvelachtig
+- **Then** zijn de PR's 5 · 10 min
+- Regel: kader §9 · Label: [H]
+
+## SC-37 · R8 plant geen extra poging
+- **Given** de laatste maximale inspanning van 3–20 min is 7 weken oud
+- **When** R8 afgaat
+- **Then** wordt er geen extra poging gepland; het eerstvolgende FTP-moment krijgt het label "aanbevolen"
+- Regel: kader §8 R8 · Label: [H]
+
+## SC-38 · Staande starts en 30 s all-out nooit voor Starter en Recreant
+- **Given** een Recreant na de veiligheidspoort, doelcategorie Korte hellingen, fase Specifiek
+- **When** het menu een Kort & explosief-training kiest
+- **Then** komen #33 (Staande starts) en #34 (30 s all-out) niet in aanmerking
+- Regel: kader §10 · Label: [H]
+
+## SC-39 · Doelblok vervangt de midden-sessie (Starter en Recreant in Specifiek)
+- **Given** een Recreant met 4 sessies in de fase Specifiek
+- **When** de week gepland wordt
+- **Then** vervangt het doelblok van de lange rit de midweekse midden-sessie; de midweek houdt de hoog-sessie en duur, en er zijn max 2 stevige dagen, nooit op rij
+- Regel: kader §6.2, §2.3 · Label: [H]
+
+## SC-40 · HR-modus met bètablokkers
+- **Given** een renner zonder vermogensmeter die in de screening bètablokkers aangeeft
+- **When** zones en trainingen worden opgebouwd
+- **Then** gebruikt Eddy de RPE-modus (geen HR-zones), telt hij per sessie-doelzone + sessie-RPE, en zijn hoog-trainingen begrensd in herhalingen
+- Regel: kader §12ter · Label: [P]/[H]
+
+## SC-41 · eFTP-doelwaarde per segment
+- **Given** een Gedreven renner van 62 jaar, Beter worden, programma van 16 weken, eFTP-start 240 W
+- **When** de doelwaarde berekend wordt
+- **Then** is de verwachte band +1–4% (Gedreven +2–5%, −1 procentpunt vanaf 60): 242–250 W, getoond als "verwacht", nooit als belofte
+- Regel: kader §12 · Label: [H]

@@ -9,7 +9,7 @@
 >
 > **Versie 3.0 (02/12/2026):** ETM v3 (ADR-017, aanvaard voor dogfooden) en designronde 4 (ADR-015, D1–D2). Uitwerking en onderbouwing: `docs/specs/methodology-v3.md` (v0.4), `docs/research/07_methodiek_v3.md`, AI-reviews in `07c` en `07d`. Gewijzigde secties dragen een kader "v3.0" met wat ze vervangen. **Vóór een publieke lancering beoordelen een externe fysioloog en sportarts §12ter en de punten in spec §10** (ADR-017).
 >
-> **Versie 2.1 (01/12/2026):** aangepast na de designfeedback ronde 1 (ADR-010, ADR-011). Gewijzigde regels dragen de vermelding "(v2.1, ADR-0xx)" naast hun label. Eddy geeft geen medisch advies; er komt een screening bij de onboarding (§12ter).
+> **Versie 2.1 (01/12/2026):** aangepast na de designfeedback ronde 1 (ADR-010, ADR-011). Gewijzigde regels dragen de vermelding "(v2.1, ADR-0xx)" naast hun label; wat ze vervangen, staat erbij. Bron: `docs/design/B-mvp-design-requirements-r2.md`. Eddy geeft geen medisch advies. Er komt een gezondheidsdisclaimer en een "bij twijfel: arts"-melding bij onboarding. (v3.0: vervangen door de screening van §12ter.)
 
 ## 1. Kernmetrics (deterministisch, `metrics`-module)
 | Metric | Definitie | Label |
@@ -95,7 +95,7 @@ De tijdbanden zijn afgeleid uit de geplande sessies op het midden van de urenban
 | **Opbouw** | 1× drempel / over-unders | 1× VO2, max **min(20 min, 6%)** | Gedreven: om de week een doelblok | [P]/[H] |
 | **Specifiek** | volgens de doelcategorie (§6) | volgens de doelcategorie, max **min(35 min, 8%)** | de meest doelgelijke sessie; lange-ritmomenten (§4) | [P]/[H] |
 | **Herstelweek** | geen lange blokken | 1–2 korte prikkels; met een FTP-moment max 1 extra | korter, laag | [P] (Bosquet et al. 2007, extrapolatie) |
-| **Taper** | kort, op doelvermogen | korte openers | geen lange rit in de laatste 5–7 d | [C] taperprincipe · [P] voor recreanten |
+| **Taper** | kort, op doelvermogen; geen midden-blokken > 10 min in de laatste 5 d | korte openers | geen lange rit in de laatste 5–7 d | [C] taperprincipe · [P] voor recreanten · [H] 10 min |
 
 - In Specifiek gaat de band van de doelcategorie (§6) voor die van het segment, binnen de harde guardrails en de midden-guardrail van het segment. [H]
 
@@ -163,7 +163,7 @@ De tijdbanden zijn afgeleid uit de geplande sessies op het midden van de urenban
 ## 5. Doelen: A/B/C, tapering en herstel
 | Prioriteit | Taper | Belasting rondom | Herstel na | Label |
 |---|---|---|---|---|
-| **A** | 7–14 d: doel < 3 u → 7 d · 3–5 u → 7–10 d · ≥ 5 u of lange cols → 10–14 d; hogere belasting vooraf → de lange kant (v3.0; Bosquet et al. 2007, Wang et al. 2023). Het volume daalt geleidelijk met ±40–60%, de intensiteit (korte, scherpe prikkels) en de frequentie blijven behouden. | De plan-ruggengraat is erop gericht. Doel-TSB op de dag zelf: licht positief (bv. +5 tot +20). | 3–7 d licht | [C] voor de taperprincipes, [P] voor de TSB-band |
+| **A** | 7–14 d: doel < 3 u → 7 d · 3–5 u → 7–10 d · ≥ 5 u of lange cols → 10–14 d; hogere belasting vooraf → de lange kant (v3.0; Bosquet et al. 2007, Wang et al. 2023). Het volume daalt geleidelijk met ±40–60%, de intensiteit (korte, scherpe prikkels) en de frequentie blijven behouden. | De plan-ruggengraat is erop gericht. Doel-TSB op de dag zelf: licht positief (bv. +5 tot +20). | 1–2 wk licht, vóór het volgende programma (§4; v3.0, vervangt "3–7 d licht") | [C] voor de taperprincipes, [P] voor de TSB-band |
 | **B** | 2–4 d mini-taper | Het plan wijkt beperkt af | 2–4 d | [P] |
 | **C** | Geen taper (hoogstens een rustdag vooraf) | Telt als een zware trainingsdag of key-workout | 1–2 d | [P] |
 
@@ -257,7 +257,7 @@ Parameters in `planner/config.yaml: ramp_by_segment`. Het CTL-traject plant op d
    - **haalbaar:** geen tekort
    - **krap:** er is een tekort, maar het **restgat na compensatie** is ≤ `feasibility.tight_gap_share` (default 10%) van de benodigde weekpunten ("We leggen iets meer intensiteit in je sessies.")
    - **niet haalbaar:** het restgat na compensatie is groter dan dat. De app toont 2–3 alternatieven (een andere ambitie, een latere datum, het doel als B) en "toch zo". Nooit verwijtend.
-5. **Duurvermogen valt niet te compenseren.** Intensiteit levert meer punten per uur, maar niet het vermogen om een lange rit uit te rijden. Is de verwachte duur van het doel (§12bis) langer dan de langste rit van de laatste 6 weken, dan noemt de check dat apart en eerlijk, ook als de punten "haalbaar" zijn, met het advies uit §3.1 (langere ritten in de specialiteitsfase, de lange rit zwaarder maken). [P] voor het advies (§3.1) · [H] voor de regel (v2.1, ADR-011)
+5. **Duurvermogen valt niet te compenseren.** Intensiteit levert meer punten per uur, maar niet het vermogen om een lange rit uit te rijden. Is de verwachte duur van het doel (§12bis) langer dan de langste rit van de laatste 6 weken, dan noemt de check dat apart en eerlijk, ook als de punten "haalbaar" zijn, met het advies uit §3.3 (lange-ritmomenten in de fase Specifiek, de lange rit zwaarder maken). [P] voor het advies (§3.1) · [H] voor de regel (v2.1, ADR-011)
 6. Uren en sessies worden getoond naast wat de renner nu doet ("± 7 u/week, 2 stevige sessies · jij reed de laatste 12 weken ± 5 u/week"). [H] (v2.1, ADR-011)
 
 ## 6. Doelprofiel en doelcategorieën
@@ -356,6 +356,7 @@ De regels worden in volgorde geëvalueerd. Elke regel geeft een actie plus een *
 - De maximale inspanning zelf duurt max 30 min (uitzondering: de duurvermogen-poging, #40).
 - **Records uit gewone ritten tellen ook** (R7); een PR-moment is een uitnodiging (Karsten et al. 2015).
 - **Eerst de veiligheidspoort** (§12ter). Vóór de poort wordt een ⚠-PR-moment overgeslagen of vervangen door een submaximale variant (bv. 3×15 s krachtig, niet all-out).
+- Een gemist PR-moment schuift naar het volgende, het wordt nooit ingehaald. Ook bij Ziek of Drukke week gaan R1 en de snelle actie voor. [H]
 - Een poging telt alleen als de workout volledig is uitgevoerd en de data geldig is (geen gaten of pieken van > 2× het verwachte vermogen). Een nieuwe FTP wordt altijd **voorgesteld**, nooit stil doorgevoerd.
 
 | Moment | Welke PR's | Label |
@@ -371,7 +372,7 @@ De regels worden in volgorde geëvalueerd. Elke regel geeft een actie plus een *
 | **CP uit gewone ritten** (≥ 3 maximale inspanningen in 90 d, ≥ 1 van 3–5 min en ≥ 1 van 12–20 min) | eFTP = 0,96 × CP | alleen als SEE(CP) ≤ 5% en W′ 6–30 kJ; een update verandert eFTP met hoogstens ±5%; anders de laatste test-eFTP met label *CP zwak* | iedereen met genoeg data | [P] (Karsten et al. 2015) · [H] factor en regels |
 | **Submaximale schatting** (vóór de poort) | 20 min op RPE 6–7 × 0,90, of uit HR | groot; label *voorlopig* | iedereen vóór de poort zonder bruikbare CP | [H] |
 | **Rampetest ⚠** (maximaal, pas na de poort) | 0,75 × beste 1 min, alleen bij één vast protocol (start 100 W, +20 W/min; +15 W/min voor lichte renners) | overschat anaeroob sterke renners, onderschat diesels; label *voorlopig*, na 4–6 wk vervangen door CP; < 1,5 of > 4,5 W/kg bij een Starter: laten bevestigen | Starter na de poort | [P] gangbare praktijk, geen peer-reviewde validatie in onze bronnen · [H] protocol |
-| **20-min-poging ⚠** | 0,95 × P20 | ± 9% individueel (Borszcz et al. 2019; Lillo-Beviá et al. 2022); pacing moeilijk voor beginners | Gedreven en hoger, na ≥ 1 eerdere poging | [P] |
+| **20-min-poging ⚠** | 0,95 × P20 | ± 9% individueel (Borszcz et al. 2019; grotere bias in Lillo-Beviá et al. 2022, referentie nog niet volledig geverifieerd); pacing moeilijk voor beginners | Gedreven en hoger, na ≥ 1 eerdere poging | [P] |
 | **10-min-poging ⚠** | 0,90 × P10 | groter dan bij 20 min; liefst met een 3-min-waarde → 2-punts-CP | wie geen 20 min wil | [H] |
 
 - **Betrouwbaarheidslabel van eFTP:** *test* · *CP goed* · *CP zwak* · *voorlopig* · *RPE*. Bij *CP zwak*, *voorlopig* of *RPE* gebruikt Eddy bredere zones en stuurt hij meer op RPE. [H]
@@ -465,7 +466,7 @@ De regels worden in volgorde geëvalueerd. Elke regel geeft een actie plus een *
 | Vermogen | Meting | Bron in de data | "Onzeker" als | Label |
 |---|---|---|---|---|
 | **Drempelvermogen** | eFTP (§9), in W en W/kg, met betrouwbaarheidslabel | gewone ritten + FTP-momenten | geen geldige waarde in 6 wk | [P] |
-| **Duurvermogen** (indicatief) | zie hieronder | lange duurritten (passief) + optioneel de duurvermogen-poging | < 2 geldige metingen in 12 wk | [P] concept (Maunder et al. 2021; Jones 2024) · [H] meting |
+| **Duurvermogen** (indicatief) | zie hieronder | lange duurritten (passief) + optioneel de duurvermogen-poging | < 2 geldige metingen in 12 wk; bij < 6 wk historiek "kalibratie" voor alle 3 | [P] concept (Maunder et al. 2021; Jones 2024) · [H] meting |
 | **Explosiviteit** | beste 15 s · 30 s · 2 min van 90 d, seizoensbeste als referentie | gewone ritten + kort-PR-momenten | geen nieuwe waarde in 6 wk | [P] |
 
 **Duurvermogen meten** (`metrics/config.yaml: durability`) [H]:
@@ -478,6 +479,7 @@ De regels worden in volgorde geëvalueerd. Elke regel geeft een actie plus een *
 **Doelwaarden** (altijd ten opzichte van de eigen startwaarde; `goals/config.yaml: capacity_targets`) [H]:
 | eFTP-winst per programma van 12–16 wk (Beter worden) | Starter +5–12% | Recreant +4–7% | Gedreven +2–5% | Gevorderd +1–3% | Atleet +0–2% |
 |---|---|---|---|---|---|
+- Staat de renner al dicht bij zijn hoogste eFTP van 12 maanden: de onderkant · per extra blok van 4 wk + ¼ van de band, plafond 1,5× de band · Fitter worden: per 12 wk de onderkant.
 - Starter: de bovenkant alleen bij < 2 u/week de voorbije 6 maanden · vanaf 60 jaar −1 procentpunt · terugkeerder (hogere eFTP in de voorbije 12 weken) +2 procentpunten · Onderhouden ± 2% · Beter dan ooit de bovenkant · altijd als bandbreedte en "verwacht", nooit als belofte.
 - **Duurvermogen:** ontkoppeling < 5% op een rit van de duur van de lange rit; bij een duurvermogen-poging de eigen start + 2–4 procentpunten (Korte hellingen +2, Heuvelachtig +3, Lange cols +4).
 - **Explosiviteit:** Korte hellingen seizoensbeste + 3%; andere categorieën behouden (Lange cols mag −5%).

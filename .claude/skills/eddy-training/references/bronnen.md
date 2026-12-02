@@ -16,6 +16,8 @@ Blogs van apps (ook die van concurrenten), fora (TrainerRoad, Intervals-forum, R
 | Definities polariserend/piramidaal, tellen in sessies vs tijd | Seiler, *IJSPP* 5:276–291 · Seiler & Kjerland, *Scand J Med Sci Sports* 16:49–56 · Stöggl & Sperlich, *Front Physiol* 6:295 | 2010 · 2006 · 2015 | [C] definities · [P] richting Atleet | kader §3.1 |
 | FTP ≈ MLSS met ± 9% individuele fout | Borszcz, Tramontin & Costa, *IJSPP* 14:1029–1035 | 2019 | [P] | kader §2.1, §9 |
 | CP ligt boven het maximale metabole evenwicht | Jones et al., *Physiol Rep* 7:e14098 | 2019 | [P] | kader §1, §2.1 |
+| FTP-test na een herstelperiode (extrapolatie van taper na overbelasting) | Aubry et al., *Med Sci Sports Exerc* 46:1769–1777 | 2014 | [P] | kader §9 |
+| FTP overschat MLSS (bias) | Lillo-Beviá et al., *J Strength Cond Res* (volume en DOI **nog niet geverifieerd**) | 2022 | [P] | kader §9 |
 | CP uit veldtesten | Karsten et al., *Eur J Appl Physiol* 115:197–204 | 2015 | [P] | kader §9 |
 | HIT verhoogt VO2max (prikkel vanaf de start) | Milanović, Sporiš & Weston, *Sports Med* 45:1469–1481 · Rønnestad et al., *Scand J Med Sci Sports* 25:143–151 | 2015 | [P] | kader §3.2 |
 | 4×8 min-intervallen | Seiler et al., *Scand J Med Sci Sports* 23:74–83 | 2013 | [P] | kader §10 |
