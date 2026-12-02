@@ -36,7 +36,7 @@ export const stepDuration = (m: number, dir: 1 | -1) => {
   return DURATION_VALUES[Math.min(DURATION_VALUES.length - 1, Math.max(0, i + dir))];
 };
 
-// requirements r2 §1.2, [H]
+// MOCK [H] preview logic, the real values live in planner/config.yaml (requirements r2 §1.2)
 export const MIN_DURATION: Record<Ridable, number> = {
   herstel: 10,
   duur: 20,
@@ -45,7 +45,7 @@ export const MIN_DURATION: Record<Ridable, number> = {
   drempel: 35,
   vo2max: 20,
 };
-// r4 §2.1 / kader §10: above 120 min only Duur and Lange rit.
+// MOCK [H] preview logic, the real rule lives in planner (kader §10): above 120 min only Duur and Lange rit.
 export const LONG_ONLY = { above: 120, categories: ["lange-rit", "duur"] as Ridable[] } as const;
 
 export const WEEK = { done: 240, goalLow: 280, goalHigh: 380 } as const;
@@ -57,7 +57,7 @@ export const GOAL = {
   date: "za 3 april",
   daysLeft: 25,
   ctlNow: 45,
-  ctlGoal: 60,
+  ctlGoal: 48, // = the peak of the MOCK simulation below (unit test keeps them equal)
   expectedHours: "5u30",
   category: "Korte hellingen en klassiekers",
 } as const;
@@ -223,9 +223,12 @@ export function getToday(minutes: number): Today {
   const altList: Ridable[] = minutes > LONG_ONLY.above ? LONG_ONLY.categories : ALTERNATIVES;
   const alternatives = altList.filter((c) => c !== heroCat && fits(c, minutes)).map((c) => buildWorkout(c, minutes));
   const keyFits = heroCat === "sweetspot";
+  const base = WHY[heroCat];
+  // One long block instead of repeats (e.g. Sweetspot 1×20 at 30 min): line 2 says so.
+  const goalLine = recommended.detail.startsWith("1×") ? base[1].replace("herhaald hard rijden", "één lang blok") : base[1];
   const why: Today["why"] =
     keyFits || minutes > LONG_ONLY.above
-      ? WHY[heroCat]
+      ? [base[0], goalLine, base[2]]
       : [`Je sleutelsessie past niet in ${minutes} min. Ze schuift door naar donderdag.`, WHY[heroCat][1], WHY[heroCat][0]];
   return { minutes, recommended, alternatives, why, keyFits };
 }
@@ -260,6 +263,8 @@ export type Day = {
   minutes: number;
   key?: boolean;
   status: "gereden" | "vandaag" | "gepland";
+  /** Where this training was planned originally (the mock swap table is keyed on the planned week). */
+  from?: string;
 };
 export const WEEK_DAYS: Day[] = [
   { short: "ma", num: 8, category: "duur", name: "Duur", minutes: 75, status: "gereden" },
@@ -285,27 +290,34 @@ const SWAP_REFUSED: Record<string, string> = {
   "do-zo": "Je lange rit past niet in je donderdag.",
   "vr-zo": "Je lange rit past niet in je vrijdag.",
 };
-export function swapAnswer(a: string, b: string): { ok: true } | { ok: false; reason: string } {
+export function swapAnswer(a: string, b: string, days: Day[] = WEEK_DAYS): { ok: true } | { ok: false; reason: string } {
   const order = WEEK_DAYS.map((d) => d.short);
-  const [x, y] = [a, b].sort((p, q) => order.indexOf(p) - order.indexOf(q));
-  const da = WEEK_DAYS.find((d) => d.short === x)!;
-  if (da.status === "gereden") return { ok: false, reason: "Maandag is al gereden." };
+  // Look up the trainings that sit on these days now, by the day they were planned on.
+  const orig = (s: string) => days.find((d) => d.short === s)?.from ?? s;
+  if (WEEK_DAYS.find((d) => d.short === a)?.status === "gereden" || WEEK_DAYS.find((d) => d.short === b)?.status === "gereden") return { ok: false, reason: "Maandag is al gereden." };
+  const [x, y] = [orig(a), orig(b)].sort((p, q) => order.indexOf(p) - order.indexOf(q));
   const reason = SWAP_REFUSED[`${x}-${y}`];
-  return reason ? { ok: false, reason } : { ok: true };
+  if (!reason) return { ok: true };
+  // The table's sentences describe the week as planned. Once trainings moved, name the calendar days instead.
+  if (!days.some((d) => d.from && d.from !== d.short)) return { ok: false, reason };
+  const longOn = days.find((d) => d.category === "lange-rit")?.short;
+  if (longOn === a || longOn === b) return { ok: false, reason: `Je lange rit past niet in je ${DAY_NAME[longOn === a ? b : a]}.` };
+  return { ok: false, reason: "Dan rij je twee stevige dagen na elkaar." };
 }
+export const DAY_NAME: Record<string, string> = { ma: "maandag", di: "dinsdag", wo: "woensdag", do: "donderdag", vr: "vrijdag", za: "zaterdag", zo: "zondag" };
 export function swapDays(days: Day[], a: string, b: string): Day[] {
   const ia = days.findIndex((d) => d.short === a);
   const ib = days.findIndex((d) => d.short === b);
   const next = days.map((d) => ({ ...d }));
   const keep = (d: Day) => ({ short: d.short, num: d.num, status: d.status });
-  next[ia] = { ...days[ib], ...keep(days[ia]) };
-  next[ib] = { ...days[ia], ...keep(days[ib]) };
+  next[ia] = { ...days[ib], from: days[ib].from ?? days[ib].short, ...keep(days[ia]) };
+  next[ib] = { ...days[ia], from: days[ia].from ?? days[ia].short, ...keep(days[ib]) };
   return next;
 }
 
 // --- Plan: blocks to the goal (r4 §2.2), days relative to today (0 = di 9 maart) ---------------------
 export type Phase = { key: string; name: string; short: string; from: number; to: number; what: string };
-// MOCK plan of 18 weeks (Gertjans example names). Monday 8 March = day −1.
+// MOCK plan of 16 weeks (Gertjans example names). Monday 8 March = day −1.
 export const PHASES: Phase[] = [
   { key: "basis", name: "Basis", short: "Basis", from: -85, to: -44, what: "Veel rustige kilometers en wat tempo: de fundering voor alles wat volgt." },
   { key: "herstel-1", name: "Herstelweek", short: "H", from: -43, to: -37, what: "Minder volume, zodat je lichaam de vorige weken kan verwerken." },
@@ -371,7 +383,7 @@ export type Ability = { key: string; name: string; plain: string; start: number;
 export const ABILITIES: Ability[] = [
   { key: "drempel", name: "Drempelvermogen", plain: "Hoe hard je lang kan rijden", start: 236, now: 248, goal: 262, unit: "W", nowText: "248 W", goalText: "262 W", detail: "3,4 W/kg, doel 3,6 W/kg" },
   { key: "duur", name: "Duurvermogen", plain: "Hoe sterk je blijft na uren rijden", start: 86, now: 91, goal: 95, unit: "%", nowText: "91%", goalText: "95%", detail: "Na 2.000 kJ hou je 91% van je frisse 20 min vast · langste rit 3u10" },
-  { key: "explosief", name: "Explosiviteit", plain: "Hoe hard je kan aanzetten", start: 580, now: 610, goal: 640, unit: "W", nowText: "610 W", goalText: "640 W", detail: "Beste 30 s · 15 s 840 W · 2 min 392 W" },
+  { key: "explosief", name: "Explosiviteit", plain: "Hoe hard je kan aanzetten", start: 580, now: 625, goal: 660, unit: "W", nowText: "625 W", goalText: "660 W", detail: "Beste 30 s van de laatste 90 dagen · 15 s 840 W · 2 min 392 W" },
 ];
 export const ABILITY_INFO = [
   "Drempelvermogen schatten we uit je beste inspanningen van 5 tot 60 minuten.",
@@ -383,10 +395,11 @@ export const ABILITY_INFO = [
 // MOCK power profile (r4 §2.3.3): axes, now (90 days), season best, what the goal asks, PR dates.
 export const POWER_PROFILE = {
   axes: ["15 s", "30 s", "2 min", "5 min", "10 min", "20 min"],
-  now: [800, 610, 380, 298, 270, 256],
-  season: [840, 625, 392, 304, 276, 262],
-  goal: [820, 640, 400, 315, 285, 270],
-  prDate: ["3 feb", "3 feb", "6 maart", "6 maart", "14 jan", "27 feb"],
+  // "Nu" = best of the last 90 days (since 9 dec); the season runs from 1 October. Two records are older than 90 days.
+  now: [840, 625, 392, 304, 276, 262],
+  season: [840, 640, 392, 304, 285, 262],
+  goal: [860, 660, 410, 315, 290, 270],
+  prDate: ["3 feb", "12 okt", "6 maart", "6 maart", "2 nov", "27 feb"],
 };
 export const GOAL_FACTS = [
   "Langste rit 3u10 van de ± 5u30 die je doel vraagt.",
@@ -412,12 +425,16 @@ function simulate(scaleBack: number, scaleFwd: number) {
     const ramp = planned ? 1 : 0.75 + (0.25 * (d + 84)) / 84;
     let load = WEEK_PATTERN[dow] * 50 * ramp * (planned ? scaleFwd : scaleBack);
     if (isRecoveryWeek(d)) load *= 0.55;
-    if (d >= -8 && d <= -1) load *= 0.7; // MOCK: first week after the recovery week, kept light ("je bent uitgerust")
+    if (d >= -8 && d <= -1) load *= 0.56; // MOCK: first week after the recovery week, kept light ("je bent uitgerust")
+    if (d >= B_GOAL.day - 4 && d < B_GOAL.day) load *= 0.25; // MOCK mini-taper before the B-goal (r4 §4.3)
     if (d === B_GOAL.day) load = 110;
-    if (taper) load *= d === GOAL.daysLeft ? 0 : 0.45;
+    if (d > B_GOAL.day && d <= B_GOAL.day + 2) load *= 0.5;
+    if (taper) load *= d === GOAL.daysLeft ? 0 : 0.25;
+    // Freshness of a day = yesterday's base − yesterday's fatigue (how you start the day), as in the PMC convention.
+    const tsb = ctl - atl;
     ctl += (load - ctl) * kC;
     atl += (load - atl) * kA;
-    pts.push({ day: d, ctl, atl, tsb: ctl - atl, load, planned });
+    pts.push({ day: d, ctl, atl, tsb, load, planned });
   }
   return pts;
 }
@@ -432,7 +449,8 @@ function solve(f: (x: number) => number, target: number) {
   return (lo + hi) / 2;
 }
 const sBack = solve((s) => simulate(s, 1).find((p) => p.day === 0)!.ctl, GOAL.ctlNow);
-const sFwd = solve((s) => Math.max(...simulate(sBack, s).map((p) => p.ctl)), GOAL.ctlGoal);
+// The planned weeks sit near the top of the week goal band (≈ 400 kasseien), not wherever a forced CTL target would push them.
+const sFwd = 400 / (WEEK_PATTERN.reduce((a, b) => a + b, 0) * 50);
 export const FITNESS: FitnessPoint[] = simulate(sBack, sFwd);
 export const FITNESS_GOAL_DAY = FITNESS[FITNESS.length - 1];
 export const FRESH_BAND = { low: 5, high: 20 } as const; // [P]
@@ -454,3 +472,26 @@ export const SEASON: SeasonDay[] = FITNESS.map((p) => {
 });
 /** Rolling 7-day load (kasseien), for the Zacht path. */
 export const rolling7 = (day: number) => SEASON.filter((s) => s.day > day - 7 && s.day <= day).reduce((a, s) => a + s.load, 0);
+
+/** MOCK: the week goal band (kasseien per 7 days) the plan sets in each block. In the app this comes from the budget engine. */
+export function weekGoalBand(day: number) {
+  const ph = phaseAt(day);
+  if (ph.name === "Herstelweek") return { lo: 200, hi: 290 };
+  if (ph.key === "taper" || ph.key === "doel") return { lo: 80, hi: 220 };
+  if (day >= B_GOAL.day - 4 && day <= B_GOAL.day + 2) return { lo: 200, hi: 340 }; // light days around the B-goal
+  if (ph.key === "specifiek") return { lo: 300, hi: 420 };
+  if (ph.key === "opbouw-1") return { lo: 300, hi: 410 };
+  if (day >= -8 && day <= -2) return { lo: 220, hi: 330 }; // first week after the recovery week starts light
+  return { lo: WEEK.goalLow, hi: WEEK.goalHigh };
+}
+/** The band for a rolling 7-day window ending on `day`: the mean of the week goal bands of those 7 days (MOCK). */
+export function pathBand(day: number) {
+  let lo = 0;
+  let hi = 0;
+  for (let d = day - 6; d <= day; d++) {
+    const b = weekGoalBand(d);
+    lo += b.lo / 7;
+    hi += b.hi / 7;
+  }
+  return { lo, hi };
+}

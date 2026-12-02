@@ -55,13 +55,20 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
   const evY = 34; // centre of the events lane
   const mainTop = 52;
   const mainH = compact ? 110 : 132;
-  const yMin = 25;
-  const yMax = 72;
+  // Scales follow the data (no clipped peaks): fitness and smoothed fatigue share one axis, freshness has its own.
+  const atlS = FITNESS.map((_, i) => {
+    const win = FITNESS.slice(Math.max(0, i - 1), i + 2);
+    return win.reduce((a, b) => a + b.atl, 0) / win.length;
+  });
+  const yMin = Math.floor((Math.min(...FITNESS.map((q) => q.ctl), ...atlS) - 2) / 5) * 5;
+  const yMax = Math.ceil((Math.max(...FITNESS.map((q) => q.ctl), ...atlS, GOAL.ctlGoal) + 2) / 5) * 5;
   const y = (v: number) => mainTop + mainH - ((v - yMin) / (yMax - yMin)) * mainH;
   const tsbTop = mainTop + mainH + 10;
   const tsbH = 64;
-  const tsbZero = tsbTop + tsbH * (25 / 55); // range −30 … +25
-  const yT = (v: number) => tsbZero - (v / 55) * tsbH;
+  const tsbHi = Math.ceil(Math.max(FRESH_BAND.high, ...FITNESS.map((q) => q.tsb)) / 5) * 5;
+  const tsbLo = Math.floor(Math.min(...FITNESS.map((q) => q.tsb)) / 5) * 5;
+  const tsbZero = tsbTop + tsbH * (tsbHi / (tsbHi - tsbLo));
+  const yT = (v: number) => tsbZero - (v / (tsbHi - tsbLo)) * tsbH;
   const axisY = tsbTop + tsbH + 16;
   const H = axisY + 4;
   const todayX = x(0);
@@ -71,11 +78,7 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
       .join(" ");
   const p = FITNESS.find((q) => q.day === sel)!;
   // Fatigue is drawn as a 3-day mean so the line reads as a trend; the readout shows the exact value of the day.
-  const atlSmooth = (q: (typeof FITNESS)[number]) => {
-    const i = q.day - first;
-    const win = FITNESS.slice(Math.max(0, i - 1), i + 2);
-    return win.reduce((a, b) => a + b.atl, 0) / win.length;
-  };
+  const atlSmooth = (q: (typeof FITNESS)[number]) => atlS[q.day - first];
   const event = PR_MOMENTS.find((m) => m.day === sel);
   const goal = GOALS.find((g) => g.day === sel);
   const ph = phaseAt(sel);
@@ -99,7 +102,7 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
     else return;
     e.preventDefault();
   };
-  const valueText = `${dayLabel(sel)}, ${ph.name}: trainingsbasis ${Math.round(p.ctl)}, vermoeidheid ${Math.round(p.atl)}, frisheid ${fmt(p.tsb)}${p.planned ? ", gepland" : ""}`;
+  const valueText = `${dayLabel(sel)}, ${ph.name}: trainingsbasis ${Math.round(p.ctl)}, vermoeidheid ${Math.round(p.atl)}, frisheid ${fmt(p.tsb)}${p.planned ? ", gepland" : ""}${event ? `. PR-moment ${event.what}: ${event.result}` : ""}${goal ? `. ${goal.prio}-doel: ${goal.name}` : ""}`;
 
   return (
     <figure className="m-0" data-testid="load-timeline">
@@ -155,6 +158,8 @@ export function LoadTimeline({ skin: skinIn, compact = false }: { skin?: Partial
           if (down.current || e.pointerType === "mouse") pick(e);
         }}
         onPointerUp={() => (down.current = false)}
+        onPointerCancel={() => (down.current = false)}
+        onPointerLeave={() => (down.current = false)}
       >
         <defs>
           <clipPath id="lt-clip">

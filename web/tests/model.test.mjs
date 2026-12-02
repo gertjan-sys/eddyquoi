@@ -113,3 +113,27 @@ test("duration label reads in minutes up to 120, then hours", () => {
   assert.equal(minutesLabel(180), "3u");
   assert.equal(minutesLabel(135), "2u15");
 });
+
+test("after an earlier swap, a refusal names the calendar day the training moves to", async () => {
+  const { swapAnswer, swapDays, WEEK_DAYS } = await import("../app/s0/model.ts");
+  const w = swapDays(WEEK_DAYS, "di", "do"); // sweetspot to do, VO2max to di
+  const r = swapAnswer("do", "zo", w);
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /donderdag/);
+  assert.doesNotMatch(r.reason, /dinsdag/);
+});
+
+test("mock season: the planned weeks stay near the week goal band and the base goal equals the simulated peak", async () => {
+  const { FITNESS, FITNESS_GOAL_DAY, FRESH_BAND, GOAL, rolling7, pathBand } = await import("../app/s0/model.ts");
+  assert.equal(GOAL.ctlGoal, Math.round(Math.max(...FITNESS.map((p) => p.ctl))));
+  assert.ok(FITNESS_GOAL_DAY.tsb >= FRESH_BAND.low && FITNESS_GOAL_DAY.tsb <= FRESH_BAND.high, "goal day in the fresh band");
+  for (let d = 1; d <= 25; d++) {
+    const b = pathBand(d);
+    assert.ok(rolling7(d) <= b.hi * 1.1 && rolling7(d) >= b.lo * 0.8, `day ${d}: ${rolling7(d)} vs ${b.lo}-${b.hi}`);
+  }
+});
+
+test("mock season: 'laatste 7 dagen' on the week goal matches the 7 days before today in the season data", async () => {
+  const { WEEK, rolling7 } = await import("../app/s0/model.ts");
+  assert.ok(Math.abs(rolling7(-1) - WEEK.done) <= 5, `${rolling7(-1)} vs ${WEEK.done}`);
+});

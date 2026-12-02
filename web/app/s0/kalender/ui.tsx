@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Abilities, LoadTimeline, PowerSpider } from "../charts";
 import {
   ABILITY_INFO,
@@ -316,7 +316,7 @@ function WeekGoal({ kasseien }: { kasseien: number }) {
       </div>
       <p className="mt-3 flex items-center gap-2 t-body">
         <span>
-          <span className="t-number tnum">{WEEK.done}</span> van {WEEK.goalLow}–{WEEK.goalHigh} kasseien
+          <span className="t-number tnum">{WEEK.done}</span> van {WEEK.goalLow}–{WEEK.goalHigh} kasseien in de laatste 7 dagen
         </span>
         <button type="button" className="ka-info min-h-11 min-w-11 t-caption underline underline-offset-4" aria-expanded={info} aria-label="Wat is een kassei?" onClick={() => setInfo(!info)}>
           kassei?
@@ -324,7 +324,7 @@ function WeekGoal({ kasseien }: { kasseien: number }) {
       </p>
       {info ? <p className="t-caption text-muted">{KASSEI_INFO}</p> : null}
       <p className="t-body" data-testid="week-line">
-        {weekLine(kasseien)} <span className="text-muted">Inkt is gereden, violet is vandaag.</span>
+        {weekLine(kasseien)} <span className="text-muted">Effen is gereden, violet is vandaag.</span>
       </p>
       <p className="mt-1 t-caption text-muted">
         {BLOCK.name}, week {BLOCK.week} van {BLOCK.of}, <span className="text-success">{BLOCK.status}</span>
@@ -509,7 +509,17 @@ function SeasonGrid() {
   const [sel, setSel] = useState<number | null>(null);
   const [cursor, setCursor] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
-  const rowH = 32;
+  const grid = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  // Focus moves into the opened day and back to the grid when it closes.
+  useEffect(() => {
+    if (sel !== null) back.current?.focus({ preventScroll: true });
+  }, [sel]);
+  const close = () => {
+    setSel(null);
+    grid.current?.focus({ preventScroll: true });
+  };
+  const rowH = 44; // a whole row is a 44 px tap target
   const labelW = 72;
   const cellAt = (e: React.PointerEvent) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -542,6 +552,7 @@ function SeasonGrid() {
         ))}
       </div>
       <div
+        ref={grid}
         data-signature
         data-testid="season-grid"
         role="slider"
@@ -563,7 +574,7 @@ function SeasonGrid() {
           else if (k === "ArrowDown") setCursor((c) => Math.min(last, c + 7));
           else if (k === "ArrowUp") setCursor((c) => Math.max(SEASON[0].day, c - 7));
           else if (k === "Enter" || k === " ") setSel(cursor);
-          else if (k === "Escape") setSel(null);
+          else if (k === "Escape") close();
           else return;
           e.preventDefault();
         }}
@@ -588,9 +599,9 @@ function SeasonGrid() {
         })}
       </div>
       {sel !== null ? (
-        <div className="ka-zoom absolute inset-0 z-10 p-4" style={{ transformOrigin: origin }} role="dialog" aria-label={dayLabel(sel)} data-testid="season-day">
+        <div className="ka-zoom absolute inset-0 z-10 p-4" style={{ transformOrigin: origin }} role="dialog" aria-label={dayLabel(sel)} data-testid="season-day" onKeyDown={(e) => e.key === "Escape" && close()}>
           <SeasonDayView day={sel} />
-          <button type="button" className="mt-3 min-h-11 t-label underline underline-offset-4" onClick={() => setSel(null)}>
+          <button ref={back} type="button" className="mt-3 min-h-11 t-label underline underline-offset-4" onClick={close}>
             Terug naar je seizoen
           </button>
         </div>
@@ -684,7 +695,7 @@ export function Voortgang() {
         <h2 id="ka-fit" className="t-title">
           Belasting naar 3 april
         </h2>
-        <p className="mt-1 t-body">Je bouwt op tot {GOAL.ctlGoal}, de laatste week rij je fris naar de start.</p>
+        <p className="mt-1 t-body">Je trainingsbasis groeit tot {GOAL.ctlGoal}, de laatste week rij je fris naar de start.</p>
         <div className="mt-3">
           <LoadTimeline skin={{ base: "var(--t-color-signature)", accent: "var(--t-color-signature)", fresh: "var(--t-color-z2)", main: 2.5 }} />
         </div>

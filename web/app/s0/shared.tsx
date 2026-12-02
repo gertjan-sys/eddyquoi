@@ -459,7 +459,7 @@ export function useSwap() {
   const [over, setOver] = useState<string | null>(null);
   const tryswap = (a: string, b: string) => {
     if (a === b) return;
-    const ans = swapAnswer(a, b);
+    const ans = swapAnswer(a, b, days);
     if (ans.ok) {
       setDays((d) => swapDays(d, a, b));
       setMessage({ ok: true, text: `Gewisseld: ${a} en ${b}.` });

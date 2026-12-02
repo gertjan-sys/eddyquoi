@@ -14,8 +14,10 @@ import {
   TODAY,
   WEEK,
   dayLabel,
+  DAY_NAME,
   minutesLabel,
   rolling7,
+  pathBand,
   weekLine,
   weekPct,
   type Category,
@@ -66,17 +68,17 @@ const CARD_LINE: Record<Ridable, string> = {
 const TODAY_LOAD = SEASON.find((s) => s.day === 0)!.load;
 /** Rolling 7-day load, with today's sample training swapped for your choice (MOCK presentation). */
 const loadWith = (day: number, choice: number) => rolling7(day) + (day >= 0 && day <= 6 ? choice - TODAY_LOAD : 0);
-/** The band where your load sits well: 0.82–1.18 × the smoothed plan (MOCK presentation, not a rule). */
-function bandAt(day: number) {
-  let s = 0;
+/** The band where your load sits well: the week goals of your plan, smoothed over 7 days (MOCK data from model.ts). */
+const bandAt = (day: number) => pathBand(day);
+/** How many days of a window sit outside the band (honest copy over the whole window, not just today). */
+function daysOut(from: number, to: number, choice: number) {
   let n = 0;
-  for (let d = day - 5; d <= day + 5; d++) {
-    if (d < -77 || d > 25) continue;
-    s += rolling7(d);
-    n++;
+  for (let d = from; d <= to; d++) {
+    const v = loadWith(d, choice);
+    const b = bandAt(d);
+    if (v > b.hi || v < b.lo) n++;
   }
-  const c = s / n;
-  return { lo: c * 0.82, hi: c * 1.18 };
+  return n;
 }
 function bandWord(day: number, choice: number) {
   const v = loadWith(day, choice);
@@ -374,7 +376,7 @@ function WeekEffect({ kasseien }: { kasseien: number }) {
     <div className="mt-4" data-testid="week-effect">
       <p className="flex items-center gap-2 t-body">
         <span>
-          Deze week: <span className="t-number tnum">{WEEK.done}</span> van {WEEK.goalLow}–{WEEK.goalHigh} kasseien
+          Laatste 7 dagen: <span className="t-number tnum">{WEEK.done}</span> van {WEEK.goalLow}–{WEEK.goalHigh} kasseien
         </span>
         <button type="button" className="za-info min-h-11 min-w-11 px-2 t-caption underline underline-offset-4" aria-expanded={info} onClick={() => setInfo(!info)}>
           Kassei?
@@ -407,7 +409,13 @@ export function Week() {
       <p className="t-body text-muted">8 tot 14 maart · {BLOCK.name}, week {BLOCK.week} van {BLOCK.of}</p>
 
       <section className="za-panel mt-4" aria-label="Je pad deze weken">
-        <p className="t-body">{word === "in" ? "Je pad loopt mooi in de band." : word === "boven" ? "Je pad komt even boven de band." : "Er is nog ruimte in de band."}</p>
+        <p className="t-body">
+          {daysOut(-23, 0, 56) === 0 ? "Tot vandaag loopt je pad in de band." : "Je pad schommelt rond de band, en dat mag."}
+          {(() => {
+            const d = [1, 2, 3, 4, 5].find((x) => loadWith(x, 56) > bandAt(x).hi);
+            return d === undefined ? " Wat gepland staat, past er ook in." : ` ${DAY_NAME[dayLabel(d).split(" ")[0]][0].toUpperCase()}${DAY_NAME[dayLabel(d).split(" ")[0]].slice(1)} komt het even boven de band. Ook dat mag.`;
+          })()}
+        </p>
         <div className="mt-2">
           <Path from={-23} to={5} choice={56} blocks label={`Je pad over 4 weken met je blokken: herstelweek en opbouw, je belasting ${word} de band`} />
         </div>
@@ -498,13 +506,14 @@ export function Week() {
 /* ------------------------------------------------------------------ Voortgang */
 export function Voortgang() {
   const word = bandWord(0, 56);
+  const out = daysOut(-29, 0, 56);
   return (
     <Shell dir="zacht" active="voortgang" navClass={NAV}>
       <p className="pt-2 t-label text-muted">Je laatste 30 dagen</p>
       <section className="za-panel mt-2" aria-label="Je pad over 30 dagen">
-        <p className="t-body">{word === "in" ? "Je pad loopt al 30 dagen rustig in de band." : "Je pad schommelt rond de band, en dat mag."}</p>
+        <p className="t-body">{out === 0 ? "Je pad loopt al 30 dagen in de band, ook door je herstelweek." : `Je pad liep ${30 - out} van de 30 dagen in de band. Even erbuiten mag.`}</p>
         <div className="mt-2">
-          <Path from={-23} to={6} choice={56} blocks height={150} label={`Je pad over 30 dagen met je blokken, je belasting ${word} de band`} />
+          <Path from={-29} to={0} choice={56} blocks height={150} label={`Je pad over de laatste 30 dagen met je blokken: ${30 - out} van de 30 dagen in de band, vandaag ${word} de band`} />
         </div>
         <PathLegend />
       </section>
@@ -537,7 +546,7 @@ export function Voortgang() {
         <h2 id="za-load" className="t-title">
           Op weg naar 3 april
         </h2>
-        <p className="mt-1 t-body text-muted">Je bouwt rustig op tot {GOAL.ctlGoal}, de laatste week wordt het lichter zodat je fris aan de start staat.</p>
+        <p className="mt-1 t-body text-muted">Je trainingsbasis groeit rustig tot {GOAL.ctlGoal}, de laatste week wordt het lichter zodat je fris aan de start staat.</p>
         <div className="mt-3">
           <LoadTimeline skin={{ base: "var(--t-color-signature)", fresh: "var(--t-color-z2)", accent: "var(--t-color-signature)", main: 3 }} />
         </div>

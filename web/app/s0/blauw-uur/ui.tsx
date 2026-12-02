@@ -221,7 +221,7 @@ function ProfileLine({
                 height={base - y(s.pct)}
                 fill={`var(--t-color-z${zoneOf(s.pct)})`}
                 className="bu-fill motion-tap"
-                style={{ opacity: b.active === null ? undefined : b.active === i ? 0.85 : 0.18 }}
+                style={{ opacity: b.active === null ? undefined : b.active === i ? 1 : 0.25 }}
               />
             );
             x += width;
@@ -304,7 +304,7 @@ function WeekGoal({ kasseien }: { kasseien: number }) {
       <p className="mt-1 flex items-baseline gap-2">
         <span className="t-number">{WEEK.done}</span>
         <span className="t-body text-muted">
-          van {WEEK.goalLow}–{WEEK.goalHigh} kasseien
+          van {WEEK.goalLow}–{WEEK.goalHigh} kasseien in 7 dagen
         </span>
         <button type="button" className="ml-auto min-h-11 min-w-11 t-caption underline underline-offset-4" aria-expanded={info} onClick={() => setInfo(!info)}>
           Kassei?

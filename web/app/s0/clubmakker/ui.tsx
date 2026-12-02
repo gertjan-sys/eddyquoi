@@ -248,10 +248,10 @@ export function WeekGoal({ kasseien, dragging, live = false }: { kasseien: numbe
           {WEEK.goalHigh}
         </span>
       </div>
-      <p className="t-caption text-muted">Zwart is gereden, oranje is vandaag.</p>
+      <p className="t-caption text-muted">Effen is gereden, oranje is vandaag.</p>
       <p className="mt-2 flex items-center gap-2 t-body">
         <span>
-          <span className="t-number">{WEEK.done}</span> van {WEEK.goalLow}–{WEEK.goalHigh} kasseien
+          <span className="t-number">{WEEK.done}</span> van {WEEK.goalLow}–{WEEK.goalHigh} kasseien in 7 dagen
         </span>
         <button type="button" className="cm-info" aria-expanded={info} aria-label="Wat is een kassei?" onClick={() => setInfo(!info)}>
           i
@@ -397,7 +397,17 @@ export function Voortgang() {
         <span className="t-body">dagen te gaan</span>
       </p>
 
-      <section className="mt-5 rounded-card bg-surface p-5" aria-labelledby="cm-abil">
+      <section className="mt-5" aria-labelledby="cm-fit">
+        <h2 id="cm-fit" className="t-title">
+          Naar 3 april
+        </h2>
+        <p className="mt-1 t-body">Je trainingsbasis groeit tot {GOAL.ctlGoal}, de laatste week rij je fris naar de start.</p>
+        <div className="mt-3">
+          <LoadTimeline skin={{ base: "var(--t-color-signature)", fresh: "var(--t-color-z2)", accent: "var(--t-color-signature)" }} />
+        </div>
+      </section>
+
+      <section className="mt-8 rounded-card bg-surface p-5" aria-labelledby="cm-abil">
         <h2 id="cm-abil" className="t-title">
           Je 3 vermogens
         </h2>
@@ -410,16 +420,6 @@ export function Voortgang() {
             ))}
           </ul>
         </Disclosure>
-      </section>
-
-      <section className="mt-8" aria-labelledby="cm-fit">
-        <h2 id="cm-fit" className="t-title">
-          Naar 3 april
-        </h2>
-        <p className="mt-1 t-body">Je bouwt op tot {GOAL.ctlGoal}, de laatste week rij je fris naar de start.</p>
-        <div className="mt-3">
-          <LoadTimeline skin={{ base: "var(--t-color-signature)", fresh: "var(--t-color-z2)", accent: "var(--t-color-signature)" }} />
-        </div>
       </section>
 
       <section className="mt-8" aria-labelledby="cm-spider">

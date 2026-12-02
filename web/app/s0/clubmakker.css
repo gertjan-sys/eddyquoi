@@ -13,7 +13,7 @@
 
 .cm-dot { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--t-radius-control); background: var(--t-color-surface); color: var(--t-color-text); border: var(--t-rule-weight) solid var(--t-color-line); }
 .cm-pop { border: var(--t-rule-weight) solid var(--t-color-line); }
-.cm-info { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px 0; border-radius: var(--t-radius-control); font-weight: 700; font-style: italic; font-family: var(--t-font-display); color: var(--t-color-text); background: transparent; position: relative; }
+.cm-info { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px 0; border-radius: var(--t-radius-control); font-weight: 700; font-style: italic; font-family: var(--t-font-display); color: var(--t-color-text); background: transparent; position: relative; flex-shrink: 0; }
 .cm-info::before { content: ""; position: absolute; inset: 11px; border-radius: var(--t-radius-control); border: 1.5px solid var(--t-color-text); }
 
 .cm-day { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--t-radius-control); border: 1.5px solid var(--t-color-text); font-family: var(--t-font-number); font-stretch: var(--t-type-number-stretch); font-weight: 700; }

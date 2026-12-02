@@ -87,7 +87,7 @@ Signatuurmotief: de weekdoel-balk met het gestippelde preview-segment · Microin
 | `color.text-muted` | #6B6259 | #A99F94 | secundaire tekst |
 | `color.line` | #E3DACD | #3A332C | scheiding, sliderbaan |
 | `color.track` | #EFE8DC | #332D27 | leeg deel van de weekdoel-balk |
-| `color.signature` | #E4570A | #FF7A33 | signaaloranje (fluohesje); nooit als tekstkleur in light |
+| `color.signature` | #E4570A | #FF6A2B | signaaloranje (fluohesje); nooit als tekstkleur in light |
 | `color.on-signature` | #1E1A16 | #1E1A16 | tekst op signatuur |
 | `color.primary` | #1E1A16 | #F4EFE8 | donkere pil (in dark omgekeerd) |
 | `color.on-primary` | #FFFFFF | #1E1A16 | tekst op de pil |
@@ -96,7 +96,7 @@ Signatuurmotief: de weekdoel-balk met het gestippelde preview-segment · Microin
 | `color.z2` | #2F6DB0 | #6FA8E0 | Z2 duur (blauw) |
 | `color.z3` | #2E8545 | #5DBB6E | Z3 tempo (groen) |
 | `color.z4` | #A88000 | #F2C230 | Z4 drempel (geel, in light een oker) |
-| `color.z5` | #C26100 | #F59A3C | Z5 VO2max (oranje, amber zodat het niet samenvalt met het signaaloranje) |
+| `color.z5` | #C26100 | #F2A03A | Z5 VO2max (oranje, amber zodat het niet samenvalt met het signaaloranje) |
 | `color.z6` | #C42B2B | #F0605A | Z6–Z7 anaeroob en sprint (rood) |
 | `color.success` | #2F7A4F | #5DB582 | "op koers" |
 | `color.pin` | #E3DACD | #3A332C | niet gebruikt in deze richting (= line) |
@@ -158,10 +158,10 @@ Minder beweging: alle duurwaarden 0 ms, de balk springt meteen naar de nieuwe wa
 | grijze tekst op achtergrond (`text-muted` op `bg`) | 5,40 ✅ | 6,93 ✅ |
 | grijze tekst op kaart (`text-muted` op `surface`) | 5,97 ✅ | 6,22 ✅ |
 | tekst op primaire knop (`on-primary` op `primary-fill`) | 17,29 ✅ | 15,12 ✅ |
-| tekst op signatuur (`on-signature` op `signature`) | 4,67 ✅ | 6,66 ✅ |
+| tekst op signatuur (`on-signature` op `signature`) | 4,67 ✅ | 6,05 ✅ |
 | op koers (tekst) (`success` op `bg`) | 4,73 ✅ | 7,20 ✅ |
-| signatuur als vorm op achtergrond (vorm) (`signature` op `bg`) | 3,35 ✅ | 6,94 ✅ |
-| gevuld deel op lege baan (vorm) (`signature` op `track`) | 3,04 ✅ | 5,23 ✅ |
+| signatuur als vorm op achtergrond (vorm) (`signature` op `bg`) | 3,35 ✅ | 6,31 ✅ |
+| gevuld deel op lege baan (vorm) (`signature` op `track`) | 3,04 ✅ | 4,76 ✅ |
 | primaire knop (vlak of omtrek) (vorm) (`primary` op `bg`) | 15,63 ✅ | 15,75 ✅ |
 | Z1 herstel op kaart (vorm) (`z1` op `surface`) | 4,05 ✅ | 5,40 ✅ |
 | Z1 herstel op achtergrond (vorm) (`z1` op `bg`) | 3,66 ✅ | 6,02 ✅ |
@@ -171,12 +171,13 @@ Minder beweging: alle duurwaarden 0 ms, de balk springt meteen naar de nieuwe wa
 | Z3 tempo op achtergrond (vorm) (`z3` op `bg`) | 4,17 ✅ | 7,55 ✅ |
 | Z4 drempel op kaart (vorm) (`z4` op `surface`) | 3,65 ✅ | 9,65 ✅ |
 | Z4 drempel op achtergrond (vorm) (`z4` op `bg`) | 3,30 ✅ | 10,75 ✅ |
-| Z5 VO2max op kaart (vorm) (`z5` op `surface`) | 4,20 ✅ | 7,37 ✅ |
-| Z5 VO2max op achtergrond (vorm) (`z5` op `bg`) | 3,79 ✅ | 8,21 ✅ |
+| Z5 VO2max op kaart (vorm) (`z5` op `surface`) | 4,20 ✅ | 7,60 ✅ |
+| Z5 VO2max op achtergrond (vorm) (`z5` op `bg`) | 3,79 ✅ | 8,46 ✅ |
 | Z6–7 anaeroob op kaart (vorm) (`z6` op `surface`) | 5,63 ✅ | 5,03 ✅ |
 | Z6–7 anaeroob op achtergrond (vorm) (`z6` op `bg`) | 5,09 ✅ | 5,60 ✅ |
 | scheidingslijn / sliderbaan (de knop en het getal dragen de bediening) (`line` op `bg`) | 1,25 n.v.t. | 1,45 n.v.t. |
 | lege baan (vorm wordt gedragen door de rand/het gevulde deel) (`track` op `bg`) | 1,10 n.v.t. | 1,33 n.v.t. |
+
 
 
 
@@ -275,7 +276,8 @@ Minder beweging: de lijn staat er meteen.
 | lege baan (vorm wordt gedragen door de rand/het gevulde deel) (`track` op `bg`) | 1,43 n.v.t. | 1,58 n.v.t. |
 
 
-De zonevulling onder de lijn staat op 35% dekking: de lijn zelf (14:1) en de hoogte dragen het profiel, de zonekleur is extra en staat ook in de legende.
+
+De zonevulling onder de lijn staat op 85% dekking (r4: de zones moeten leesbaar zijn): de lijn zelf (14:1) en de hoogte dragen het profiel, de zonekleur is extra en staat ook in de legende.
 
 ### Richting kalender: Kalender
 Signatuurmotief: tijd als raster (één glyph per dag, vorm = soort training, vulling = gereden of gepland) en de dag als verticale tijdlijn · Microinteractie: tik op een dag in het seizoensraster en het raster zoomt in naar de tijdlijn van die dag (280 ms) · Preview: `/s0/kalender/vandaag`
@@ -370,6 +372,7 @@ Minder beweging: de tijdlijn verschijnt meteen, zonder zoom.
 | scheidingslijn / sliderbaan (de knop en het getal dragen de bediening) (`line` op `bg`) | 1,26 n.v.t. | 1,41 n.v.t. |
 | lege baan (vorm wordt gedragen door de rand/het gevulde deel) (`track` op `bg`) | 1,13 n.v.t. | 1,26 n.v.t. |
 
+
 ### Richting zacht: Zacht
 Signatuurmotief: het pad, een zachte band over 30 dagen waarin je belasting goed zit · Microinteractie: kies een suggestie en het pad tekent zich mee tot vandaag (300 ms) · Preview: `/s0/zacht/vandaag`
 **Logotest:** de bessenkleurige band met het pad erin, ronde kaarten en een zachte serif. **Signatuurmoment per scherm:** Vandaag: het pad dat meetekent · Week: het pad over deze week · Voortgang: het pad van 30 dagen met je blokken.
@@ -463,6 +466,7 @@ Minder beweging: het pad staat er meteen.
 | Z6–7 anaeroob op achtergrond (vorm) (`z6` op `bg`) | 4,26 ✅ | 6,48 ✅ |
 | scheidingslijn / sliderbaan (de knop en het getal dragen de bediening) (`line` op `bg`) | 1,18 n.v.t. | 1,38 n.v.t. |
 | lege baan (vorm wordt gedragen door de rand/het gevulde deel) (`track` op `bg`) | 1,11 n.v.t. | 1,24 n.v.t. |
+
 
 ## Archief
 

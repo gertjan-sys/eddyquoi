@@ -46,7 +46,7 @@ async function open(url, opts = {}) {
 }
 const text = async (p) => (await p.locator("main").innerText()).toLowerCase();
 // "uitgerust" is allowed since D1 (r4 §1). "klimblok staat nog open", "langer dan 2 uur" and the "stappen" fold are gone (r4 §2.1).
-const BANNED = ["gemist", "je moet", "achterstand", "streak", "binnen", "vrij", "bereik", "trainingspunten", "check-in", "klimblok staat nog open", "langer dan 2 uur", "conditiescore"];
+const BANNED = ["gemist", "je moet", "achterstand", "streak", "binnen", "vrij", "bereik", "trainingspunten", "check-in", "klimblok staat nog open", "langer dan 2 uur", "conditiescore", "gefaald"];
 const noBanned = (t) => {
   for (const w of BANNED) assert.ok(!new RegExp(`\\b${w}\\b`).test(t), `banned word: ${w}`);
 };
@@ -198,6 +198,8 @@ for (const dir of DIRS) {
     const p = await open(`/s0/${dir}/plan`);
     const t = await p.getByTestId("plan-settings").innerText();
     for (const w of ["Doelen", "Uren per week", "Ambitie", "Start en lengte"]) assert.ok(t.includes(w), w);
+    noBanned(await text(p));
+    assert.deepEqual(await smallTargets(p), [], "tap targets ≥ 44 px on Plan");
     await p.context().close();
   });
 

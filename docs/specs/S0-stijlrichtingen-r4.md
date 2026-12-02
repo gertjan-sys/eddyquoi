@@ -63,7 +63,7 @@ PAST MITS: tijd blijft de eerste keuze en rust telt overal als keuze, maar Voort
 - **De balk per vermogen loopt van je begin van het seizoen tot je doel**, want "nu / doel" alleen geeft overal ± 95%.
 - **Clubmakker Z5 is amber** (#C26100), zodat het niet samenvalt met het signaaloranje. Z4 geel is in light een oker (3:1 op wit haalt fel geel niet).
 - **Kalender en Zacht krijgen eigen letters** (Instrument Sans + DM Mono; Fraunces + Figtree, alle OFL) en eigen tokens. Rugnummer staat in het archief van `design-system.md`.
-- "Je bent uitgerust" staat in de voorbeelddata; de tijdlijn toont vandaag frisheid −4 (neutraal), inclusief de training van vandaag.
+- "Je bent uitgerust" staat in de voorbeelddata; de tijdlijn toont vandaag frisheid +2 (neutraal, frisheid = gisteren trainingsbasis min vermoeidheid). De mock-simulatie heeft een mini-taper voor het B-doel en een taper die op de doeldag in de frisheidsband (+5 tot +20) eindigt.
 
 ## Niet in deze slice
 - Figma (pas na Gertjans keuze), de detailschermen van Plan aanpassen, de echte engine, ADR's voor D1–D6 (aparte docs-PR), de eddy-training-skill.
