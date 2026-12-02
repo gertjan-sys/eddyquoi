@@ -36,6 +36,8 @@
 └──────────────────────────────── Postgres (+PostGIS) via Supabase ──────────────────────────┘
 ```
 
+**Module `methodology` (ADR-016):** pure data + loader, geen DB of netwerk. Per versie een map `methodology/<versie>/*.yaml` (zones, segmenten, fasen, verdeling, doelcategorieën, PR-momenten, bibliotheek, guardrails) met JSON-schema's, een validatietest en een `CHANGELOG.md`; elke regel draagt een label [C]/[P]/[H], een bron en een reviewstatus. `planner`, `adapt`, `metrics` en `goals` lezen de methodiek alleen via `methodology/api.py` (`load(version) -> Methodology`); de actieve versie is één config-sleutel. De skill `eddy-training` blijft de leesbare bron; een test bewaakt dat skill en data overeenkomen.
+
 **Regels voor modules:**
 - Een module importeert nooit de interne code van een andere module. Ze gebruikt alleen de publieke interface (`module/api.py` of een vergelijkbaar bestand).
 - Gaat er iets belangrijks gebeuren, dan schrijft de module een event, bv. `activity.imported`, `metrics.updated`, `plan.adapted` of `attempt.completed`. Andere modules reageren daarop via jobs.

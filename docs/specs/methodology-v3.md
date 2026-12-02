@@ -2,7 +2,7 @@
 Design: n.v.t. (geen scherm; de UI-gevolgen lopen via briefing A van ronde 4)
 Status: **VOORSTEL v0.3** (na twee AI-reviews, `docs/research/07c_ai-review_fysioloog.md`). Wacht op de review van een externe fysioloog (D5). Pas daarna een ADR-017 "Aanvaard", de update van `eddy-training` (kader + scenario's + tests, kader §13) en een bouwslice.
 Doel (1 zin, waarde voor de drukke renner): elke renner krijgt een trainingsmix die past bij **zijn uren, zijn doel en zijn fase**, onderbouwd en uitlegbaar, in plaats van één verdeling voor iedereen.
-Modules (later): `methodology` (nieuw pakket met versiebeheerde data, **als ADR-016 aanvaard wordt**; anders `planner/config.yaml`) · `planner` · `adapt` · `metrics` · `goals`
+Modules (later): `methodology` (nieuw pakket met versiebeheerde data, ADR-016 aanvaard op 02/12/2026) · `planner` · `adapt` · `metrics` · `goals`
 Bronnen: `docs/research/07_methodiek_v3.md` (research met labels), `docs/design/r4-feedback-en-requirements.md` (§1 D6, §2.3, §4, §5.3), `eddy-training` kader v2.1.
 Labels: **[C]** consensus · **[P]** gangbare praktijk / beperkt bewijs · **[H]** eigen keuze. Elk getal hieronder is **config** (ADR-016), geen code. Waar geen bron staat, is het [H].
 
